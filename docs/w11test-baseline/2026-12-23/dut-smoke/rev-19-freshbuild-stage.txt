@@ -1,0 +1,6 @@
+staged HtsVsp.dll         145304 bytes  sha256=e1ac92d7765ee2089dbc79120e2ae5358d8608624b92a3cec24d20c0f07a3c78
+staged htsvsp.inf           6274 bytes  sha256=3ad5c34100c5abf55c58e7f4b8f7dea316e17a1c49ce4d46d656340fe81b1da2
+staged htsvsp.cat           2547 bytes  sha256=73cf0b725b9b31677224abf06b604507ab1ddb9853a7ed4bbbc9e14a66765b60
+staged vspControl.exe     475136 bytes  sha256=3fd6602c59bc57469d380d97624d540f2282102506632fe5d644607781d25af3
+guest package dir: \\192.168.1.33\C$\ProgramData\hermes-smoke\package
+
