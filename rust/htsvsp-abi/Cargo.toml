@@ -1,0 +1,15 @@
+[package]
+name = "htsvsp-abi"
+description = "The HtsVsp IOCTL ABI, generated from inc/htsvsp.h and ComPort/serial.h (PLAN.md D4, M2)"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+# Deliberately no [dependencies]: this crate is types and constants only, so
+# `htsvsp-probe` can link it without pulling WDF in (PLAN.md M2 DoD 3).
+# bindgen is a *build* dependency - the bindings are plain Rust afterwards.
+
+[build-dependencies]
+bindgen = "0.73"

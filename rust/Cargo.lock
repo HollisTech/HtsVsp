@@ -299,6 +299,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "htsvsp-abi"
+version = "0.1.0"
+dependencies = [
+ "bindgen",
+]
+
+[[package]]
+name = "htsvsp-probe"
+version = "0.1.0"
+dependencies = [
+ "htsvsp-abi",
+]
+
+[[package]]
 name = "indexmap"
 version = "2.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

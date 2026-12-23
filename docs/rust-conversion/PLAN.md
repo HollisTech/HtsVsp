@@ -196,7 +196,7 @@ The cargo path in `BuildTools/build.ps1` is therefore also the answer to "where 
 
 **Consequence for the gate.** A version-stamped comparison has to pin the number, because `feature-rust` is not a protected branch: measured on `feature-rust` just before the M0 work, `git rev-list --count HEAD` was 93 on `feature-rust` and 84 on `main`, and `buildNumber` therefore returns `0` for `feature-rust`. The C++ baseline nevertheless stamped `1.0.0.84`, for a second reason: `inc/buildnumber.props` — gitignored (`.gitignore:7`), not committed, a leftover of a `main` build — is itself an input, imported by `htsCommon.props:22-23` whenever `$(BuildNumber)` is empty. So the C++ number on this branch comes from a stale local file, not from the tree. M0's parity check runs `.\BuildTools\build.ps1 -buildSystem cargo -buildNumber 84` (or matches whatever the C++ artefact being compared was built with) and asserts equality — never "some number appears".
 
-**Bounded caveat.** The framework's cargo path does not exist yet, and `powershell.exe` cannot be started from the outer agent shell used here (`03` §3.2), so its own invocation is M0a/M0b's to run and record — note `03` §6 also records that PowerShell *does* run when MSBuild launches it, which is how `versionfiles.ps1` produced `inc/ntverp.h` for the baseline, so this is an agent-shell limitation rather than a host one. Everything measured above was run with native tools (`stampinf`, `rc.exe`, `link.exe`, `cargo wdk build`) or read from the script sources.
+**Bounded caveat (superseded at M0).** When this section was written the framework's cargo path did not exist yet, so everything measured above was run with native tools (`stampinf`, `rc.exe`, `link.exe`, `cargo wdk build`) or read from the script sources. `build.ps1 -buildSystem cargo` now exists (M0a) and drives that same flow headlessly (M0b) — what the caveat limited was the measurement path, not the design. `powershell.exe` still cannot be started from the outer agent shell (`03` §3.2), so framework invocations from that shell go through the repo's `scripts/dut-smoke/pshost/pshost.exe`; note `03` §6 also records that PowerShell *does* run when MSBuild launches it, which is how `versionfiles.ps1` produced `inc/ntverp.h` for the baseline, so this is an agent-shell limitation rather than a host one.
 
 ### 2.5 What "BuildTools supports Rust builds" means (D12)
 
@@ -301,10 +301,10 @@ this section.
 | **P0.0** A DUT is named and available, elevation available without a prompt | **SATISFIED** (residual gaps below) | `w11test` on `tryst`; 13/13-check smoke run under `NT AUTHORITY\SYSTEM` in session 0, 5× including `1.0.0.86`/`oem16.inf`; `Prepare-Dut.ps1 -Mode Verify` PASS with 0 `consent.exe` and 0 UAC events. Runbook §6 has the requirement-by-requirement status |
 | **P0.1a** Build the C++ driver at `1ae1077` (`03` §3.2) | **DONE** | Release\|x64, 0 errors, ~70 s; the driver sources are **unchanged** since `1ae1077` (`git diff --stat 1ae1077..HEAD -- ComPort inc App BuildTools htsvsp.sln` is empty), so the current package *is* the `1ae1077` driver. Latest: `DriverVer = 12/22/2026,1.0.0.86`, DLL SHA-256 `4cc00525…00b3f` |
 | **P0.1b** Install that package on the DUT (`03` §6.2) | **DONE** | `pnputil /add-driver htsvsp.inf /install` exit 0 → `oem16.inf`; `ROOT\PORTS\0000` Started, `CM_PROB_NONE`, **COM3**; `htsvsp.dll` 1.0.0.86 mapped in `WUDFHost.exe`; store copy hash-identical to the build output. Install is an **in-place update** — the device pre-exists (§1.4 of the runbook), which is why R-12 is still open |
-| **P0.2a** 34 IOCTL cases | **PENDING** | needs `htsvsp-probe` (an **M2** artefact). `vspControl` has exercised a subset only (`REPORT`, `CONFIGURE`, `listDevices`) |
+| **P0.2a** 34 IOCTL cases | **DONE (M2)** | `htsvsp-probe` ran the full matrix against the C++ driver on `w11test` on 2026-12-23: 44 records covering 30 implemented codes (+ the valid/invalid/missing-buffer variants) and the 4 must-fail codes. `parity/baseline-ioctl.json`, sha256 `3eed196b…`; evidence `docs/w11test-baseline/2026-12-23/m2-parity/`. Attributed by module sha256 `777957de…` - the C++ build of the `35bf7c9` tree; see `parity/README.md` for how the language was established and why the `e1ac92d7` install named in P0.3 is no longer the installed package |
 | **P0.2b** 8 behavioural cases | **PENDING, and additionally gated** | B2/B3 require the read direction, which does not complete today (finding F1 / `t_cc824765`) |
-| **P0.2c** Two identical probe runs | **PENDING** | needs P0.2a |
-| **P0.3** `parity/baseline-ioctl.json` + DUT/OS/driver-version header | **DONE (header + serial baseline); IOCTL body still M2's** | `parity/dut-serial-baseline.json` carries a fully **measured** header (VM `82F38CD5…` on `tryst`, guest 22631.7711, 4 vCPU / 4096-1024-4096 dynamic MB, `oem22.inf` = `12/22/2026,1.0.0.97`, store `htsvsp.dll` sha256 `E1AC92D7…`, `ROOT\PORTS\0000` on **COM3**, `\Device\00000012`, quiet state, checkpoint `p0-baseline-cpp` = `8E453847-…`) plus the **R-11 serial baseline** (`COM3` frozen; in-place-only; no `delete-driver`; bump `-BuildNumber`; compare the loaded module hash, not the devnode version). The IOCTL body of `baseline-ioctl.json` is **explicitly pending** — it comes from the M2 `htsvsp-probe` and is not fabricated here |
+| **P0.2c** Two identical probe runs | **DONE (M2)** | two consecutive runs, same sha256 `3eed196b…`; the second copy and the console transcript are in `docs/w11test-baseline/2026-12-23/m2-parity/` |
+| **P0.3** `parity/baseline-ioctl.json` + DUT/OS/driver-version header | **DONE** | `parity/dut-serial-baseline.json` carries a fully **measured** header (VM `82F38CD5…` on `tryst`, guest 22631.7711, 4 vCPU / 4096-1024-4096 dynamic MB, `oem22.inf` = `12/22/2026,1.0.0.97`, store `htsvsp.dll` sha256 `E1AC92D7…`, `ROOT\PORTS\0000` on **COM3**, `\Device\00000012`, quiet state, checkpoint `p0-baseline-cpp` = `8E453847-…`) plus the **R-11 serial baseline** (`COM3` frozen; in-place-only; no `delete-driver`; bump `-BuildNumber`; compare the loaded module hash, not the devnode version). The **IOCTL body** landed at M2: `parity/baseline-ioctl.json` (sha256 `3eed196b…`) with its own run stamp in `baseline-ioctl.meta.json`. Note that the `1.0.0.97`/`e1ac92d7` install named above has since been superseded **in place** on the DUT by a later C++ build of the same tree (`12/23/2026,1.0.0.84`, module sha256 `777957de…`, 145 304 bytes), so the transcript is attributed by that module hash - the R-11 rule - and `pnputil` refuses the older package as "up-to-date"; the attempt and the import-table proof are in `parity/README.md` |
 | **P0.4** `parity/baseline-perf.json` (throughput + idle CPU) | **DONE, with four named gaps** | Captured on `1.0.0.97`/`oem22.inf` (dll `E1AC92D7…`): 4 KB **TTFB median 0.031 ms** (n=10, 0.025-0.053, spread 0.028; warm-up 15.5 ms); `WUDFHost.exe` **0.000 s CPU over 30 s idle and 0.000 s with a read pending**; `FileTransfer.exe` **10 MB 3.957/6.658/7.876 MB/s (median 6.658, spread 58.9 %)** and **100 MB 8.993/9.022/9.344 MB/s (median 9.022, spread 3.9 %)**, SHA-256 equal 6/6; `REPORT` cross-check exact (346 030 080 bytes = 330 MB, 4096 B per completed read, 0 disconnects). **Gaps**: only 4 KB reads complete on this driver (64 KB never completes) so throughput is a 4 KB-reader floor; `placeToFirstByte` is FileTransfer's 500 ms watch poll, not the driver; BITS was running (not quiet); no older build captured |
 | **P0.5** Same DUT for the C++ baseline and the Rust re-measurement | **precondition met** | it is one machine, `w11test`, with a revertible baseline |
 
@@ -409,6 +409,31 @@ M0 is two reviewable PRs in two repositories, in this order. Both belong to the 
 * `cargo test -p htsvsp-abi` asserts `size_of::<HTS_VSP_CONFIG>() == 260`, `size_of::<HTS_VSP_REPORT>() == 88`, `offset_of!(HTS_VSP_CONFIG, address) == 4`, `size_of::<SERIAL_TIMEOUTS>() == 20`, `size_of::<SERIAL_LINE_CONTROL>() == 3` — the values `01` §7 verified with `ctypes`.
 * `htsvsp-probe` runs against the **C++** driver on the DUT and produces `baseline-ioctl.json`; two consecutive runs are byte-identical.
 * The probe builds and runs without pulling WDF in (it depends only on `htsvsp-abi` + Win32).
+
+**Status 2026-12-23: DONE.** `rust/htsvsp-abi` binds the ABI from the two headers
+(`inc/htsvsp.h` + `ComPort/serial.h`, the user-mode branch the driver compiles) and
+`rust/htsvsp-probe` sends 44 records covering all 30 implemented codes and the 4
+must-fail codes. Captured against the C++ driver installed on the DUT
+(`12/23/2026,1.0.0.84`, module sha256 `777957de…`, the C++ build of the `35bf7c9`
+tree): `parity/baseline-ioctl.json`, sha256 `3eed196b…`, two consecutive runs
+identical. Reproduction, schema, the determinism rule and how the module was
+identified as the C++ driver (the version string cannot tell the languages apart)
+are in `parity/README.md`; the DUT console transcript is
+`docs/w11test-baseline/2026-12-23/m2-parity/dut-run-m2baseline4.log`.
+
+**Two deviations, both recorded in `parity/README.md`:** the report struct is now
+**144** bytes, not 88 (`inc/htsvsp.h` gained the seven F8/F9 counters appended after
+the original twelve; the tests assert 144 *and* that the legacy prefix ends at
+offset 88, which is the property that matters), and the matrix is 34 *slots* but 44
+*records*, because the vendor codes carry the valid/invalid/missing-buffer variants
+this plan asks for. The 8 behavioural cases (B1–B8) are not in this fixture: B1–B5
+need the M5 read path, B7 changes the transport, and B6/B8 are already covered as
+`serial.wait_on_mask`/`set_wait_mask` and the two `set_loglevel` variants.
+
+The M1 spike crate is deleted at this milestone, as this plan requires; its code is
+retrievable at commit `cccf838` on `main`, and its findings stay in
+`04-spike-findings.md`. Only `htsvsp` still carries `[package.metadata.wdk]` (R5),
+so the workspace still has exactly one WDK configuration.
 
 ### M3 — Device exposure and configuration parity
 
@@ -681,4 +706,4 @@ Tick each; anything unticked is a reason to amend rather than approve.
 * `02-toolchain-and-api-notes.md` — pinned toolchain, packaging graph, WDF→Rust mapping, R1–R14.
 * `02a-smoke-test.md` — measured build/package proof, the `cargo make` defect, R15–R17.
 * `03-baseline.md` — the C++ build, artifacts, install procedure, why binary hashes are not a usable anchor.
-* `04-spike-findings.md` *(M1)*, `05-parity-report.md` *(M7)*, `parity/baseline-ioctl.json` *(P0)* — produced by this plan.
+* `04-spike-findings.md` *(M1)*, `05-parity-report.md` *(M7)*, `parity/baseline-ioctl.json` *(P0 body + M2 probe)* — produced by this plan.
