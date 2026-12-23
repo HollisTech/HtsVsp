@@ -1,0 +1,15 @@
+[package]
+name = "spike-client"
+description = "M1 risk-spike exerciser: drives umdf-probe over IOCTLs and a loopback TCP peer"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "spike-client"
+path = "src/main.rs"
+
+[dependencies]
+spike-abi = { path = "../spike-abi" }

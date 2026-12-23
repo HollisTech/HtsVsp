@@ -1,0 +1,358 @@
+--- create ---
+[SC] CreateService SUCCESS
+--- start ---
+
+SERVICE_NAME: hermes-lc 
+        TYPE               : 10  WIN32_OWN_PROCESS  
+        STATE              : 2  START_PENDING 
+                                (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)
+        WIN32_EXIT_CODE    : 0  (0x0)
+        SERVICE_EXIT_CODE  : 0  (0x0)
+        CHECKPOINT         : 0x0
+        WAIT_HINT          : 0x0
+        PID                : 8048
+        FLAGS              : 
+--- guest wall clock: 19s ---
+exit marker: ExitCode=0 
+--- guest log ---
+
+=== environment ===
+time=2026-12-23T16:36:55.7357613-05:00
+os=Microsoft Windows 11 Enterprise build 22631
+identity=NT AUTHORITY\SYSTEM
+
+testsigning             Yes
+--- package under test ---
+devcon.exe                    120376 bytes  sha256=A2F47F0800E328B6
+spike-client.exe              470528 bytes  sha256=999760C42B517120
+spike-client-81bc8577.exe     468480 bytes  sha256=81BC8577B2261FBD
+spike-client-999760c4.exe     470528 bytes  sha256=999760C42B517120
+spike-client-ada9e4d1.exe     467968 bytes  sha256=ADA9E4D180417D21
+spike-client-bae32659.exe     470528 bytes  sha256=BAE32659808AB089
+spike-client-df8140ab.exe     467968 bytes  sha256=DF8140ABFFEF2AEB
+umdf.csv                        4893 bytes  sha256=D3E9CA6281A2C00A
+umdf.etl                       24576 bytes  sha256=2F957556AEC454C3
+umdf_probe.cat                  8161 bytes  sha256=813184370B9AC49C
+umdf_probe.dll                317440 bytes  sha256=17262D56511235A1
+umdf_probe.inf                  5320 bytes  sha256=1907EC12643D4B89
+WDRLocalTestCert.cer             809 bytes  sha256=0778AED026878D47
+
+=== trust WDRLocalTestCert ===
+imported into LocalMachine\Root
+imported into LocalMachine\TrustedPublisher
+
+=== pre-clean previous spike instance ===
+instances: (none)
+No devices were removed.
+stop spike-client pid 5076
+WUDFHost ids before: 5540,7216
+
+=== purge every published umdf_probe.inf package ===
+published umdf_probe packages: oem23.inf
+delete-driver oem23.inf exit=0
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+
+=== clear driver log ===
+
+=== install (devcon install umdf_probe.inf  ===
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\UmdfProbeSpike from C:\ProgramData\hermes-lc\m1spike\umdf_probe.inf.
+Drivers installed successfully.
+devcon install exit=0
+
+=== wait for the device to start ===
+Microsoft PnP Utility
+
+Instance ID:                ROOT\SYSTEM\0002
+Device Description:         UMDF probe spike device
+Class Name:                 System
+Class GUID:                 {4d36e97d-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem23.inf
+Matching Drivers:
+    Driver Name:            oem23.inf
+    Original Name:          umdf_probe.inf
+    Provider Name:          Hollis Technology Solutions
+    Class Name:             System
+    Class GUID:             {4d36e97d-e325-11ce-bfc1-08002be10318}
+    Driver Version:         12/23/2026 16.35.39.256
+    Signer Name:            WDRLocalTestCert
+    Matching Device ID:     UMDF\UmdfProbeSpike
+    Driver Rank:            00FF0000
+    Driver Status:          Best Ranked / Installed
+
+device started=True
+
+=== wudfhost mapping umdf_probe.dll ===
+pid 6836 maps c:\windows\system32\driverstore\filerepository\umdf_probe.inf_amd64_81441018e88fe4bd\umdf_probe.dll
+pid 7216 maps c:\windows\system32\driverstore\filerepository\umdf_probe.inf_amd64_454c5b712c4a2a14\umdf_probe.dll
+
+=== loaded module identity (must equal the staged dll) ===
+staged  17262D56511235A199510853B573B326816859774D41B3F22806B9A92412BDD7
+loaded  17262D56511235A199510853B573B326816859774D41B3F22806B9A92412BDD7  c:\windows\system32\driverstore\filerepository\umdf_probe.inf_amd64_81441018e88fe4bd\umdf_probe.dll
+loaded_matches_staged=True
+Resolve-Path : Cannot find path 
+'C:\windows\system32\driverstore\filerepository\umdf_probe.inf_amd64_454c5b712c4a2a14\umdf_probe.dll' because it does 
+not exist.
+At 
+C:\Windows\system32\WindowsPowerShell\v1.0\Modules\Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psm1:110 
+char:36
++                 $pathsToProcess += Resolve-Path $Path | Foreach-Objec ...
++                                    ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\windows\syst...\umdf_probe.dll:String) [Resolve-Path], ItemNotFoundE 
+   xception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.ResolvePathCommand
+ 
+loaded    c:\windows\system32\driverstore\filerepository\umdf_probe.inf_amd64_454c5b712c4a2a14\umdf_probe.dll
+loaded_matches_staged=False
+
+=== umdf framework trace start ===
+The command completed successfully.
+logman_start_exit=0
+
+=== spike-client (five M1 demonstrations) ===
+spike-client: M1 risk spike exerciser
+device interface: \\?\ROOT#SYSTEM#0002#{9a3c1234-51ab-4c9e-9b2e-112233445566}
+opened: \\?\ROOT#SYSTEM#0002#{9a3c1234-51ab-4c9e-9b2e-112233445566}
+CHECK device_open PASS interface opened
+device interface: \\?\ROOT#SYSTEM#0002#{9a3c1234-51ab-4c9e-9b2e-112233445566}
+opened: \\?\ROOT#SYSTEM#0002#{9a3c1234-51ab-4c9e-9b2e-112233445566}
+CHECK device_open_overlapped PASS interface opened overlapped
+CHECK probe_read_dispatch PASS completed=true status_err=1 read=0 (want status_err=1, read=0)
+CHECK read_dispatch_logged PASS driver.log EvtIoRead lines=1
+ioctl 0x832014 path=pending
+CHECK symlink_dispatch PASS \\.\UmdfProbeSpike dispatched, IOCTL_STATS returned 264 bytes
+ioctl 0x832014 path=pending
+CHECK symlink_dispatch PASS \\.\Global\UmdfProbeSpike dispatched, IOCTL_STATS returned 264 bytes
+ioctl 0x832000 path=pending
+CHECK ioctl_echo_4 PASS returned=4 out=[11, 22, 33, 44]
+ioctl 0x832000 path=pending
+CHECK ioctl_echo_260 PASS returned=260 bytes_equal=true
+CHECK loopback_listener PASS listening on 127.0.0.1:52955
+ioctl 0x832004 path=pending
+CHECK ioctl_connect PASS port 52955
+CHECK loopback_accept PASS driver connected out
+ioctl 0x832008 path=pending
+CHECK peer_send PASS sent=14
+CHECK parked_recv_completed_from_thread PASS returned=14 bytes="SPIKE-HELLO-42"
+ioctl 0x832014 path=pending
+CHECK stats_after_recv PASS connect_ok=1 retrieved=1 completed=1 recv_bytes=14
+ioctl 0x832014 path=pending
+ioctl 0x832010 path=pending
+CHECK timer_arm PASS armed for 250 ms
+ioctl 0x832014 path=pending
+CHECK timer_wakes_six_handle_wait PASS fires 3->4 wakes 3->4 last_index=2
+ioctl 0x832014 path=pending
+CHECK cancel_park PASS CancelIoEx=1 err=997 wait=0 GetOverlappedResult=0 err=995
+ioctl 0x832014 path=pending
+CHECK cancel_event_observed PASS cancel_events 0->1 cancel_seen 0->1
+ioctl 0x832004 path=pending
+ioctl 0x832018 path=pending
+CHECK unload_blocked_recv PASS driver.log has 'recv blocked start (no request held)'
+CHECK unload_remove_device PASS elapsed_ms=306 success=true ROOT\SYSTEM\0002                                            : Removed
+1 device(s) were removed.
+CHECK unload_recv_unblocked PASS recv blocked end line present=true
+CHECK unload_bounded_join PASS EvtDeviceCleanup join after 15ms joined=1
+CHECK unload_cleanup_ran PASS EvtDeviceCleanup enter=1
+{
+  "checks": [
+    {"name": "device_open", "passed": true, "detail": "interface opened"},
+    {"name": "device_open_overlapped", "passed": true, "detail": "interface opened overlapped"},
+    {"name": "probe_read_dispatch", "passed": true, "detail": "completed=true status_err=1 read=0 (want status_err=1, read=0)"},
+    {"name": "read_dispatch_logged", "passed": true, "detail": "driver.log EvtIoRead lines=1"},
+    {"name": "symlink_dispatch", "passed": true, "detail": "\\\\.\\UmdfProbeSpike dispatched, IOCTL_STATS returned 264 bytes"},
+    {"name": "symlink_dispatch", "passed": true, "detail": "\\\\.\\Global\\UmdfProbeSpike dispatched, IOCTL_STATS returned 264 bytes"},
+    {"name": "ioctl_echo_4", "passed": true, "detail": "returned=4 out=[11, 22, 33, 44]"},
+    {"name": "ioctl_echo_260", "passed": true, "detail": "returned=260 bytes_equal=true"},
+    {"name": "loopback_listener", "passed": true, "detail": "listening on 127.0.0.1:52955"},
+    {"name": "ioctl_connect", "passed": true, "detail": "port 52955"},
+    {"name": "loopback_accept", "passed": true, "detail": "driver connected out"},
+    {"name": "peer_send", "passed": true, "detail": "sent=14"},
+    {"name": "parked_recv_completed_from_thread", "passed": true, "detail": "returned=14 bytes=\"SPIKE-HELLO-42\""},
+    {"name": "stats_after_recv", "passed": true, "detail": "connect_ok=1 retrieved=1 completed=1 recv_bytes=14"},
+    {"name": "timer_arm", "passed": true, "detail": "armed for 250 ms"},
+    {"name": "timer_wakes_six_handle_wait", "passed": true, "detail": "fires 3->4 wakes 3->4 last_index=2"},
+    {"name": "cancel_park", "passed": true, "detail": "CancelIoEx=1 err=997 wait=0 GetOverlappedResult=0 err=995"},
+    {"name": "cancel_event_observed", "passed": true, "detail": "cancel_events 0->1 cancel_seen 0->1"},
+    {"name": "unload_blocked_recv", "passed": true, "detail": "driver.log has 'recv blocked start (no request held)'"},
+    {"name": "unload_remove_device", "passed": true, "detail": "elapsed_ms=306 success=true ROOT\\SYSTEM\\0002                                            : Removed
+ 1 device(s) were removed."},
+    {"name": "unload_recv_unblocked", "passed": true, "detail": "recv blocked end line present=true"},
+    {"name": "unload_bounded_join", "passed": true, "detail": "EvtDeviceCleanup join after 15ms joined=1"},
+    {"name": "unload_cleanup_ran", "passed": true, "detail": "EvtDeviceCleanup enter=1"}
+  ],
+  "passed": 23,
+  "total": 23,
+  "verdict": "PASS"
+}
+
+spike-client exit=0 wall=2.6s
+
+=== umdf framework trace stop + decode ===
+The command completed successfully.
+logman_stop_exit=0
+
+
+umdf_csv_lines=11
+
+=== post-conditions ===
+--- device after the unload scenario (expect no output / not found) ---
+Microsoft PnP Utility
+
+No devices were found on the system.
+WUDFHost ids before: 5540,7216
+WUDFHost ids after : 5540,7216
+WUDFHost ids created by this run and still alive: 
+--- WerFault / Windows Error Reporting in the last 15 minutes ---
+wer_events=0 (No events were found that match the specified selection criteria.)
+--- System log: driver load / host failures in the last 15 minutes ---
+
+--- driver log ---
+--- DriverEntry enter
+DriverEntry WSAStartup rc=0
+DriverEntry WdfDriverCreate status=0x0
+--- EvtDriverDeviceAdd enter
+EvtDriverDeviceAdd interface status=0x0
+EvtDriverDeviceAdd symlink \DosDevices\Global\UmdfProbeSpike status=0x0
+EvtDriverDeviceAdd default queue status=0x0 handle=0xfffffdff73ed70e8
+EvtDriverDeviceAdd park queue status=0x0 handle=0xfffffdff73ed6b98
+EvtDriverDeviceAdd timer armed status=0x0
+EvtDriverDeviceAdd worker thread spawned
+--- worker thread start
+--- EvtDevicePrepareHardware
+--- EvtDeviceD0Entry (device is powered: requests may dispatch)
+--- EvtTimerFunc fires=1 (WDF callbacks are being dispatched)
+--- EvtTimerFunc fires=2 (WDF callbacks are being dispatched)
+--- EvtTimerFunc fires=3 (WDF callbacks are being dispatched)
+--- EvtDeviceFileCreate (client opened the interface)
+complete status=0x0 information=0
+--- EvtDeviceFileCreate (client opened the interface)
+complete status=0x0 information=0
+--- EvtFileCleanup
+--- EvtFileClose
+--- EvtIoRead (dispatch reaches a non-control path)
+complete status=0xc0000010 information=0
+--- EvtDeviceFileCreate (client opened the interface)
+complete status=0x0 information=0
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014 in_len=0 out_len=264
+complete status=0x0 information=264
+--- EvtFileCleanup
+--- EvtFileClose
+--- EvtDeviceFileCreate (client opened the interface)
+complete status=0x0 information=0
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014 in_len=0 out_len=264
+complete status=0x0 information=264
+--- EvtFileCleanup
+--- EvtFileClose
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832000 in_len=4 out_len=4
+complete status=0x0 information=4
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832000 in_len=260 out_len=260
+complete status=0x0 information=260
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832004 in_len=4 out_len=4
+connected to 127.0.0.1:52955
+complete status=0x0 information=4
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832008 in_len=0 out_len=260
+request parked wake=true
+complete status=0x0 information=14
+socket closed on FD_CLOSE
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014 in_len=0 out_len=264
+complete status=0x0 information=264
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014 in_len=0 out_len=264
+complete status=0x0 information=264
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832010 in_len=4 out_len=0
+timer armed for 250ms
+complete status=0x0 information=0
+--- EvtTimerFunc fires=4 (WDF callbacks are being dispatched)
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014 in_len=0 out_len=264
+complete status=0x0 information=264
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014 in_len=0 out_len=264
+complete status=0x0 information=264
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x83200c in_len=0 out_len=260
+request parked wake=false
+--- EvtIoCanceledOnQueue enter
+complete status=0xc0000120 information=0
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014 in_len=0 out_len=264
+complete status=0x0 information=264
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832004 in_len=4 out_len=4
+connected to 127.0.0.1:52957
+complete status=0x0 information=4
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832018 in_len=0 out_len=0
+recv block armed (no request held)
+complete status=0x0 information=0
+recv blocked start (no request held)
+--- EvtFileCleanup
+--- EvtFileClose
+--- EvtDeviceD0Exit
+--- EvtDeviceReleaseHardware
+--- EvtDeviceCleanup enter
+recv blocked end received=-1 err=10004
+EvtDeviceCleanup socket closed
+EvtDeviceCleanup stop event set
+worker: stop event observed
+--- worker thread exit
+EvtDeviceCleanup worker joined
+EvtDeviceCleanup join after 15ms joined=1
+--- EvtDeviceCleanup exit
+--- EvtDriverUnload enter
+EvtDriverUnload WSACleanup rc=0
+
+=== spike-client result json ===
+{
+  "checks": [
+    {"name": "device_open", "passed": true, "detail": "interface opened"},
+    {"name": "device_open_overlapped", "passed": true, "detail": "interface opened overlapped"},
+    {"name": "probe_read_dispatch", "passed": true, "detail": "completed=true status_err=1 read=0 (want status_err=1, read=0)"},
+    {"name": "read_dispatch_logged", "passed": true, "detail": "driver.log EvtIoRead lines=1"},
+    {"name": "symlink_dispatch", "passed": true, "detail": "\\\\.\\UmdfProbeSpike dispatched, IOCTL_STATS returned 264 bytes"},
+    {"name": "symlink_dispatch", "passed": true, "detail": "\\\\.\\Global\\UmdfProbeSpike dispatched, IOCTL_STATS returned 264 bytes"},
+    {"name": "ioctl_echo_4", "passed": true, "detail": "returned=4 out=[11, 22, 33, 44]"},
+    {"name": "ioctl_echo_260", "passed": true, "detail": "returned=260 bytes_equal=true"},
+    {"name": "loopback_listener", "passed": true, "detail": "listening on 127.0.0.1:52955"},
+    {"name": "ioctl_connect", "passed": true, "detail": "port 52955"},
+    {"name": "loopback_accept", "passed": true, "detail": "driver connected out"},
+    {"name": "peer_send", "passed": true, "detail": "sent=14"},
+    {"name": "parked_recv_completed_from_thread", "passed": true, "detail": "returned=14 bytes=\"SPIKE-HELLO-42\""},
+    {"name": "stats_after_recv", "passed": true, "detail": "connect_ok=1 retrieved=1 completed=1 recv_bytes=14"},
+    {"name": "timer_arm", "passed": true, "detail": "armed for 250 ms"},
+    {"name": "timer_wakes_six_handle_wait", "passed": true, "detail": "fires 3->4 wakes 3->4 last_index=2"},
+    {"name": "cancel_park", "passed": true, "detail": "CancelIoEx=1 err=997 wait=0 GetOverlappedResult=0 err=995"},
+    {"name": "cancel_event_observed", "passed": true, "detail": "cancel_events 0->1 cancel_seen 0->1"},
+    {"name": "unload_blocked_recv", "passed": true, "detail": "driver.log has 'recv blocked start (no request held)'"},
+    {"name": "unload_remove_device", "passed": true, "detail": "elapsed_ms=306 success=true ROOT\\SYSTEM\\0002                                            : Removed
+ 1 device(s) were removed."},
+    {"name": "unload_recv_unblocked", "passed": true, "detail": "recv blocked end line present=true"},
+    {"name": "unload_bounded_join", "passed": true, "detail": "EvtDeviceCleanup join after 15ms joined=1"},
+    {"name": "unload_cleanup_ran", "passed": true, "detail": "EvtDeviceCleanup enter=1"}
+  ],
+  "passed": 23,
+  "total": 23,
+  "verdict": "PASS"
+}
+
+=== verdict ===
+VERDICT=PASS passed=23 failed=0 clientExit=0
+install_lines=3 started=True
+--- end ---
+
+
+--- teardown ---
+done

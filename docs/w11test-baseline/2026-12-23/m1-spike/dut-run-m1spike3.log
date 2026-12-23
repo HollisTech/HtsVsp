@@ -1,0 +1,264 @@
+
+=== environment ===
+time=2026-12-23T16:02:07.5132860-05:00
+os=Microsoft Windows 11 Enterprise build 22631
+identity=NT AUTHORITY\SYSTEM
+
+testsigning             Yes
+--- package under test ---
+devcon.exe                    120376 bytes  sha256=A2F47F0800E328B6
+spike-client.exe              470528 bytes  sha256=999760C42B517120
+spike-client-999760c4.exe     470528 bytes  sha256=999760C42B517120
+spike-client-bae32659.exe     470528 bytes  sha256=BAE32659808AB089
+umdf_probe.cat                  8161 bytes  sha256=2709530CF5C8CB6E
+umdf_probe.dll                308736 bytes  sha256=300B6751DFBAFFB0
+umdf_probe.inf                  5320 bytes  sha256=9468EA46E6443EC5
+WDRLocalTestCert.cer             809 bytes  sha256=0778AED026878D47
+
+=== trust WDRLocalTestCert ===
+imported into LocalMachine\Root
+imported into LocalMachine\TrustedPublisher
+
+=== pre-clean previous spike instance ===
+instances: ROOT\SYSTEM\0003
+Microsoft PnP Utility
+
+Removing device:          ROOT\SYSTEM\0003
+remove-device ROOT\SYSTEM\0003 exit=0
+No devices were removed.
+stop spike-client pid 5076
+WUDFHost ids before: 5540,7216
+
+=== purge every published umdf_probe.inf package ===
+published umdf_probe packages: oem23.inf
+delete-driver oem23.inf exit=0
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+
+=== clear driver log ===
+
+=== install (devcon install umdf_probe.inf  ===
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\UmdfProbeSpike from C:\ProgramData\hermes-lc\m1spike\umdf_probe.inf.
+Drivers installed successfully.
+devcon install exit=0
+
+=== wait for the device to start ===
+Microsoft PnP Utility
+
+Instance ID:                ROOT\SYSTEM\0002
+Device Description:         UMDF probe spike device
+Class Name:                 System
+Class GUID:                 {4d36e97d-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem23.inf
+Matching Drivers:
+    Driver Name:            oem23.inf
+    Original Name:          umdf_probe.inf
+    Provider Name:          Hollis Technology Solutions
+    Class Name:             System
+    Class GUID:             {4d36e97d-e325-11ce-bfc1-08002be10318}
+    Driver Version:         12/23/2026 15.54.56.940
+    Signer Name:            WDRLocalTestCert
+    Matching Device ID:     UMDF\UmdfProbeSpike
+    Driver Rank:            00FF0000
+    Driver Status:          Best Ranked / Installed
+
+device started=True
+
+=== wudfhost mapping umdf_probe.dll ===
+pid 4108 maps c:\windows\system32\driverstore\filerepository\umdf_probe.inf_amd64_aaf2b72846c8fd18\umdf_probe.dll
+pid 7216 maps c:\windows\system32\driverstore\filerepository\umdf_probe.inf_amd64_454c5b712c4a2a14\umdf_probe.dll
+
+=== loaded module identity (must equal the staged dll) ===
+staged  300B6751DFBAFFB0DEF459D961FB2B7F1FB46473A0E84EFEEFCF25B31E1BAC07
+loaded  300B6751DFBAFFB0DEF459D961FB2B7F1FB46473A0E84EFEEFCF25B31E1BAC07  c:\windows\system32\driverstore\filerepository\umdf_probe.inf_amd64_aaf2b72846c8fd18\umdf_probe.dll
+loaded_matches_staged=True
+Resolve-Path : Cannot find path 
+'C:\windows\system32\driverstore\filerepository\umdf_probe.inf_amd64_454c5b712c4a2a14\umdf_probe.dll' because it does 
+not exist.
+At 
+C:\Windows\system32\WindowsPowerShell\v1.0\Modules\Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psm1:110 
+char:36
++                 $pathsToProcess += Resolve-Path $Path | Foreach-Objec ...
++                                    ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\windows\syst...\umdf_probe.dll:String) [Resolve-Path], ItemNotFoundE 
+   xception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.ResolvePathCommand
+ 
+loaded    c:\windows\system32\driverstore\filerepository\umdf_probe.inf_amd64_454c5b712c4a2a14\umdf_probe.dll
+loaded_matches_staged=False
+
+=== umdf framework trace start ===
+The command completed successfully.
+logman_start_exit=0
+
+=== spike-client (five M1 demonstrations) ===
+spike-client: M1 risk spike exerciser
+device interface: \\?\ROOT#SYSTEM#0002#{9a3c1234-51ab-4c9e-9b2e-112233445566}
+opened: \\?\ROOT#SYSTEM#0002#{9a3c1234-51ab-4c9e-9b2e-112233445566}
+CHECK device_open PASS interface opened
+device interface: \\?\ROOT#SYSTEM#0002#{9a3c1234-51ab-4c9e-9b2e-112233445566}
+opened: \\?\ROOT#SYSTEM#0002#{9a3c1234-51ab-4c9e-9b2e-112233445566}
+CHECK device_open_overlapped PASS interface opened overlapped
+CHECK probe_read_dispatch PASS ReadFile pending->completed=0 read=0 err=1
+CHECK symlink_dispatch PASS \\.\UmdfProbeSpike dispatched, IOCTL_STATS returned 248 bytes
+CHECK symlink_dispatch PASS \\.\Global\UmdfProbeSpike dispatched, IOCTL_STATS returned 0 bytes
+CHECK ioctl_echo_4 FAIL returned=0 out=[11, 22, 33, 44]
+CHECK ioctl_echo_260 FAIL returned=0 bytes_equal=true
+CHECK loopback_listener PASS listening on 127.0.0.1:54261
+CHECK ioctl_connect PASS port 54261
+CHECK loopback_accept PASS driver connected out
+CHECK peer_send PASS sent=14
+CHECK parked_recv_completed_from_thread FAIL returned=0 bytes=""
+CHECK stats_after_recv FAIL IOCTL_STATS returned 0 of 248 bytes
+CHECK timer_arm FAIL IOCTL_STATS returned 0 of 248 bytes
+CHECK cancel_park FAIL IOCTL_STATS returned 0 of 248 bytes
+CHECK unload_remove_device FAIL elapsed_ms=5304 success=false ROOT\SYSTEM\0002                                            : Removed on reboot
+The 1 device(s) are ready to be removed. To remove the devices, reboot the system.
+CHECK unload_parked_request_returns FAIL parked request result: Ok(0)
+CHECK unload_bounded_join FAIL no EvtDeviceCleanup join line in driver.log
+{
+  "checks": [
+    {"name": "device_open", "passed": true, "detail": "interface opened"},
+    {"name": "device_open_overlapped", "passed": true, "detail": "interface opened overlapped"},
+    {"name": "probe_read_dispatch", "passed": true, "detail": "ReadFile pending->completed=0 read=0 err=1"},
+    {"name": "symlink_dispatch", "passed": true, "detail": "\\\\.\\UmdfProbeSpike dispatched, IOCTL_STATS returned 248 bytes"},
+    {"name": "symlink_dispatch", "passed": true, "detail": "\\\\.\\Global\\UmdfProbeSpike dispatched, IOCTL_STATS returned 0 bytes"},
+    {"name": "ioctl_echo_4", "passed": false, "detail": "returned=0 out=[11, 22, 33, 44]"},
+    {"name": "ioctl_echo_260", "passed": false, "detail": "returned=0 bytes_equal=true"},
+    {"name": "loopback_listener", "passed": true, "detail": "listening on 127.0.0.1:54261"},
+    {"name": "ioctl_connect", "passed": true, "detail": "port 54261"},
+    {"name": "loopback_accept", "passed": true, "detail": "driver connected out"},
+    {"name": "peer_send", "passed": true, "detail": "sent=14"},
+    {"name": "parked_recv_completed_from_thread", "passed": false, "detail": "returned=0 bytes=\"\""},
+    {"name": "stats_after_recv", "passed": false, "detail": "IOCTL_STATS returned 0 of 248 bytes"},
+    {"name": "timer_arm", "passed": false, "detail": "IOCTL_STATS returned 0 of 248 bytes"},
+    {"name": "cancel_park", "passed": false, "detail": "IOCTL_STATS returned 0 of 248 bytes"},
+    {"name": "unload_remove_device", "passed": false, "detail": "elapsed_ms=5304 success=false ROOT\\SYSTEM\\0002                                            : Removed on reboot
+ The 1 device(s) are ready to be removed. To remove the devices, reboot the system."},
+    {"name": "unload_parked_request_returns", "passed": false, "detail": "parked request result: Ok(0)"},
+    {"name": "unload_bounded_join", "passed": false, "detail": "no EvtDeviceCleanup join line in driver.log"}
+  ],
+  "passed": 9,
+  "total": 18,
+  "verdict": "FAIL"
+}
+
+spike-client exit=1 wall=6.9s
+
+=== umdf framework trace stop + decode ===
+The command completed successfully.
+logman_stop_exit=0
+
+
+umdf_csv_lines=7
+
+=== post-conditions ===
+--- device after the unload scenario (expect no output / not found) ---
+Microsoft PnP Utility
+
+No devices were found on the system.
+WUDFHost ids before: 5540,7216
+WUDFHost ids after : 4108,5540,7216
+WUDFHost ids created by this run and still alive: 4108
+--- WerFault / Windows Error Reporting in the last 15 minutes ---
+wer_events=0 (No events were found that match the specified selection criteria.)
+--- System log: driver load / host failures in the last 15 minutes ---
+
+--- driver log ---
+--- DriverEntry enter
+DriverEntry WSAStartup rc=0
+DriverEntry WdfDriverCreate status=0x0
+--- EvtDriverDeviceAdd enter
+EvtDriverDeviceAdd interface status=0x0
+EvtDriverDeviceAdd symlink \DosDevices\Global\UmdfProbeSpike status=0x0
+EvtDriverDeviceAdd default queue status=0x0 handle=0xfffffe12255463d8
+EvtDriverDeviceAdd park queue status=0x0 handle=0xfffffe1225545e88
+EvtDriverDeviceAdd timer armed status=0x0
+EvtDriverDeviceAdd worker thread spawned
+--- worker thread start
+--- EvtDevicePrepareHardware
+--- EvtDeviceD0Entry (device is powered: requests may dispatch)
+--- EvtTimerFunc fires=1 (WDF callbacks are being dispatched)
+--- EvtTimerFunc fires=2 (WDF callbacks are being dispatched)
+--- EvtTimerFunc fires=3 (WDF callbacks are being dispatched)
+--- EvtDeviceFileCreate (client opened the interface)
+--- EvtDeviceFileCreate (client opened the interface)
+--- EvtFileCleanup
+--- EvtFileClose
+--- EvtIoRead (dispatch reaches a non-control path)
+--- EvtDeviceFileCreate (client opened the interface)
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014
+--- EvtFileCleanup
+--- EvtFileClose
+--- EvtDeviceFileCreate (client opened the interface)
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014
+--- EvtFileCleanup
+--- EvtFileClose
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832000
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832000
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832004
+connected to 127.0.0.1:54261
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832008
+request parked wake=true
+recv ended received=-1 err=10035
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832004
+connected to 127.0.0.1:54263
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832008
+request parked wake=true
+recv ended received=-1 err=10035
+--- EvtFileCleanup
+--- EvtFileClose
+
+=== spike-client result json ===
+{
+  "checks": [
+    {"name": "device_open", "passed": true, "detail": "interface opened"},
+    {"name": "device_open_overlapped", "passed": true, "detail": "interface opened overlapped"},
+    {"name": "probe_read_dispatch", "passed": true, "detail": "ReadFile pending->completed=0 read=0 err=1"},
+    {"name": "symlink_dispatch", "passed": true, "detail": "\\\\.\\UmdfProbeSpike dispatched, IOCTL_STATS returned 248 bytes"},
+    {"name": "symlink_dispatch", "passed": true, "detail": "\\\\.\\Global\\UmdfProbeSpike dispatched, IOCTL_STATS returned 0 bytes"},
+    {"name": "ioctl_echo_4", "passed": false, "detail": "returned=0 out=[11, 22, 33, 44]"},
+    {"name": "ioctl_echo_260", "passed": false, "detail": "returned=0 bytes_equal=true"},
+    {"name": "loopback_listener", "passed": true, "detail": "listening on 127.0.0.1:54261"},
+    {"name": "ioctl_connect", "passed": true, "detail": "port 54261"},
+    {"name": "loopback_accept", "passed": true, "detail": "driver connected out"},
+    {"name": "peer_send", "passed": true, "detail": "sent=14"},
+    {"name": "parked_recv_completed_from_thread", "passed": false, "detail": "returned=0 bytes=\"\""},
+    {"name": "stats_after_recv", "passed": false, "detail": "IOCTL_STATS returned 0 of 248 bytes"},
+    {"name": "timer_arm", "passed": false, "detail": "IOCTL_STATS returned 0 of 248 bytes"},
+    {"name": "cancel_park", "passed": false, "detail": "IOCTL_STATS returned 0 of 248 bytes"},
+    {"name": "unload_remove_device", "passed": false, "detail": "elapsed_ms=5304 success=false ROOT\\SYSTEM\\0002                                            : Removed on reboot
+ The 1 device(s) are ready to be removed. To remove the devices, reboot the system."},
+    {"name": "unload_parked_request_returns", "passed": false, "detail": "parked request result: Ok(0)"},
+    {"name": "unload_bounded_join", "passed": false, "detail": "no EvtDeviceCleanup join line in driver.log"}
+  ],
+  "passed": 9,
+  "total": 18,
+  "verdict": "FAIL"
+}
+
+=== verdict ===
+VERDICT=FAIL passed=9 failed=9 clientExit=1
+install_lines=3 started=True
+--- end ---
+
+

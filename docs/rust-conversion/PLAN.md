@@ -1,7 +1,9 @@
 # PLAN — converting the HtsVsp UMDF driver to Rust
 
-**Status:** proposal for review. Nothing in this document has been implemented.
-**Branch:** `feature-rust` (base `1ae1077`; not pushed — the repo's CI builds on every push, so pushing is a separate decision).
+**Status:** in progress — plan M0 (workspace + BuildTools) and M1 (risk spike) are implemented, committed and
+DUT-verified; plan M2 onward is not started and awaits review. Everything below was reviewed and approved as a plan.
+**Branch:** `feature-rust` (base `1ae1077`; pushed to `origin` — the repo's CI builds on every push, and merging a
+milestone pull request is the approval trigger).
 **Inputs (read these, not this document, for the evidence):**
 
 | Doc | What it establishes |
