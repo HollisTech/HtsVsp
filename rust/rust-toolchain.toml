@@ -1,0 +1,8 @@
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]
+# ARM64 is a build-only gate (PLAN.md R20): every cargo build here can produce
+# both architectures, so both std targets are pinned. A machine that has never
+# built ARM64 gets it installed by rustup on the first `cargo wdk build
+# --target-arch arm64` rather than failing with a missing `std`.
+targets = ["x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"]

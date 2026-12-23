@@ -1,0 +1,5 @@
+# Build products, not source (PLAN.md §2.1, D5).
+/target
+# The INF is a build product: ComPort/htsvsp.inx is the only edit point and
+# build.rs copies it byte-identically on every build.
+/htsvsp/htsvsp.inx

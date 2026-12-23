@@ -1,0 +1,17 @@
+[workspace]
+resolver = "3"
+members = ["htsvsp"]
+
+# The M1 risk spike (PLAN.md §3 M1) is throwaway and deliberately not part of the
+# shipped workspace - it never gets built by cargo-wdk here, because only a member
+# carrying [package.metadata.wdk] may be (R5: one WDK configuration per graph).
+exclude = ["spikes"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.91.0"
+license = "MIT OR Apache-2.0"
+
+# Version data is NOT here: M.m.p.n comes from inc/version.props, inc/ntverp.h and
+# the framework's build number (§2.4). A version in this file would be a second
+# authority.

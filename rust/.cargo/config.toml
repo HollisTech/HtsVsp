@@ -1,0 +1,6 @@
+# +crt-static is a hard gate for a UMDF driver: WUDFHost must never need the
+# VC++ redistributable to load the DLL (PLAN.md §3 M0b, 02 §1.2). wdk-build
+# errors out if the flag is missing rather than producing a package that fails
+# to load on a clean machine.
+[build]
+rustflags = ["-C", "target-feature=+crt-static"]
