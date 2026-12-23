@@ -1,0 +1,305 @@
+--- create ---
+[SC] CreateService SUCCESS
+--- start ---
+
+SERVICE_NAME: hermes-smoke 
+        TYPE               : 10  WIN32_OWN_PROCESS  
+        STATE              : 2  START_PENDING 
+                                (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)
+        WIN32_EXIT_CODE    : 0  (0x0)
+        SERVICE_EXIT_CODE  : 0  (0x0)
+        CHECKPOINT         : 0x0
+        WAIT_HINT          : 0x0
+        PID                : 6228
+        FLAGS              : 
+--- guest wall clock: 50s ---
+exit marker: ExitCode=0 
+--- guest log ---
+DIAG2 START 2026-12-22T21:05:22.8568205-05:00  host=W11TEST  user=NT AUTHORITY\SYSTEM
+
+########## T1-install-88  install 1.0.0.88 from the diag package and prove it is the loaded binary
+  pnputil: Microsoft PnP Utility |  | Adding driver package:  htsvsp.inf | Driver package added successfully. | Published Name:         oem17.inf | Driver package installed on device: ROOT\PORTS\0000 |  | Total driver packages:  1 | Added driver packages:  1
+  pnputil exit=0
+  pnputil /restart-device :: Microsoft PnP Utility |  | Restarting device:         ROOT\PORTS\0000 | Device restarted successfully.
+  device OK and COM3 present after 0.5s
+  active driver: inf=oem17.inf version=1.0.0.88 (expect 1.0.0.88)
+  loaded: pid=6724 file=c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_cff666115629120a\htsvsp.dll ver=1.0.0.88-c3f52aa sha256=4c0cb035864ff5b999d518bea5cfbf1f8eeee3edfc52e6a53d4fc7455a677cd2
+  probe exe sha256=3090a417f9eead0c6f93951ff6e2af779a0e914829bee95f749da91778174f64
+
+[T1-install-88] ok  5.4s
+
+########## T2-device-start-trace  trace 3 then restart the device: capture QueueCreate/readyNotify ordering
+  trace: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | trace log level set to 3
+  pnputil /restart-device :: Microsoft PnP Utility |  | Restarting device:         ROOT\PORTS\0000 | Device restarted successfully.
+  device OK and COM3 present after 0.5s
+  trace level after restart: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     0 | bytes read:        0 | interval events:   0 | total tm events:   0 | total sock events: 0 | read sock events:  0 | recv data success: 0 | read queue events: 0 | read de-queues:    0 | wait timeouts:     0 | wait units:        3 | trace level:       0
+  no device-start trace (Globals.TraceLevel did not survive the device restart) - expected
+
+[T2-device-start-trace] ok  2s
+
+########## T3-first-read  trace 3 + probe-read.exe: first configure after a fresh device start
+  trace: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | trace log level set to 3
+  report before: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     0 | bytes read:        0 | interval events:   0 | total tm events:   0 | total sock events: 0 | read sock events:  0 | recv data success: 0 | read queue events: 0 | read de-queues:    0 | wait timeouts:     0 | wait units:        3 | trace level:       3
+  running C:\ProgramData\hermes-diag\probe-read.exe '\\.\COM3' 7403
+probe-read: com=\\.\COM3 port=7403
+listening on 127.0.0.1:7403
+opened \\.\COM3 handle=0000000000000100
+SetupComm ret=1 err=0
+SetCommState ret=1 err=0
+SetCommTimeouts(zero) ret=1 err=87
+driver configured as client -> 127.0.0.1:7403
+accepted driver connection
+WriteFile ret=0 err=997 (997 = pending, expected on an overlapped handle)
+WriteFile completed transferred=19
+REPORT after-write: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=0 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+--- SCEN A-exact-len: ask=19 wait=5000ms peer=yes ---
+REPORT before: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=0 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN A-exact-len: ReadFile ret=0 err=997
+  peer sent 19 bytes
+SCEN A-exact-len: waitEvent=0 goResult=1 got=19 goErr=0
+SCEN A-exact-len: buffer='PROBE-DOWN-A-123456'
+REPORT after: wr=19 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN A-exact-len: OK (got 19)
+--- SCEN B-exact-len-again: ask=12 wait=5000ms peer=yes ---
+REPORT before: wr=19 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN B-exact-len-again: ReadFile ret=0 err=997
+  peer sent 12 bytes
+SCEN B-exact-len-again: waitEvent=0 goResult=0 got=0 goErr=31
+SCEN B-exact-len-again: buffer=''
+REPORT after: wr=19 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=2 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN B-exact-len-again: FAIL (got 0, expected 12)
+SetCommTimeouts(whats-present) ret=1 err=31
+--- SCEN C-whats-present: ask=64 wait=5000ms peer=yes ---
+REPORT before: wr=19 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=2 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN C-whats-present: ReadFile ret=0 err=997
+  peer_send failed err=10053
+SCEN C-whats-present: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN C-whats-present: buffer=''
+REPORT after: wr=19 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN C-whats-present: FAIL (got 0, expected 5)
+SCEN C-whats-present: cancelling the stuck request
+SCEN C-whats-present: after cancel goResult=0 got=0 err=995
+SetCommTimeouts(total-timer) ret=1 err=995
+--- SCEN D-total-timer: ask=64 wait=4000ms peer=no ---
+REPORT before: wr=19 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN D-total-timer: ReadFile ret=0 err=997
+SCEN D-total-timer: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN D-total-timer: buffer=''
+REPORT after: wr=19 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN D-total-timer: FAIL (got 0, expected 0)
+SCEN D-total-timer: cancelling the stuck request
+SCEN D-total-timer: after cancel goResult=0 got=0 err=995
+SCEN D: zero-byte completion is the expected outcome
+SetCommTimeouts(interval) ret=1 err=995
+--- SCEN E-interval: ask=64 wait=5000ms peer=yes ---
+REPORT before: wr=19 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN E-interval: ReadFile ret=0 err=997
+  peer_send failed err=10053
+SCEN E-interval: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN E-interval: buffer=''
+REPORT after: wr=19 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN E-interval: FAIL (got 0, expected 1)
+SCEN E-interval: cancelling the stuck request
+SCEN E-interval: after cancel goResult=0 got=0 err=995
+REPORT final: wr=19 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+probe-read: scenarios run=5 failures=3
+  probe exit=3
+  report after : found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     19 | bytes read:        19 | interval events:   0 | total tm events:   0 | total sock events: 1 | read sock events:  1 | recv data success: 1 | read queue events: 3 | read de-queues:    2 | wait timeouts:     0 | wait units:        3 | trace level:       3
+  diag log: 43 lines; showing last 120
+  D| 21:05:30.418 tid=  620 ClientThread ENTER ctx=00000286C9AF9940 dev=00000286C9AF7560 tid-first-iter terminate=0 sock=1028 readQ=FFFFFD7936506118 rqEvent=00000000000003FC threadEvent=00000000000003F8
+  D| 21:05:30.418 tid= 5088 ConfigureClient: connected thread=0000000000000408 err=0 terminateFlag=0
+  D| 21:05:30.420 tid=  620 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0 waitTimeout=0
+  D| 21:05:30.426 tid= 5088 EvtIoRead ENTER req=FFFFFD79365005B8 len=19 queue=FFFFFD7936506AB8
+  D| 21:05:30.426 tid= 5088 EvtIoRead retrieve status=0 buf=00000286C9AB17D0 bufLen=19
+  D| 21:05:30.426 tid= 5088 EvtIoRead forward req=FFFFFD79365005B8 to ReadQueue=FFFFFD7936506118 status=0
+  D| 21:05:30.459 tid=  620 ClientThread: WAKE eventIndex=2 cur=0000000000000000
+  D| 21:05:30.459 tid= 6640 EvtReadQueueReady: queue=FFFFFD7936506118 event=00000000000003FC SetEvent=1 err=0
+  D| 21:05:30.459 tid=  620 ClientThread: DEQUEUED req=FFFFFD79365005B8 len=19 info=0
+  D| 21:05:30.460 tid=  620 ClientThread: timers needed=19 useInt=0 useTot=0 whatsPresent=0 os2ss=0
+  D| 21:05:30.460 tid=  620 ClientThread: WAIT cur=FFFFFD79365005B8 timeout=500 netEvents=0 waitTimeout=0
+  D| 21:05:30.729 tid=  620 ClientThread: WAKE eventIndex=0 cur=FFFFFD79365005B8
+  D| 21:05:30.729 tid=  620 ClientThread: socket FD_READ got data events=0x1 cur=FFFFFD79365005B8
+  D| 21:05:30.729 tid=  620 processRequest: req=FFFFFD79365005B8 len=19 info=0 recv=19 wsaErr=0 needed=19
+  D| 21:05:30.729 tid=  620 processRequest: COMPLETE req=FFFFFD79365005B8 STATUS_SUCCESS info=19
+  D| 21:05:30.730 tid=  620 processRequest: COMPLETE returned req=FFFFFD79365005B8
+  D| 21:05:30.730 tid=  620 ClientThread: post-processRequest cur=0000000000000000
+  D| 21:05:30.730 tid=  620 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0x1 waitTimeout=0
+  D| 21:05:30.734 tid= 5088 EvtIoRead ENTER req=FFFFFD79365005B8 len=12 queue=FFFFFD7936506AB8
+  D| 21:05:30.736 tid= 5088 EvtIoRead retrieve status=0 buf=00000286C9AB1370 bufLen=12
+  D| 21:05:30.736 tid= 5088 EvtIoRead forward req=FFFFFD79365005B8 to ReadQueue=FFFFFD7936506118 status=0
+  D| 21:05:30.736 tid= 6640 EvtReadQueueReady: queue=FFFFFD7936506118 event=00000000000003FC SetEvent=1 err=0
+  D| 21:05:30.736 tid=  620 ClientThread: WAKE eventIndex=2 cur=0000000000000000
+  D| 21:05:30.736 tid=  620 ClientThread: DEQUEUED req=FFFFFD79365005B8 len=12 info=0
+  D| 21:05:30.736 tid=  620 ClientThread: timers needed=12 useInt=0 useTot=0 whatsPresent=0 os2ss=0
+  D| 21:05:30.739 tid=  620 processRequest: req=FFFFFD79365005B8 len=12 info=0 recv=-1 wsaErr=10035 needed=12
+  D| 21:05:30.739 tid=  620 ClientThread: post-processRequest cur=0000000000000000
+  D| 21:05:30.739 tid=  620 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0x1 waitTimeout=0
+  D| 21:05:31.043 tid= 5088 EvtIoRead ENTER req=FFFFFD79365005B8 len=64 queue=FFFFFD7936506AB8
+  D| 21:05:31.043 tid= 5088 EvtIoRead retrieve status=0 buf=00000286C9AEAB30 bufLen=64
+  D| 21:05:31.043 tid= 5088 EvtIoRead forward req=FFFFFD79365005B8 to ReadQueue=FFFFFD7936506118 status=0
+  D| 21:05:31.043 tid= 6640 EvtReadQueueReady: queue=FFFFFD7936506118 event=00000000000003FC SetEvent=1 err=0
+  D| 21:05:31.044 tid=  620 ClientThread: WAKE eventIndex=2 cur=0000000000000000
+  D| 21:05:31.044 tid=  620 ClientThread: client socket closed -> break
+  D| 21:05:31.044 tid=  620 ClientThread EXIT terminate=0 cur=0000000000000000 sock=-1
+  D| 21:05:36.360 tid= 5088 EvtIoRead ENTER req=FFFFFD7936500328 len=64 queue=FFFFFD7936506AB8
+  D| 21:05:36.360 tid= 5088 EvtIoRead retrieve status=0 buf=00000286C9AEAEF0 bufLen=64
+  D| 21:05:36.360 tid= 5088 EvtIoRead forward req=FFFFFD7936500328 to ReadQueue=FFFFFD7936506118 status=0
+  D| 21:05:36.360 tid= 6640 EvtReadQueueReady: queue=FFFFFD7936506118 event=00000000000003FC SetEvent=1 err=0
+  D| 21:05:40.377 tid= 5088 EvtIoRead ENTER req=FFFFFD7936500328 len=64 queue=FFFFFD7936506AB8
+  D| 21:05:40.377 tid= 5088 EvtIoRead retrieve status=0 buf=00000286C9AEA270 bufLen=64
+  D| 21:05:40.379 tid= 5088 EvtIoRead forward req=FFFFFD7936500328 to ReadQueue=FFFFFD7936506118 status=0
+  D| 21:05:40.379 tid= 6640 EvtReadQueueReady: queue=FFFFFD7936506118 event=00000000000003FC SetEvent=1 err=0
+probe exit=3
+[T3-first-read] ok  15.5s
+
+########## T4-second-configure  probe again with NO restart: does a second IOCTL_HTSVSP_CONFIGURE still serve reads?
+  running C:\ProgramData\hermes-diag\probe-read.exe '\\.\COM3' 7403
+probe-read: com=\\.\COM3 port=7403
+listening on 127.0.0.1:7403
+opened \\.\COM3 handle=00000000000000E4
+SetupComm ret=1 err=0
+SetCommState ret=1 err=0
+SetCommTimeouts(zero) ret=1 err=87
+driver configured as client -> 127.0.0.1:7403
+accepted driver connection
+WriteFile ret=0 err=997 (997 = pending, expected on an overlapped handle)
+WriteFile completed transferred=19
+REPORT after-write: wr=38 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+--- SCEN A-exact-len: ask=19 wait=5000ms peer=yes ---
+REPORT before: wr=38 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN A-exact-len: ReadFile ret=0 err=997
+  peer sent 19 bytes
+SCEN A-exact-len: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN A-exact-len: buffer=''
+REPORT after: wr=38 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN A-exact-len: FAIL (got 0, expected 19)
+SCEN A-exact-len: cancelling the stuck request
+SCEN A-exact-len: after cancel goResult=0 got=0 err=995
+--- SCEN B-exact-len-again: ask=12 wait=5000ms peer=yes ---
+REPORT before: wr=38 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN B-exact-len-again: ReadFile ret=0 err=997
+  peer sent 12 bytes
+SCEN B-exact-len-again: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN B-exact-len-again: buffer=''
+REPORT after: wr=38 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN B-exact-len-again: FAIL (got 0, expected 12)
+SCEN B-exact-len-again: cancelling the stuck request
+SCEN B-exact-len-again: after cancel goResult=0 got=0 err=995
+SetCommTimeouts(whats-present) ret=1 err=995
+--- SCEN C-whats-present: ask=64 wait=5000ms peer=yes ---
+REPORT before: wr=38 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN C-whats-present: ReadFile ret=0 err=997
+  peer sent 5 bytes
+SCEN C-whats-present: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN C-whats-present: buffer=''
+REPORT after: wr=38 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN C-whats-present: FAIL (got 0, expected 5)
+SCEN C-whats-present: cancelling the stuck request
+SCEN C-whats-present: after cancel goResult=0 got=0 err=995
+SetCommTimeouts(total-timer) ret=1 err=995
+--- SCEN D-total-timer: ask=64 wait=4000ms peer=no ---
+REPORT before: wr=38 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN D-total-timer: ReadFile ret=0 err=997
+SCEN D-total-timer: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN D-total-timer: buffer=''
+REPORT after: wr=38 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN D-total-timer: FAIL (got 0, expected 0)
+SCEN D-total-timer: cancelling the stuck request
+SCEN D-total-timer: after cancel goResult=0 got=0 err=995
+SCEN D: zero-byte completion is the expected outcome
+SetCommTimeouts(interval) ret=1 err=995
+--- SCEN E-interval: ask=64 wait=5000ms peer=yes ---
+REPORT before: wr=38 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN E-interval: ReadFile ret=0 err=997
+  peer sent 1 bytes
+SCEN E-interval: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN E-interval: buffer=''
+REPORT after: wr=38 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN E-interval: FAIL (got 0, expected 1)
+SCEN E-interval: cancelling the stuck request
+SCEN E-interval: after cancel goResult=0 got=0 err=995
+REPORT final: wr=38 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=3 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+probe-read: scenarios run=5 failures=4
+  probe exit=4
+  report after : found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     38 | bytes read:        19 | interval events:   0 | total tm events:   0 | total sock events: 1 | read sock events:  1 | recv data success: 1 | read queue events: 3 | read de-queues:    2 | wait timeouts:     0 | wait units:        3 | trace level:       3
+  diag log: 67 lines; showing last 60
+  D| 21:05:30.459 tid= 6640 EvtReadQueueReady: queue=FFFFFD7936506118 event=00000000000003FC SetEvent=1 err=0
+  D| 21:05:30.459 tid=  620 ClientThread: DEQUEUED req=FFFFFD79365005B8 len=19 info=0
+  D| 21:05:30.460 tid=  620 ClientThread: timers needed=19 useInt=0 useTot=0 whatsPresent=0 os2ss=0
+  D| 21:05:30.460 tid=  620 ClientThread: WAIT cur=FFFFFD79365005B8 timeout=500 netEvents=0 waitTimeout=0
+  D| 21:05:30.729 tid=  620 ClientThread: WAKE eventIndex=0 cur=FFFFFD79365005B8
+  D| 21:05:30.729 tid=  620 ClientThread: socket FD_READ got data events=0x1 cur=FFFFFD79365005B8
+  D| 21:05:30.729 tid=  620 processRequest: req=FFFFFD79365005B8 len=19 info=0 recv=19 wsaErr=0 needed=19
+  D| 21:05:30.729 tid=  620 processRequest: COMPLETE req=FFFFFD79365005B8 STATUS_SUCCESS info=19
+  D| 21:05:30.730 tid=  620 processRequest: COMPLETE returned req=FFFFFD79365005B8
+  D| 21:05:30.730 tid=  620 ClientThread: post-processRequest cur=0000000000000000
+  D| 21:05:30.730 tid=  620 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0x1 waitTimeout=0
+  D| 21:05:30.734 tid= 5088 EvtIoRead ENTER req=FFFFFD79365005B8 len=12 queue=FFFFFD7936506AB8
+  D| 21:05:30.736 tid= 5088 EvtIoRead retrieve status=0 buf=00000286C9AB1370 bufLen=12
+  D| 21:05:30.736 tid= 5088 EvtIoRead forward req=FFFFFD79365005B8 to ReadQueue=FFFFFD7936506118 status=0
+  D| 21:05:30.736 tid= 6640 EvtReadQueueReady: queue=FFFFFD7936506118 event=00000000000003FC SetEvent=1 err=0
+  D| 21:05:30.736 tid=  620 ClientThread: WAKE eventIndex=2 cur=0000000000000000
+  D| 21:05:30.736 tid=  620 ClientThread: DEQUEUED req=FFFFFD79365005B8 len=12 info=0
+  D| 21:05:30.736 tid=  620 ClientThread: timers needed=12 useInt=0 useTot=0 whatsPresent=0 os2ss=0
+  D| 21:05:30.739 tid=  620 processRequest: req=FFFFFD79365005B8 len=12 info=0 recv=-1 wsaErr=10035 needed=12
+  D| 21:05:30.739 tid=  620 ClientThread: post-processRequest cur=0000000000000000
+  D| 21:05:30.739 tid=  620 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0x1 waitTimeout=0
+  D| 21:05:31.043 tid= 5088 EvtIoRead ENTER req=FFFFFD79365005B8 len=64 queue=FFFFFD7936506AB8
+  D| 21:05:31.043 tid= 5088 EvtIoRead retrieve status=0 buf=00000286C9AEAB30 bufLen=64
+  D| 21:05:31.043 tid= 5088 EvtIoRead forward req=FFFFFD79365005B8 to ReadQueue=FFFFFD7936506118 status=0
+  D| 21:05:31.043 tid= 6640 EvtReadQueueReady: queue=FFFFFD7936506118 event=00000000000003FC SetEvent=1 err=0
+  D| 21:05:31.044 tid=  620 ClientThread: WAKE eventIndex=2 cur=0000000000000000
+  D| 21:05:31.044 tid=  620 ClientThread: client socket closed -> break
+  D| 21:05:31.044 tid=  620 ClientThread EXIT terminate=0 cur=0000000000000000 sock=-1
+  D| 21:05:36.360 tid= 5088 EvtIoRead ENTER req=FFFFFD7936500328 len=64 queue=FFFFFD7936506AB8
+  D| 21:05:36.360 tid= 5088 EvtIoRead retrieve status=0 buf=00000286C9AEAEF0 bufLen=64
+  D| 21:05:36.360 tid= 5088 EvtIoRead forward req=FFFFFD7936500328 to ReadQueue=FFFFFD7936506118 status=0
+  D| 21:05:36.360 tid= 6640 EvtReadQueueReady: queue=FFFFFD7936506118 event=00000000000003FC SetEvent=1 err=0
+  D| 21:05:40.377 tid= 5088 EvtIoRead ENTER req=FFFFFD7936500328 len=64 queue=FFFFFD7936506AB8
+  D| 21:05:40.377 tid= 5088 EvtIoRead retrieve status=0 buf=00000286C9AEA270 bufLen=64
+  D| 21:05:40.379 tid= 5088 EvtIoRead forward req=FFFFFD7936500328 to ReadQueue=FFFFFD7936506118 status=0
+  D| 21:05:40.379 tid= 6640 EvtReadQueueReady: queue=FFFFFD7936506118 event=00000000000003FC SetEvent=1 err=0
+  D| 21:05:45.785 tid= 5088 CleanupNetwork: terminate flag SET thread=0000000000000408 threadEvent=00000000000003F8
+  D| 21:05:45.785 tid= 5088 ConfigureClient: connected thread=0000000000000410 err=0 terminateFlag=1
+  D| 21:05:45.785 tid= 2124 ClientThread ENTER ctx=00000286C9AF9940 dev=00000286C9AF7560 tid-first-iter terminate=1 sock=1032 readQ=FFFFFD7936506118 rqEvent=00000000000003FC threadEvent=00000000000003F8
+  D| 21:05:45.787 tid= 2124 ClientThread EXIT terminate=1 cur=0000000000000000 sock=1032
+  D| 21:05:45.791 tid= 5088 EvtIoRead ENTER req=FFFFFD7936500328 len=19 queue=FFFFFD7936506AB8
+  D| 21:05:45.791 tid= 5088 EvtIoRead retrieve status=0 buf=00000286C9AB19F0 bufLen=19
+  D| 21:05:45.791 tid= 5088 EvtIoRead forward req=FFFFFD7936500328 to ReadQueue=FFFFFD7936506118 status=0
+  D| 21:05:45.791 tid= 6640 EvtReadQueueReady: queue=FFFFFD7936506118 event=00000000000003FC SetEvent=1 err=0
+  D| 21:05:51.110 tid= 5088 EvtIoRead ENTER req=FFFFFD7936500328 len=12 queue=FFFFFD7936506AB8
+  D| 21:05:51.110 tid= 5088 EvtIoRead retrieve status=0 buf=00000286C9AB14F0 bufLen=12
+  D| 21:05:51.110 tid= 5088 EvtIoRead forward req=FFFFFD7936500328 to ReadQueue=FFFFFD7936506118 status=0
+  D| 21:05:51.110 tid= 6640 EvtReadQueueReady: queue=FFFFFD7936506118 event=00000000000003FC SetEvent=1 err=0
+  D| 21:05:56.430 tid= 5088 EvtIoRead ENTER req=FFFFFD7936500328 len=64 queue=FFFFFD7936506AB8
+  D| 21:05:56.432 tid= 5088 EvtIoRead retrieve status=0 buf=00000286C9AEA2C0 bufLen=64
+  D| 21:05:56.432 tid= 5088 EvtIoRead forward req=FFFFFD7936500328 to ReadQueue=FFFFFD7936506118 status=0
+  D| 21:05:56.432 tid= 6640 EvtReadQueueReady: queue=FFFFFD7936506118 event=00000000000003FC SetEvent=1 err=0
+  D| 21:06:01.751 tid= 5088 EvtIoRead ENTER req=FFFFFD7936500328 len=64 queue=FFFFFD7936506AB8
+  D| 21:06:01.751 tid= 5088 EvtIoRead retrieve status=0 buf=00000286C9AEAEF0 bufLen=64
+  D| 21:06:01.753 tid= 5088 EvtIoRead forward req=FFFFFD7936500328 to ReadQueue=FFFFFD7936506118 status=0
+  D| 21:06:01.753 tid= 6640 EvtReadQueueReady: queue=FFFFFD7936506118 event=00000000000003FC SetEvent=1 err=0
+  D| 21:06:05.770 tid= 5088 EvtIoRead ENTER req=FFFFFD7936500328 len=64 queue=FFFFFD7936506AB8
+  D| 21:06:05.772 tid= 5088 EvtIoRead retrieve status=0 buf=00000286C9AEA7C0 bufLen=64
+  D| 21:06:05.772 tid= 5088 EvtIoRead forward req=FFFFFD7936500328 to ReadQueue=FFFFFD7936506118 status=0
+  D| 21:06:05.774 tid= 6640 EvtReadQueueReady: queue=FFFFFD7936506118 event=00000000000003FC SetEvent=1 err=0
+probe exit=4 (compare with T3)
+[T4-second-configure] ok  25.4s
+
+########## T5-teardown  trace 0, copy the diag log to the share
+  trace: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | trace log level set to 0
+  copied diag log: 67 lines
+  final report: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     38 | bytes read:        19 | interval events:   0 | total tm events:   0 | total sock events: 1 | read sock events:  1 | recv data success: 1 | read queue events: 3 | read de-queues:    2 | wait timeouts:     0 | wait units:        3 | trace level:       0
+
+[T5-teardown] ok  0.2s
+
+================ SUMMARY ================
+id                    pass seconds
+--                    ---- -------
+T1-install-88         True     5.4
+T2-device-start-trace True       2
+T3-first-read         True    15.5
+T4-second-configure   True    25.4
+T5-teardown           True     0.2
+--- teardown ---
+done

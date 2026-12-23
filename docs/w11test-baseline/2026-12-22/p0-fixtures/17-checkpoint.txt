@@ -1,0 +1,66 @@
+Hyper-V checkpoint `p0-baseline-cpp` on VM `w11test` (tryst, root\virtualization\v2 WMI)
+=========================================================================================
+
+Created 2026-12-23 00:03:04 EST, while the guest was running the captured build
+(`1.0.0.97`, htsvsp.dll sha256 E1AC92D7765EE2089DBC79120E2AE5358D8608624B92A3CEC24D20C0F07A3C78).
+SnapshotType = 2 (Full / standard checkpoint, memory image included).
+
+$ cscript.exe //nologo payloads/hv-vmctl.vbs checkpoint p0-baseline-cpp
+CreateSnapshot returned=4096 (4096=job started)
+  job: completed
+
+  The rename half of that script then failed on this host:
+  payloads/hv-vmctl.vbs(146, 5) (null): 0x80041017
+  (WQL `WHERE SettingType = 5` on Msvm_VirtualSystemSettingData is rejected here; the property
+  is not readable on the returned instances either.) The checkpoint itself was created.
+
+$ cscript.exe //nologo payloads/hv-snapset.vbs list     # (49 instances, w11test entries shown)
+  id=Microsoft:8E453847-353E-4FA0-88FB-4F391578DD05  name='w11test - (12/23/2026 - 12:03:04 AM)'  created=20261223050326.838412-000
+  id=Microsoft:B92C2280-D660-45C5-BB54-2B3221BCBFAE  name='pre-automation-baseline'            created=20261222215209.884155-000
+
+  Note: checkpoint InstanceIDs are `Microsoft:<snapshot-guid>` -- they do NOT contain the VM id,
+  so filtering on the VM id finds only the VM's own Msvm_VirtualSystemSettingData.
+
+$ cscript.exe //nologo payloads/hv-snapname.vbs 8E453847-353E-4FA0-88FB-4F391578DD05 p0-baseline-cpp
+target id=Microsoft:8E453847-353E-4FA0-88FB-4F391578DD05  name='w11test - (12/23/2026 - 12:03:04 AM)'
+  ModifySystemSettings returned=0 (0=done, 4096=job)
+--- names after the change
+  id=Microsoft:8E453847-353E-4FA0-88FB-4F391578DD05  name='p0-baseline-cpp'
+
+  (setting ElementName on the setting data and calling Put_ returns the object path but does NOT
+  rename the checkpoint; Msvm_VirtualSystemManagementService.ModifySystemSettings with the CIM XML
+  does)
+
+On disk (D:\HYPER-V\Virtual Machines\Snapshots):
+  drwxr-xr-x   8E453847-353E-4FA0-88FB-4F391578DD05            2026-12-23 00:03:04.52
+  -rw-r--r--   8E453847-353E-4FA0-88FB-4F391578DD05.vmcx         53289      00:03:26.97
+  -rw-r--r--   8E453847-353E-4FA0-88FB-4F391578DD05.vmgs       4194816      00:03:05.05
+  -rw-r--r--   8E453847-353E-4FA0-88FB-4F391578DD05.VMRS    1343995904      00:03:26.79   <- memory image
+
+Disk chain: the checkpoint's write layer is
+  D:\HYPER-V\Virtual Hard Disks\w11test_3C28C235-FCE6-4915-8FD1-D09B78F05A16.avhdx  (71303168, 00:04)
+sitting on top of
+  w11test_145D21B1-4E07-4FE0-99F4-04A63BDE19FC.avhdx (the live delta from the pre-automation
+  baseline chain) -> w11test_B9C96DEA-... -> B371A222 -> A5BF719D -> w11test.vhdx (50.0 GB base)
+
+## What it holds
+
+* driver `1.0.0.97` (commit 2af6569) in `C:\Windows\System32\DriverStore\FileRepository\
+  htsvsp.inf_amd64_5f0308770986c2e5\htsvsp.dll`, sha256 `E1AC92D7…`, hosted by WUDFHost.exe
+* device `ROOT\PORTS\0000` Started on **COM3**, `HARDWARE\DEVICEMAP\SERIALCOMM` = `\Device\00000012`
+  -> `COM3`
+* the R-24 quiet state: High performance power plan, `wuauserv`/`BITS`/`DoSvc`/`TrustedInstaller`
+  stopped, Defender real-time on
+* `C:\ProgramData\hermes-smoke\` with the staged package, the payloads and the raw perf JSONs
+
+## How M5/M6 use it
+
+    # elevated, on tryst
+    Get-VMSnapshot -VMName w11test -Name p0-baseline-cpp | Select Name, Id, SnapshotType
+    Restore-VMSnapshot -VMName w11test -Name p0-baseline-cpp -Confirm:$false
+    Start-VM -Name w11test
+
+A Standard restore puts the memory image back as well, so the guest returns running with the
+`1.0.0.97` driver already resident in WUDFHost.exe -- no reinstall, no reboot, and the identity in
+`docs/rust-conversion/parity/baseline-perf.json` still applies. Re-measure the Rust build on this
+state, and compare against the numbers in that file.

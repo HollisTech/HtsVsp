@@ -1,0 +1,187 @@
+=== payload-stop-read 2026-12-22T23:48:01.2765955-05:00 ===
+  vsp| found htsvsp at \\.\COM3
+  vsp| found htsvsp at \\.\COM3
+  vsp| bytes written:     116
+  vsp| bytes read:        655586
+  vsp| interval events:   1129
+  vsp| total tm events:   2
+  vsp| total sock events: 43
+  vsp| read sock events:  43
+  vsp| recv data success: 26
+  vsp| read queue events: 42
+  vsp| read de-queues:    37
+  vsp| wait timeouts:     0
+  vsp| peer disconnects:  2
+  vsp| reconnects:        2
+  vsp| reconnect givups:  0
+  vsp| reads no transport:0
+  vsp| queue drains:      3
+  vsp| file cleanups:     25
+  vsp| transport state:   2
+  vsp| wait units:        3
+  vsp| trace level:       0
+SR-1   PASS  report before: sockEvents=43 recv=26 dequeues=37 xport=2
+--- probe-read.exe (before the stop) ---
+  rd| probe-read: com=\\.\COM3 port=7601
+  rd| listening on 127.0.0.1:7601
+  rd| opened \\.\COM3 handle=00000000000000E4
+  rd| SetupComm ret=1 err=0
+  rd| SetCommState ret=1 err=0
+  rd| SetCommTimeouts(zero) ret=1 err=87
+  rd| driver configured as client -> 127.0.0.1:7601
+  rd| accepted driver connection
+  rd| WriteFile ret=0 err=997 (997 = pending, expected on an overlapped handle)
+  rd| WriteFile completed transferred=19
+  rd| REPORT after-write: wr=135 rd=655586 sockEv=43 rdSockEv=43 recvData=26 qEv=42 dequeued=37 waitTo=0 intEv=1129 totEv=2 units=3 trace=0
+  rd| --- SCEN A-exact-len: ask=19 wait=5000ms peer=yes ---
+  rd| REPORT before: wr=135 rd=655586 sockEv=43 rdSockEv=43 recvData=26 qEv=42 dequeued=37 waitTo=0 intEv=1129 totEv=2 units=3 trace=0
+  rd| SCEN A-exact-len: ReadFile ret=0 err=997
+  rd|   peer sent 19 bytes
+  rd| SCEN A-exact-len: waitEvent=0 goResult=1 got=19 goErr=0
+  rd| SCEN A-exact-len: buffer='PROBE-DOWN-A-123456'
+  rd| REPORT after: wr=135 rd=655605 sockEv=44 rdSockEv=44 recvData=27 qEv=43 dequeued=38 waitTo=0 intEv=1129 totEv=2 units=3 trace=0
+  rd| SCEN A-exact-len: OK (completed, got 19)
+  rd| --- SCEN B-exact-len-again: ask=12 wait=5000ms peer=yes ---
+  rd| REPORT before: wr=135 rd=655605 sockEv=44 rdSockEv=44 recvData=27 qEv=43 dequeued=38 waitTo=0 intEv=1129 totEv=2 units=3 trace=0
+  rd| SCEN B-exact-len-again: ReadFile ret=0 err=997
+  rd|   peer sent 12 bytes
+  rd| SCEN B-exact-len-again: waitEvent=0 goResult=1 got=12 goErr=0
+  rd| SCEN B-exact-len-again: buffer='PROBE-DOWN-B'
+  rd| REPORT after: wr=135 rd=655617 sockEv=45 rdSockEv=45 recvData=28 qEv=44 dequeued=39 waitTo=0 intEv=1129 totEv=2 units=3 trace=0
+  rd| SCEN B-exact-len-again: OK (completed, got 12)
+  rd| SetCommTimeouts(whats-present) ret=1 err=0
+  rd| --- SCEN C-whats-present: ask=64 wait=5000ms peer=yes ---
+  rd| REPORT before: wr=135 rd=655617 sockEv=45 rdSockEv=45 recvData=28 qEv=44 dequeued=39 waitTo=0 intEv=1129 totEv=2 units=3 trace=0
+  rd| SCEN C-whats-present: ReadFile ret=0 err=997
+  rd|   peer sent 5 bytes
+  rd| SCEN C-whats-present: waitEvent=0 goResult=1 got=5 goErr=0
+  rd| SCEN C-whats-present: buffer='01234'
+  rd| REPORT after: wr=135 rd=655622 sockEv=46 rdSockEv=46 recvData=29 qEv=45 dequeued=40 waitTo=0 intEv=1129 totEv=2 units=3 trace=0
+  rd| SCEN C-whats-present: OK (completed, got 5)
+  rd| SetCommTimeouts(total-timer) ret=1 err=0
+  rd| --- SCEN D-total-timer: ask=64 wait=4000ms peer=no ---
+  rd| REPORT before: wr=135 rd=655622 sockEv=46 rdSockEv=46 recvData=29 qEv=45 dequeued=40 waitTo=0 intEv=1129 totEv=2 units=3 trace=0
+  rd| SCEN D-total-timer: ReadFile ret=0 err=997
+  rd| SCEN D-total-timer: waitEvent=0 goResult=0 got=0 goErr=995
+  rd| SCEN D-total-timer: buffer=''
+  rd| REPORT after: wr=135 rd=655622 sockEv=46 rdSockEv=46 recvData=29 qEv=46 dequeued=41 waitTo=0 intEv=1129 totEv=3 units=3 trace=0
+  rd| SCEN D-total-timer: OK (completed, got 0)
+  rd| SetCommTimeouts(interval) ret=1 err=995
+  rd| --- SCEN E-interval: ask=64 wait=5000ms peer=yes ---
+  rd| REPORT before: wr=135 rd=655622 sockEv=46 rdSockEv=46 recvData=29 qEv=46 dequeued=41 waitTo=0 intEv=1129 totEv=3 units=3 trace=0
+  rd| SCEN E-interval: ReadFile ret=0 err=997
+  rd|   peer sent 1 bytes
+  rd| SCEN E-interval: waitEvent=0 goResult=1 got=1 goErr=0
+  rd| SCEN E-interval: buffer='Z'
+  rd| REPORT after: wr=135 rd=655623 sockEv=47 rdSockEv=47 recvData=30 qEv=47 dequeued=42 waitTo=0 intEv=1132 totEv=3 units=3 trace=0
+  rd| SCEN E-interval: OK (completed, got 1)
+  rd| REPORT final: wr=135 rd=655623 sockEv=47 rdSockEv=47 recvData=30 qEv=47 dequeued=42 waitTo=0 intEv=1132 totEv=3 units=3 trace=0
+  rd| probe-read: scenarios run=5 failures=0
+SR-2   PASS  probe-read before stop exit=0
+--- vspControl --stop (CONFIGURE closeConnections) ---
+  vsp| found htsvsp at \\.\COM3
+  vsp| connections closed
+SR-3   PASS  vspControl --stop exit=0
+  vsp| found htsvsp at \\.\COM3
+  vsp| found htsvsp at \\.\COM3
+  vsp| bytes written:     135
+  vsp| bytes read:        655623
+  vsp| interval events:   1132
+  vsp| total tm events:   3
+  vsp| total sock events: 47
+  vsp| read sock events:  47
+  vsp| recv data success: 30
+  vsp| read queue events: 47
+  vsp| read de-queues:    42
+  vsp| wait timeouts:     0
+  vsp| peer disconnects:  2
+  vsp| reconnects:        2
+  vsp| reconnect givups:  0
+  vsp| reads no transport:0
+  vsp| queue drains:      4
+  vsp| file cleanups:     31
+  vsp| transport state:   0
+  vsp| wait units:        3
+  vsp| trace level:       0
+SR-4   PASS  transport state after the stop = 0 (0 = stopped)
+--- probe-read.exe (right after the stop: the F11 case) ---
+  rd| probe-read: com=\\.\COM3 port=7602
+  rd| listening on 127.0.0.1:7602
+  rd| opened \\.\COM3 handle=00000000000000E4
+  rd| SetupComm ret=1 err=0
+  rd| SetCommState ret=1 err=0
+  rd| SetCommTimeouts(zero) ret=1 err=87
+  rd| driver configured as client -> 127.0.0.1:7602
+  rd| accepted driver connection
+  rd| WriteFile ret=0 err=997 (997 = pending, expected on an overlapped handle)
+  rd| WriteFile completed transferred=19
+  rd| REPORT after-write: wr=154 rd=655623 sockEv=47 rdSockEv=47 recvData=30 qEv=47 dequeued=42 waitTo=0 intEv=1132 totEv=3 units=3 trace=0
+  rd| --- SCEN A-exact-len: ask=19 wait=5000ms peer=yes ---
+  rd| REPORT before: wr=154 rd=655623 sockEv=47 rdSockEv=47 recvData=30 qEv=47 dequeued=42 waitTo=0 intEv=1132 totEv=3 units=3 trace=0
+  rd| SCEN A-exact-len: ReadFile ret=0 err=997
+  rd|   peer sent 19 bytes
+  rd| SCEN A-exact-len: waitEvent=0 goResult=1 got=19 goErr=0
+  rd| SCEN A-exact-len: buffer='PROBE-DOWN-A-123456'
+  rd| REPORT after: wr=154 rd=655642 sockEv=48 rdSockEv=48 recvData=31 qEv=48 dequeued=43 waitTo=0 intEv=1132 totEv=3 units=3 trace=0
+  rd| SCEN A-exact-len: OK (completed, got 19)
+  rd| --- SCEN B-exact-len-again: ask=12 wait=5000ms peer=yes ---
+  rd| REPORT before: wr=154 rd=655642 sockEv=48 rdSockEv=48 recvData=31 qEv=48 dequeued=43 waitTo=0 intEv=1132 totEv=3 units=3 trace=0
+  rd| SCEN B-exact-len-again: ReadFile ret=0 err=997
+  rd|   peer sent 12 bytes
+  rd| SCEN B-exact-len-again: waitEvent=0 goResult=1 got=12 goErr=0
+  rd| SCEN B-exact-len-again: buffer='PROBE-DOWN-B'
+  rd| REPORT after: wr=154 rd=655654 sockEv=49 rdSockEv=49 recvData=32 qEv=49 dequeued=44 waitTo=0 intEv=1132 totEv=3 units=3 trace=0
+  rd| SCEN B-exact-len-again: OK (completed, got 12)
+  rd| SetCommTimeouts(whats-present) ret=1 err=0
+  rd| --- SCEN C-whats-present: ask=64 wait=5000ms peer=yes ---
+  rd| REPORT before: wr=154 rd=655654 sockEv=49 rdSockEv=49 recvData=32 qEv=49 dequeued=44 waitTo=0 intEv=1132 totEv=3 units=3 trace=0
+  rd| SCEN C-whats-present: ReadFile ret=0 err=997
+  rd|   peer sent 5 bytes
+  rd| SCEN C-whats-present: waitEvent=0 goResult=1 got=5 goErr=0
+  rd| SCEN C-whats-present: buffer='01234'
+  rd| REPORT after: wr=154 rd=655659 sockEv=50 rdSockEv=50 recvData=33 qEv=50 dequeued=45 waitTo=0 intEv=1132 totEv=3 units=3 trace=0
+  rd| SCEN C-whats-present: OK (completed, got 5)
+  rd| SetCommTimeouts(total-timer) ret=1 err=0
+  rd| --- SCEN D-total-timer: ask=64 wait=4000ms peer=no ---
+  rd| REPORT before: wr=154 rd=655659 sockEv=50 rdSockEv=50 recvData=33 qEv=50 dequeued=45 waitTo=0 intEv=1132 totEv=3 units=3 trace=0
+  rd| SCEN D-total-timer: ReadFile ret=0 err=997
+  rd| SCEN D-total-timer: waitEvent=0 goResult=0 got=0 goErr=995
+  rd| SCEN D-total-timer: buffer=''
+  rd| REPORT after: wr=154 rd=655659 sockEv=50 rdSockEv=50 recvData=33 qEv=51 dequeued=46 waitTo=0 intEv=1132 totEv=4 units=3 trace=0
+  rd| SCEN D-total-timer: OK (completed, got 0)
+  rd| SetCommTimeouts(interval) ret=1 err=995
+  rd| --- SCEN E-interval: ask=64 wait=5000ms peer=yes ---
+  rd| REPORT before: wr=154 rd=655659 sockEv=50 rdSockEv=50 recvData=33 qEv=51 dequeued=46 waitTo=0 intEv=1132 totEv=4 units=3 trace=0
+  rd| SCEN E-interval: ReadFile ret=0 err=997
+  rd|   peer sent 1 bytes
+  rd| SCEN E-interval: waitEvent=0 goResult=1 got=1 goErr=0
+  rd| SCEN E-interval: buffer='Z'
+  rd| REPORT after: wr=154 rd=655660 sockEv=51 rdSockEv=51 recvData=34 qEv=52 dequeued=47 waitTo=0 intEv=1135 totEv=4 units=3 trace=0
+  rd| SCEN E-interval: OK (completed, got 1)
+  rd| REPORT final: wr=154 rd=655660 sockEv=51 rdSockEv=51 recvData=34 qEv=52 dequeued=47 waitTo=0 intEv=1135 totEv=4 units=3 trace=0
+  rd| probe-read: scenarios run=5 failures=0
+SR-5   PASS  probe-read after the stop exit=0 (0 = read path alive again)
+  vsp| found htsvsp at \\.\COM3
+  vsp| found htsvsp at \\.\COM3
+  vsp| bytes written:     154
+  vsp| bytes read:        655660
+  vsp| interval events:   1135
+  vsp| total tm events:   4
+  vsp| total sock events: 51
+  vsp| read sock events:  51
+  vsp| recv data success: 34
+  vsp| read queue events: 52
+  vsp| read de-queues:    47
+  vsp| wait timeouts:     0
+  vsp| peer disconnects:  2
+  vsp| reconnects:        2
+  vsp| reconnect givups:  0
+  vsp| reads no transport:0
+  vsp| queue drains:      4
+  vsp| file cleanups:     35
+  vsp| transport state:   2
+  vsp| wait units:        3
+  vsp| trace level:       0
+SR-6   PASS  counter transition: sockEvents 43 -> 51, recv 26 -> 34, dequeues 37 -> 47, xport 2
+
+VERDICT=PASS failed=0

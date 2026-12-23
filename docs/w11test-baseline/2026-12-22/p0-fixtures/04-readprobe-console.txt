@@ -1,0 +1,15 @@
+create: [SC] OpenSCManager FAILED 1722:  The RPC server is unavailable.  
+start:  [SC] OpenSCManager FAILED 1722:  The RPC server is unavailable.  
+--- guest payload wall clock: 268s (from sc start to exit marker) ---
+guest exit marker: ExitCode=0 
+--- guest log: \\192.168.1.33\\C$/ProgramData/hermes-smoke/p0-readprobe.log ---
+COM=COM3 instance=ROOT\PORTS\0000 wudfPid=5612 moduleVersion=1.0.0.90-14f7ecb moduleSha256=13D2D30CA16146F371FBDDE6EDFC1C7895D7AD1DBEB265C3CDCF39E7E557222F
+modulePath=c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_7ee49227da3c84de\htsvsp.dll
+REPORT before: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     108 | bytes read:        0 | interval events:   0 | total tm events:   0 | total sock events: 0 | read sock events:  0 | recv data success: 0 | read queue events: 0 | read de-queues:    17 | wait timeouts:     0 | wait units:        3 | trace level:       0
+configure exit=0 :: found htsvsp at \\.\COM3 / htsvsp at \\.\COM3 configured
+accepted driver connection from 127.0.0.1:52187
+ReadFile issued for 4096 bytes returned=False err=997 (997=pending)
+RESULT: socketWrite=8.8579ms readComplete=-1ms bytes=0 of 4096 identical=False
+REPORT after:  found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     108 | bytes read:        0 | interval events:   0 | total tm events:   0 | total sock events: 0 | read sock events:  0 | recv data success: 0 | read queue events: 0 | read de-queues:    18 | wait timeouts:     0 | wait units:        3 | trace level:       0
+WROTE: C:\ProgramData\hermes-smoke\p0-readprobe.json
+--- teardown: sc stop + sc delete issued ---

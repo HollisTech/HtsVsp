@@ -23,6 +23,73 @@ Environment:
 
 #include "internal.h"
 
+// defined in network.cpp: atomic hand-off of deviceContext->CurrentRequest
+void PortCompleteCurrentRequest(PDEVICE_CONTEXT deviceContext, NTSTATUS status);
+
+
+VOID
+EvtFileCleanupDevice(
+    _In_ WDFFILEOBJECT FileObject
+    )
+/*++
+
+Routine Description:
+
+    F9 (t_3a240c30). The manual ReadQueue exists so the framework can cancel a
+    pending read when the application exits -- but for a *manual* queue the
+    framework only marks the request cancelled and leaves it in the queue. No
+    ClientThread ever completes it, so a read whose handle closed stayed queued
+    for ever and the next ClientThread consumed the dead request first (the
+    "de-queues climbing, no socket events" picture).
+
+    This callback drains the manual queues for the closing file object, and the
+    in-flight request when the closing file owns it, so a later CONFIGURE + read
+    starts from an empty queue.
+
+--*/
+{
+    WDFDEVICE       device = WdfFileObjectGetDevice(FileObject);
+    PDEVICE_CONTEXT deviceContext = GetDeviceContext(device);
+    ULONG           cancelled;
+    WDFREQUEST      current;
+
+    deviceContext->Stats.fileCleanups++;
+    Trace(TRACE_LEVEL_ERROR, "file cleanup: draining pending reads");
+
+    cancelled = QueueCancelPendingReads(deviceContext, FileObject, "file cleanup");
+
+    //
+    // Requests from other handles are only dropped when no thread is left that
+    // could ever serve them (otherwise a listening port must keep them: a peer
+    // may connect at any moment).
+    //
+    if (deviceContext->ClientThreadActive == 0) {
+        cancelled += QueueCancelPendingReads(deviceContext, NULL, "orphaned queue");
+    }
+
+    //
+    // The in-flight request was dequeued, so the drain above cannot see it. It
+    // belongs to this file -> complete it now if no thread owns it, or let the
+    // thread do it (CancelEvent) if one is running -- completing it under a
+    // running thread would race with its own completion path.
+    //
+    current = (WDFREQUEST)InterlockedCompareExchangePointer(
+        (PVOID volatile *)&deviceContext->CurrentRequest, NULL, NULL);
+    if ((current != NULL) && (WdfRequestGetFileObject(current) == FileObject)) {
+        if (deviceContext->ClientThreadActive == 0) {
+            PortCompleteCurrentRequest(deviceContext, STATUS_CANCELLED);
+        }
+        else {
+            Trace(TRACE_LEVEL_ERROR,
+                "file cleanup: current request %p belongs to the closing file; "
+                "signalling the read thread", current);
+            SetEvent(deviceContext->CancelEvent);
+        }
+    }
+
+    Trace(TRACE_LEVEL_ERROR, "file cleanup: %u request(s) cancelled", cancelled);
+}
+
 NTSTATUS
 DeviceCreate(
     _In_  WDFDRIVER         Driver,
@@ -61,6 +128,30 @@ DeviceCreate(
     WdfDeviceInitSetRequestAttributes(
         DeviceInit,
         &attributes);
+
+    //
+    // F9: a file-object cleanup callback is what lets the driver complete reads
+    // whose handle has gone away -- without it the manual ReadQueue keeps them
+    // for ever.
+    //
+    {
+        WDF_FILEOBJECT_CONFIG  fileObjectConfig;
+        WDF_OBJECT_ATTRIBUTES  fileObjectAttributes;
+
+        WDF_FILEOBJECT_CONFIG_INIT(
+            &fileObjectConfig,
+            NULL,                       // EvtDeviceFileCreate
+            NULL,                       // EvtFileClose
+            EvtFileCleanupDevice);      // EvtFileCleanup
+
+        WDF_OBJECT_ATTRIBUTES_INIT(&fileObjectAttributes);
+        fileObjectAttributes.SynchronizationScope = WdfSynchronizationScopeNone;
+
+        WdfDeviceInitSetFileObjectConfig(
+            DeviceInit,
+            &fileObjectConfig,
+            &fileObjectAttributes);
+    }
 
 	WDF_OBJECT_ATTRIBUTES_INIT_CONTEXT_TYPE(
 		&attributes,
@@ -430,7 +521,23 @@ EvtDeviceCleanup(
     
     DECLARE_CONST_UNICODE_STRING(deviceSubkey, SERIAL_DEVICE_MAP);
 
+    //
+    // The device is being deleted: the queue objects' own cleanup callbacks have
+    // already run (WDF runs children before parents), so they must not be
+    // touched any more -- QueueCancelPendingReads() becomes a no-op. Pending
+    // requests are cancelled by the framework on device removal; the F9 drain
+    // that matters is the file-cleanup and re-configure path.
+    //
+    deviceContext->QueueContext = NULL;
+
     CloseNetwork(deviceContext);
+
+    //
+    // F11: the thread primitives (ThreadEvent, the two socket events) are
+    // device lifetime -- CleanupNetwork/CloseNetwork no longer release them, so
+    // this is where they go away, after the network is down.
+    //
+    DestroyThreadPrimitives(deviceContext);
 
     if (deviceContext->CreatedLegacyHardwareKey == TRUE) {
     

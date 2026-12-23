@@ -1,0 +1,105 @@
+--- driver log ---
+--- DriverEntry enter
+DriverEntry WSAStartup rc=0
+DriverEntry WdfDriverCreate status=0x0
+--- EvtDriverDeviceAdd enter
+EvtDriverDeviceAdd interface status=0x0
+EvtDriverDeviceAdd symlink \DosDevices\Global\UmdfProbeSpike status=0x0
+EvtDriverDeviceAdd default queue status=0x0 handle=0xfffffdff73ed70e8
+EvtDriverDeviceAdd park queue status=0x0 handle=0xfffffdff73ed6b98
+EvtDriverDeviceAdd timer armed status=0x0
+EvtDriverDeviceAdd worker thread spawned
+--- worker thread start
+--- EvtDevicePrepareHardware
+--- EvtDeviceD0Entry (device is powered: requests may dispatch)
+--- EvtTimerFunc fires=1 (WDF callbacks are being dispatched)
+--- EvtTimerFunc fires=2 (WDF callbacks are being dispatched)
+--- EvtTimerFunc fires=3 (WDF callbacks are being dispatched)
+--- EvtDeviceFileCreate (client opened the interface)
+complete status=0x0 information=0
+--- EvtDeviceFileCreate (client opened the interface)
+complete status=0x0 information=0
+--- EvtFileCleanup
+--- EvtFileClose
+--- EvtIoRead (dispatch reaches a non-control path)
+complete status=0xc0000010 information=0
+--- EvtDeviceFileCreate (client opened the interface)
+complete status=0x0 information=0
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014 in_len=0 out_len=264
+complete status=0x0 information=264
+--- EvtFileCleanup
+--- EvtFileClose
+--- EvtDeviceFileCreate (client opened the interface)
+complete status=0x0 information=0
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014 in_len=0 out_len=264
+complete status=0x0 information=264
+--- EvtFileCleanup
+--- EvtFileClose
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832000 in_len=4 out_len=4
+complete status=0x0 information=4
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832000 in_len=260 out_len=260
+complete status=0x0 information=260
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832004 in_len=4 out_len=4
+connected to 127.0.0.1:52955
+complete status=0x0 information=4
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832008 in_len=0 out_len=260
+request parked wake=true
+complete status=0x0 information=14
+socket closed on FD_CLOSE
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014 in_len=0 out_len=264
+complete status=0x0 information=264
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014 in_len=0 out_len=264
+complete status=0x0 information=264
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832010 in_len=4 out_len=0
+timer armed for 250ms
+complete status=0x0 information=0
+--- EvtTimerFunc fires=4 (WDF callbacks are being dispatched)
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014 in_len=0 out_len=264
+complete status=0x0 information=264
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014 in_len=0 out_len=264
+complete status=0x0 information=264
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x83200c in_len=0 out_len=260
+request parked wake=false
+--- EvtIoCanceledOnQueue enter
+complete status=0xc0000120 information=0
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832014 in_len=0 out_len=264
+complete status=0x0 information=264
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832004 in_len=4 out_len=4
+connected to 127.0.0.1:52957
+complete status=0x0 information=4
+IOCTL-ENTRY
+EvtIoDeviceControl code=0x832018 in_len=0 out_len=0
+recv block armed (no request held)
+complete status=0x0 information=0
+recv blocked start (no request held)
+--- EvtFileCleanup
+--- EvtFileClose
+--- EvtDeviceD0Exit
+--- EvtDeviceReleaseHardware
+--- EvtDeviceCleanup enter
+recv blocked end received=-1 err=10004
+EvtDeviceCleanup socket closed
+EvtDeviceCleanup stop event set
+worker: stop event observed
+--- worker thread exit
+EvtDeviceCleanup worker joined
+EvtDeviceCleanup join after 15ms joined=1
+--- EvtDeviceCleanup exit
+--- EvtDriverUnload enter
+EvtDriverUnload WSACleanup rc=0
+
+=== spike-client result json ===

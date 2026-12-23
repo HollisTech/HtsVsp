@@ -1,0 +1,62 @@
+--- Msvm_ComputerSystem objects
+  caption='Hosting Computer System'  name=TRYST  elementName='TRYST'  state=2  lastStateChange=
+  caption='Virtual Machine'  name=005F6A74-EA74-4C59-BC48-DA62D5D4D22E  elementName='lucretius'  state=2  lastStateChange=20261221010834.188617-000
+  caption='Virtual Machine'  name=239B9023-D56B-42BB-9415-14F073665FCF  elementName='win7sp1x64'  state=3  lastStateChange=20220627214431.639648-000
+  caption='Virtual Machine'  name=3F3DC88B-A267-4C6E-BC2A-DCCB5F2C1FFA  elementName='w10HVTest'  state=3  lastStateChange=20260817221724.379530-000
+  caption='Virtual Machine'  name=50938C6F-665B-4820-9702-F182A3EA199F  elementName='Node2'  state=3  lastStateChange=16010101000000.000000-000
+  caption='Virtual Machine'  name=790B1AE7-7F4D-4B56-B0E3-FA91E607503F  elementName='Node1'  state=3  lastStateChange=20220331232725.894896-000
+  caption='Virtual Machine'  name=82F38CD5-73F7-4B62-8A9A-361A35F438F0  elementName='w11test'  state=2  lastStateChange=20261223035743.307268-000
+  caption='Virtual Machine'  name=B1D6FED1-4EA8-465B-8D5A-203A82345FAE  elementName='Node3'  state=3  lastStateChange=16010101000000.000000-000
+  caption='Virtual Machine'  name=BBBB548C-462D-4D3A-894A-55A2CC53E0B7  elementName='W10LTSC-2019'  state=3  lastStateChange=20260817205825.724082-000
+  caption='Virtual Machine'  name=BD76D300-1EF2-4ED6-9021-44EA1E7DC5F0  elementName='Win1124H2'  state=3  lastStateChange=20241115141001.444682-000
+--- Msvm_VirtualSystemSettingData objects
+  id=Microsoft:Definition\VirtualSystem\Default  name='New Virtual Machine'  created=
+  id=Microsoft:Definition\VirtualSystem\Version\8.0  name='Microsoft Windows 10 Anniversary Update/Server 2016'  created=
+  id=Microsoft:Definition\VirtualSystem\Version\8.1  name='Microsoft Windows 10 Creators Update'  created=
+  id=Microsoft:Definition\VirtualSystem\Version\8.2  name='Microsoft Windows 10 Fall Creators Update/Server 1709'  created=
+  id=Microsoft:Definition\VirtualSystem\Version\8.3  name='Microsoft Windows 10 April 2018 Update/Server 1803'  created=
+  id=Microsoft:Definition\VirtualSystem\Version\9.0  name='Microsoft Windows 10 October 2018 Update/Server 2019'  created=
+  id=Microsoft:Definition\VirtualSystem\Version\9.1  name='Microsoft Windows 10 May 2019 Update/Server 1903'  created=
+  id=Microsoft:Definition\VirtualSystem\Version\9.2  name='Microsoft Windows 10 May 2020 Update/Server 2004'  created=
+  id=Microsoft:Definition\VirtualSystem\Version\9.3  name='Microsoft Windows 10 (Manganese)'  created=
+  id=Microsoft:Definition\VirtualSystem\Version\10.0  name='Microsoft Windows Server 2022'  created=
+  id=Microsoft:Definition\VirtualSystem\Version\10.5  name='Microsoft Host OS (Cobalt+)'  created=
+  id=Microsoft:Definition\VirtualSystem\Version\11.0  name='Microsoft Windows 11 (22H2)'  created=
+  id=Microsoft:Definition\VirtualSystem\Version\11.1  name='Microsoft Windows 11 (Copper)'  created=
+  id=Microsoft:Definition\VirtualSystem\Version\11.2  name='Microsoft Windows 11 (Zinc)'  created=
+  id=Microsoft:Definition\VirtualSystem\Version\12.0  name='Microsoft Windows Server 2025'  created=
+  id=Microsoft:Definition\VirtualSystem\VirtualSystemSubType\Microsoft:Hyper-V:SubType:1  name=''  created=
+  id=Microsoft:Definition\VirtualSystem\VirtualSystemSubType\Microsoft:Hyper-V:SubType:2  name=''  created=
+  id=Microsoft:Definition\VirtualSystem\SecureBootTemplateId\1734C6E8-3154-4DDA-BA5F-A874CC483422  name='MicrosoftWindows'  created=
+  id=Microsoft:Definition\VirtualSystem\SecureBootTemplateId\272E7447-90A4-4563-A4B9-8E4AB00526CE  name='MicrosoftUEFICertificateAuthority'  created=
+  id=Microsoft:Definition\VirtualSystem\SecureBootTemplateId\4292AE2B-EE2C-42B5-A969-DD8F8689F6F3  name='OpenSourceShieldedVM'  created=
+  id=Microsoft:Definition\VirtualSystem\GuestStateIsolationType\DISABLED  name='Disabled'  created=
+  id=Microsoft:Definition\VirtualSystem\GuestStateIsolationType\0  name='Trusted Launch'  created=
+  id=Microsoft:Definition\VirtualSystem\GuestStateIsolationType\1  name='VBS Software Isolation'  created=
+  id=Microsoft:Definition\VirtualSystem\GuestStateIsolationType\16  name='OpenHCL'  created=
+  id=Microsoft:005F6A74-EA74-4C59-BC48-DA62D5D4D22E  name='lucretius'  created=20240105015456.539106-000
+  id=Microsoft:239B9023-D56B-42BB-9415-14F073665FCF  name='win7sp1x64'  created=20220427214106.630238-000
+  id=Microsoft:3F3DC88B-A267-4C6E-BC2A-DCCB5F2C1FFA  name='w10HVTest'  created=20220425151750.043509-000
+  id=Microsoft:50938C6F-665B-4820-9702-F182A3EA199F  name='Node2'  created=20220206204400.408361-000
+  id=Microsoft:790B1AE7-7F4D-4B56-B0E3-FA91E607503F  name='Node1'  created=20220206203705.467244-000
+  id=Microsoft:82F38CD5-73F7-4B62-8A9A-361A35F438F0  name='w11test'  created=20210629150752.696405-000
+  id=Microsoft:B1D6FED1-4EA8-465B-8D5A-203A82345FAE  name='Node3'  created=20220206205136.910289-000
+  id=Microsoft:BBBB548C-462D-4D3A-894A-55A2CC53E0B7  name='W10LTSC-2019'  created=20200425183635.970904-000
+  id=Microsoft:BD76D300-1EF2-4ED6-9021-44EA1E7DC5F0  name='Win1124H2'  created=20241014184746.676231-000
+  id=Microsoft:052FB33F-1AD9-44D1-833D-673C9F58206D  name='Automatic Checkpoint - w10HVTest - (4/25/2022 - 11:18:46 AM)'  created=20220425151846.582626-000
+  id=Microsoft:17F46C04-188C-4323-8490-9A7942F9896C  name='All updates 4.28.22'  created=20220428150730.764038-000
+  id=Microsoft:2FDFD228-1340-4EEC-9D26-32F70B235614  name='w11test - (11/15/2024 - 10:53:26 AM) clean recovery point'  created=20241115155327.342292-000
+  id=Microsoft:3DB986FF-F5E6-40B9-B521-8AD0756122E9  name='w11test - (8/15/2025 - 11:39:04 AM)'  created=20250815153909.545176-000
+  id=Microsoft:4050483D-8D33-4C35-A8F3-8FF56C287D25  name='w10HVTest - (4/25/2022 - 2:42:22 PM)'  created=20220425184222.651874-000
+  id=Microsoft:4EB65D6C-FD9B-4197-AC8B-4B1798007E0A  name='Automatic Checkpoint - win7sp1x64 - (4/27/2022 - 9:10:49 PM)'  created=20220428011050.838489-000
+  id=Microsoft:8E453847-353E-4FA0-88FB-4F391578DD05  name='w11test - (12/23/2026 - 12:03:04 AM)'  created=20261223050326.838412-000
+  id=Microsoft:8FA76E69-9B8A-4240-ACED-0941AFBC3601  name='Automatic Checkpoint - Win1124H2 - (10/14/2024 - 2:58:10 PM)'  created=20241014185811.117287-000
+  id=Microsoft:B92C2280-D660-45C5-BB54-2B3221BCBFAE  name='pre-automation-baseline'  created=20261222215209.884155-000
+  id=Microsoft:C071593C-46D3-41C8-A2E1-76D576AD87F1  name='W10LTSC-2019 - (4/24/2022 - 4:33:39 PM)'  created=20220424203340.094155-000
+  id=Microsoft:D2BA9646-40D1-443D-B54F-99C09EDFC017  name='Win1124H2 - (10/15/2024 - 12:06:43 PM) updated and activated'  created=20241015160644.046214-000
+  id=Microsoft:E0E61BAE-29F7-4AE0-B5BE-A213BA9C6CBF  name='Automatic Checkpoint - lucretius - (10/12/2025 - 4:56:56 PM)'  created=20251012205658.319980-000
+  id=Microsoft:E3102B3D-84C9-41CE-89EB-97E5D8ADFBBF  name='lucretius - (10/1/2026 - 3:25:35 PM)'  created=20261001192546.617051-000
+  id=Microsoft:F418CF52-4962-4F36-9F78-E30BF9613598  name='w11test - (4/13/2023 - 12:40:30 PM)'  created=20230413164044.981852-000
+  id=Microsoft:FB073F88-FE42-4D53-B4AE-EC89C51C251D  name='Node1 - (1/21/2023 - 2:54:07 PM)'  created=20230121195408.446752-000
+  id=Microsoft:FF7755C8-795B-44EF-931F-2686BE33AB3B  name='W10LTSC-2019 - (11/12/2021 - 9:11:45 PM)'  created=20211113021153.396469-000
+  (49 instances)

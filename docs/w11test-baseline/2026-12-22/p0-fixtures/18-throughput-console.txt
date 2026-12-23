@@ -1,0 +1,31 @@
+state:  [SC] EnumQueryServicesStatus:OpenService FAILED 1060:  
+create: [SC] CreateService SUCCESS 
+start:   SERVICE_NAME: hermes-smoke          TYPE               : 10  WIN32_OWN_PROCESS           STATE              : 2  START_PENDING                                  (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)         WIN32_EXIT_CODE    : 0  (0x0)         SERVICE_EXIT_CODE  : 0  (0x0)         CHECKPOINT         : 0x0         WAIT_HINT          : 0x0         PID                : 5760         FLAGS              :  
+--- guest payload wall clock: 6s (from sc start to exit marker) ---
+guest exit marker: ExitCode=1 
+guest start mark:  started Tue 12/22/2026 23:08:18.04 
+--- guest log: \\192.168.1.33\\C$/ProgramData/hermes-smoke/p0-tp.log ---
+Add-Type : c:\Windows\SystemTemp\lqnj11jq\lqnj11jq.0.cs(35) : The name 'CharSet' does not exist in the current context
+c:\Windows\SystemTemp\lqnj11jq\lqnj11jq.0.cs(34) :   }
+c:\Windows\SystemTemp\lqnj11jq\lqnj11jq.0.cs(35) : >>>   [System.Runtime.InteropServices.DllImport("kernel32.dll", 
+SetLastError=true, CharSet=CharSet.Unicode)]
+c:\Windows\SystemTemp\lqnj11jq\lqnj11jq.0.cs(36) :   public static extern IntPtr CreateFileW(string name, uint access, 
+uint share, IntPtr sa, uint disp, uint flags, IntPtr tmpl);
+At C:\ProgramData\hermes-smoke\p0-tp.ps1:17 char:1
++ Add-Type -TypeDefinition @"
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (Microsoft.Power...peCompilerError:AddTypeCompilerError) [Add-Type], Except 
+   ion
+    + FullyQualifiedErrorId : SOURCE_CODE_ERROR,Microsoft.PowerShell.Commands.AddTypeCommand
+ 
+Add-Type : Cannot add type. Compilation errors occurred.
+At C:\ProgramData\hermes-smoke\p0-tp.ps1:17 char:1
++ Add-Type -TypeDefinition @"
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (:) [Add-Type], InvalidOperationException
+    + FullyQualifiedErrorId : COMPILER_ERRORS,Microsoft.PowerShell.Commands.AddTypeCommand
+ 
+IDENTITY com=COM3 wudfPid=7100 module=1.0.0.93-98f0bcc sha256=64D1F7A02A712AB61F3D86B5288858B5EA1342EE3B9354659F9087C773E032F7
+FAILED: Unable to find type [P0T].
+WROTE: C:\ProgramData\hermes-smoke\p0-tp.json
+--- teardown: sc stop + sc delete issued ---

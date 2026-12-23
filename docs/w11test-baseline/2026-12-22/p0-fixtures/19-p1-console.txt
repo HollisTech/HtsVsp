@@ -1,0 +1,33 @@
+state:  [SC] EnumQueryServicesStatus:OpenService FAILED 1060:  
+create: [SC] CreateService SUCCESS 
+start:   SERVICE_NAME: hermes-smoke          TYPE               : 10  WIN32_OWN_PROCESS           STATE              : 2  START_PENDING                                  (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)         WIN32_EXIT_CODE    : 0  (0x0)         SERVICE_EXIT_CODE  : 0  (0x0)         CHECKPOINT         : 0x0         WAIT_HINT          : 0x0         PID                : 1868         FLAGS              :  
+--- guest payload wall clock: 84s (from sc start to exit marker) ---
+guest exit marker: ExitCode=0 
+guest start mark:  started Tue 12/22/2026 23:54:31.48 
+--- guest log: \\192.168.1.33\\C$/ProgramData/hermes-smoke/p0-p1.log ---
+RESET pnputil /restart-device: Microsoft PnP Utility /  / Restarting device:         ROOT\PORTS\0000 / Device restarted successfully.
+RESET ready=True
+IDENTITY com=COM3 instance=ROOT\PORTS\0000 status=OK wudfPid=7148 module=1.0.0.97-2af6569 sha256=E1AC92D7765EE2089DBC79120E2AE5358D8608624B92A3CEC24D20C0F07A3C78
+IDENTITY modulePath=c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_5f0308770986c2e5\htsvsp.dll
+POWER Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)
+REPORT before: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     0 | bytes read:        0 | interval events:   0 | total tm events:   0 | total sock events: 0 | read sock events:  0 | recv data success: 0 | read queue events: 0 | read de-queues:    0 | wait timeouts:     0 | peer disconnects:  0 | reconnects:        0 | reconnect givups:  0 | reads no transport:0 | queue drains:      0 | file cleanups:     2 | transport state:   0 | wait units:        3 | trace level:       0
+CONFIGURE exit=0 :: found htsvsp at \\.\COM3 / htsvsp at \\.\COM3 configured
+PEER accepted driver connection from 127.0.0.1:49736
+TTFB warmup bytes=4096 ms=15.499
+TTFB rep1 bytes=4096 ttfbMs=0.045 identical=True
+TTFB rep2 bytes=4096 ttfbMs=0.028 identical=True
+TTFB rep3 bytes=4096 ttfbMs=0.045 identical=True
+TTFB rep4 bytes=4096 ttfbMs=0.026 identical=True
+TTFB rep5 bytes=4096 ttfbMs=0.034 identical=True
+TTFB rep6 bytes=4096 ttfbMs=0.028 identical=True
+TTFB rep7 bytes=4096 ttfbMs=0.042 identical=True
+TTFB rep8 bytes=4096 ttfbMs=0.025 identical=True
+TTFB rep9 bytes=4096 ttfbMs=0.028 identical=True
+TTFB rep10 bytes=4096 ttfbMs=0.053 identical=True
+CPU idle-transport-up-no-read-pending {"label":"idle-transport-up-no-read-pending","windowSec":30.003,"cpuSec":0,"percentOfOneCore":0}
+CPU one-read-pending {"label":"one-read-pending","windowSec":30.001,"cpuSec":0,"percentOfOneCore":0}
+PENDING read completed with 0 bytes in 0.047 ms after the write
+REPORT after: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     17 | bytes read:        45075 | interval events:   0 | total tm events:   0 | total sock events: 12 | read sock events:  12 | recv data success: 12 | read queue events: 13 | read de-queues:    13 | wait timeouts:     1 | peer disconnects:  0 | reconnects:        0 | reconnect givups:  0 | reads no transport:0 | queue drains:      0 | file cleanups:     19 | transport state:   0 | wait units:        3 | trace level:       0
+SUMMARY {"ttfb4k":{"n":10,"values":[0.025,0.026,0.028,0.028,0.028,0.034,0.042,0.045,0.045,0.053],"min":0.025,"max":0.053,"median":0.031,"spread":0.028,"spreadPctOfMedian":90.32,"mean":0.0354,"p50":0.028,"p95":0.053,"p99":0.053},"ttfb4kAllIdentical":true,"idleCpu":{"label":"idle-transport-up-no-read-pending","windowSec":30.003,"cpuSec":0,"percentOfOneCore":0},"pendingReadCpu":{"label":"one-read-pending","windowSec":30.001,"cpuSec":0,"percentOfOneCore":0},"status":"ok"}
+WROTE: C:\ProgramData\hermes-smoke\p0-p1.json
+--- teardown: sc stop + sc delete issued ---

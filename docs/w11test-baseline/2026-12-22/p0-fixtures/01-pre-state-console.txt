@@ -1,0 +1,62 @@
+create: [SC] OpenSCManager FAILED 1722:  The RPC server is unavailable.  
+start:  [SC] OpenSCManager FAILED 1722:  The RPC server is unavailable.  
+--- guest payload wall clock: 6s (from sc start to exit marker) ---
+guest exit marker: ExitCode=0 
+--- guest log: \\192.168.1.33\\C$/ProgramData/hermes-smoke/p0-pre.log ---
+collectedAt: "2026-12-22T21:50:05.1253673-05:00"
+computerName: "W11TEST"
+userName: "HOME\\W11TEST$"
+domain: "home.coneroddy.com"
+partOfDomain: true
+osCaption: "Microsoft Windows 11 Enterprise"
+osVersion: "10.0.22631"
+osBuild: "22631"
+osUBR: 7711
+osDisplayVersion: "23H2"
+osArch: "64-bit"
+vmUuid: "60C1E05F-F214-4AB7-9679-ED029D53D268"
+manufacturer: "Microsoft Corporation"
+model: "Virtual Machine"
+biosVersion: "Hyper-V UEFI Release v4.1"
+vcpu: 4
+ramTotalMB: "[math]::Round"
+dynamicRamEnabled: 
+lastBootUpTime: "2026-12-22T18:27:03.7414250-05:00"
+bootFromSystemProcess: "2026-12-22T18:27:11.5414690-05:00"
+ipv4: "192.168.1.33"
+mac: "00-15-5D-01-35-04"
+deviceInstance: "ROOT\\PORTS\\0000"
+deviceStatus: "OK"
+deviceProblem: "CM_PROB_NONE"
+deviceFriendlyName: "HTS Virtual Serial Port (COM3)"
+deviceClass: "Ports"
+devnodeDriver: "{4d36e978-e325-11ce-bfc1-08002be10318}\\0000"
+devnodeDriverVersion: 
+devnodeInfPath: 
+installedInf: "oem20.inf"
+installedDriverVer: "1.0.0.92"
+installedProvider: "Hollis Technology Solutions"
+installedMatchingDeviceId: "umdf\\htsvsp"
+serialcomm: "\\Device\\00000012=COM3"
+wudfHostsWithHtsvsp: {"pid":5612,"modulePath":"c:\\windows\\system32\\driverstore\\filerepository\\htsvsp.inf_amd64_7ee49227da3c84de\\htsvsp.dll","fileVersion":"1.0.0.90-14f7ecb","productVer":"1.0.0.90","sha256":"13D2D30CA16146F371FBDDE6EDFC1C7895D7AD1DBEB265C3CDCF39E7E557222F","started":"2026-12-22T21:16:04.8013562-05:00","cpuSec":1107.141}
+wudfhostCount: 1
+driverStoreHtsvsp: [{"dir":"htsvsp.inf_amd64_2137b3fa2382499a","dllSha256":"4CC00525A1CF197AA9A9488632BF0C114ED26870E15F6CDC1F4DE17399700B3F","infDriverVer":"DriverVer = 12/22/2026,1.0.0.86"},{"dir":"htsvsp.inf_amd64_2ca4463e0ce44c4e","dllSha256":"9117F232235F8E79C7A438515254695D2799FAAD43E8260F11E671346B5649CA","infDriverVer":"DriverVer = 12/22/2026,1.0.0.92"},{"dir":"htsvsp.inf_amd64_4a5759ef8a2e65e2","dllSha256":"FC8B5806224B2ED5BE981561292C929D8B4C41C54E65C2AB241278B189E0080B","infDriverVer":"DriverVer = 12/22/2026,1.0.0.85"},{"dir":"htsvsp.inf_amd64_6b6fe8ab6a264b07","dllSha256":"735D8C0849FA495C79BBFA6AF6DBC56ED5B098814ABDE3EEA5E1F84938B946D1","infDriverVer":"DriverVer = 07/31/2026,14.37.31.176"},{"dir":"htsvsp.inf_amd64_7377ffe3f1da802a","dllSha256":"6F20108921D1DAB0022C31CE1607C369B44DE546DADAE1DB1BC6A0D2FC879405","infDriverVer":"DriverVer = 12/22/2026,1.0.0.84"},{"dir":"htsvsp.inf_amd64_7ee49227da3c84de","dllSha256":"13D2D30CA16146F371FBDDE6EDFC1C7895D7AD1DBEB265C3CDCF39E7E557222F","infDriverVer":"DriverVer = 12/22/2026,1.0.0.90"},{"dir":"htsvsp.inf_amd64_a6d6c01cef7cf6c1","dllSha256":"A090517FDDB3045C2A74DB765CA5C5184E474ACF4298382B722949DACEFE6740","infDriverVer":"DriverVer = 12/22/2026,1.0.0.89"},{"dir":"htsvsp.inf_amd64_cff666115629120a","dllSha256":"4C0CB035864FF5B999D518BEA5CFBF1F8EEEE3EDFC52E6A53D4FC7455A677CD2","infDriverVer":"DriverVer = 12/22/2026,1.0.0.88"}]
+pendingFileRenameOperations: 1
+pendingFileRenameSample: "*1\\??\\C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\1.3.329.19"
+cbsRebootPending: false
+wuRebootRequired: false
+powerPlan: "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)"
+svc_wuauserv: "Stopped/Manual"
+svc_BITS: "Running/Automatic"
+svc_TrustedInstaller: "Stopped/Manual"
+svc_DoSvc: "Stopped/Automatic"
+svc_WinDefend: "Running/Automatic"
+svc_WSearch: "Running/Automatic"
+svc_SysMain: "Running/Automatic"
+defenderRealtimeDisabled: false
+defenderExclusions: "C:\\ProgramData\\hermes-deploy;C:\\ProgramData\\hermes-dut"
+defenderStatus: "{\"RealTimeProtectionEnabled\":true,\"AntivirusEnabled\":true,\"BehaviorMonitorEnabled\":true}"
+processCount: 142
+uptimeMinutes: "[math]::Round"
+WROTE: C:\ProgramData\hermes-smoke\p0-state.json
+--- teardown: sc stop + sc delete issued ---

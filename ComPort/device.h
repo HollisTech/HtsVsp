@@ -48,6 +48,16 @@ typedef struct _DEVICE_CONTEXT
 
     HTS_VSP_CONFIG  Config;
 
+    //
+    // Lifecycle state (t_3a240c30). TransportState is one of
+    // HTS_VSP_TRANSPORT_*; ClientThreadActive is incremented for the lifetime
+    // of a ClientThread so cleanup can tell "the queue is orphaned" from "the
+    // thread owns the in-flight request".
+    //
+    volatile LONG   TransportState;
+
+    volatile LONG   ClientThreadActive;
+
     SOCKET          ServiceSocket;
 
     WSAEVENT        ServiceSocketEvent;
@@ -69,6 +79,12 @@ typedef struct _DEVICE_CONTEXT
     HANDLE          ReadQueueEvent;
 
     WDFREQUEST      CurrentRequest;
+
+    //
+    // Set by QueueCreate so lifecycle paths (file cleanup, network teardown)
+    // can reach the manual queues without going through the default queue.
+    //
+    struct _QUEUE_CONTEXT * QueueContext;
 
     HANDLE          CancelEvent;
 
@@ -129,6 +145,8 @@ DeviceWriteLegacyHardwareKey(
     );
 
 EVT_WDF_DEVICE_CONTEXT_CLEANUP  EvtDeviceCleanup;
+
+EVT_WDF_FILE_CLEANUP            EvtFileCleanupDevice;
 
 ULONG
 GetBaudRate(

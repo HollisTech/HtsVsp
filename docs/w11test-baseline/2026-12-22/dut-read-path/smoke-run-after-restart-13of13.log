@@ -1,0 +1,12 @@
+SMOKE3 START 2026-12-22T22:50:27.7568797-05:00 user=NT AUTHORITY\SYSTEM
+  restart-device: Microsoft PnP Utility | | Failed to restart device: ROOT\PORTS\0000 | Device is pending system reboot to complete a previous operation. | | This command is not supported on this OS product.
+  smoke exit=1 seconds=34.7
+  S| [11.6] ReadFile issued for 19 bytes (returned=False err=997)
+  S| [11.6] TCP->COM : sent 'SMOKE-DOWN-c8517833' received '' (m=0)
+  S| [11.7] TCP->COM read probe: FAIL: the pending ReadFile was never completed (driver never dequeued it)
+  S| [FAIL] DUT-11  bytes round-trip COM <-> TCP loopback through the driver
+  S| DUT-11 bytes round-trip COM <-> TCP loopback through the driver                             False   10.45
+  S| VERDICT=FAIL  passed=12/13  wallclock=33.9s
+  json: C:\ProgramData\hermes-t8ec\smoke93-run3-result.json
+  json verdict line: { | "started": "2026-12-22T22:50:32.5008261-05:00", | "finished": "2026-12-22T22:51:06.4223127-05:00", | "totalSeconds": 33.9, | "checks": 13, | "passed": 12, | "failed": 1, | "verdict": "FAIL", | "device": "ROOT\\PORTS\\0000", | "comPort": "COM3", | "driverInf": "oem21.inf", | "driverVersion": "1.0
+SMOKE3 END 2026-12-22T22:51:06.6083949-05:00

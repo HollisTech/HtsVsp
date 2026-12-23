@@ -1,0 +1,101 @@
+18:21:44 [INFO ] Prepare-Dut.ps1 starting: Mode=Apply host=W11TEST user=NT AUTHORITY\SYSTEM
+18:21:44 [INFO ] baseline snapshot for revert: pre-automation-baseline = b92c2280-d660-45c5-bb54-2b3221bcbfae
+18:21:45 [INFO ] 
+18:21:45 [INFO ] === preflight ===================================================
+18:21:45 [INFO ] Mode=Apply TestUser=dut KeepUac=False SkipAutologon=False SkipNags=False
+18:21:45 [INFO ] 
+18:21:45 [INFO ] === state before ================================================
+18:21:46 [INFO ]   state: uac at 854 ms
+18:21:46 [INFO ]   state: nags at 1080 ms
+18:21:46 [INFO ]   state: boot at 1339 ms
+18:21:48 [INFO ]   state: cert at 3527 ms
+18:21:48 [INFO ]   state: testUser at 3663 ms
+18:21:50 [INFO ]   state: device at 5231 ms
+18:21:52 [INFO ]   state: done at 7357 ms
+18:21:53 [INFO ] state written: C:\ProgramData\hermes-dut\state-before-20261222-182144.json
+18:21:53 [INFO ] 
+18:21:53 [INFO ] === step 1 - UAC consent barrier ================================
+18:21:53 [INFO ] removing the UAC consent barrier (EnableLUA=0 removes Admin Approval Mode)
+18:21:54 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\EnableLUA = 0 (was 1)
+18:21:54 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\ConsentPromptBehaviorAdmin = 0 (was 5)
+18:21:54 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\PromptOnSecureDesktop = 0 (was 1)
+18:21:54 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\FilterAdministratorToken = 0 (was absent)
+18:21:54 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\DisableLockWorkstation = 1 (was absent)
+18:21:54 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\InactivityTimeoutSecs = 0 (was absent)
+18:21:54 [INFO ] 
+18:21:54 [INFO ] === step 3 - test signing (verify, enable only if absent) =======
+18:21:54 [INFO ] verifying test-signing / Secure Boot / WDK test certificate (not assumed)
+18:21:54 [INFO ] testsigning=Yes already set - nothing to do (do not re-set it: it proves nothing)
+18:21:54 [INFO ] SecureBoot=False (Off is required for test signing)
+18:21:54 [INFO ] WDK test certificate F44B423E1019CC0D5B4A4391AE47EE4AA1C29CDA present in Root and TrustedPublisher
+18:21:54 [INFO ] 
+18:21:54 [INFO ] === step 2a - autologon and test account ========================
+18:21:58 [INFO ] creating local test account dut (password length 24, never printed or written to a file)
+18:22:06 [INFO ] New-LocalUser + Add-LocalGroupMember(Administrators) ok
+18:22:06 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\AutoAdminLogon = 1 (was 0)
+18:22:06 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\DefaultUserName = dut (was markr)
+18:22:06 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\DefaultDomainName = W11TEST (was )
+18:22:07 [INFO ] account password aligned with the autologon value (not logged)
+18:22:07 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\DefaultPassword = <redacted, 24 chars> (was absent)
+18:22:07 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\EnableFirstLogonAnimation = 0 (was 1)
+18:22:07 [INFO ] 
+18:22:07 [INFO ] === step 2b - first-login, consumer-experience and Windows Security prompts 
+18:22:07 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE\SkipMachineOOBE = 1 (was absent)
+18:22:07 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE\SkipUserOOBE = 1 (was absent)
+18:22:07 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE\UnattendCreatedUser = 1 (was absent)
+18:22:07 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE\HideOnlineAccountScreens = 1 (was absent)
+18:22:07 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE\PrivacyConsentStatus = 1 (was absent)
+18:22:08 [INFO ] SET       HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE\DisablePrivacyExperience = 1 (was absent)
+18:22:08 [INFO ] SET       HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent\DisableWindowsConsumerFeatures = 1 (was absent)
+18:22:08 [INFO ] SET       HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent\DisableSoftLanding = 1 (was absent)
+18:22:08 [INFO ] SET       HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent\DisableCloudOptimizedContent = 1 (was absent)
+18:22:08 [INFO ] SET       HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent\DisableConsumerAccountStateContent = 1 (was absent)
+18:22:08 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\UserProfileEngagement\ScoobeSystemSettingEnabled = 0 (was absent)
+18:22:08 [INFO ] SET       HKLM:\SOFTWARE\Microsoft\Windows Defender Security Center\Notifications\DisableNotifications = 1 (was absent)
+18:22:08 [INFO ] SET       HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender Security Center\Notifications\DisableNotifications = 1 (was absent)
+18:22:08 [WARN ] could not write HKLM:\SOFTWARE\Microsoft\Windows Defender\UX Configuration\Notification_Suppress (read back absent) - optional setting, continuing
+18:22:08 [INFO ] SET       HKLM:\SOFTWARE\Policies\Microsoft\Edge\HideFirstRunExperience = 1 (was absent)
+18:22:08 [INFO ] SET       HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive\DisableFileSyncNGSC = 1 (was absent)
+18:22:08 [INFO ] SET       HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization\NoLockScreen = 1 (was absent)
+18:22:08 [INFO ] SET       HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU\NoAutoRebootWithLoggedOnUsers = 1 (was absent)
+18:22:10 [INFO ] SET       Registry::HKEY_USERS\HermesDutDefault\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager\SilentInstalledAppsEnabled = 0 (was 1)
+18:22:10 [INFO ] SET       Registry::HKEY_USERS\HermesDutDefault\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager\SystemPaneSuggestionsEnabled = 0 (was 1)
+18:22:10 [INFO ] SET       Registry::HKEY_USERS\HermesDutDefault\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager\SoftLandingEnabled = 0 (was 1)
+18:22:10 [INFO ] SET       Registry::HKEY_USERS\HermesDutDefault\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager\RotatingLockScreenOverlayEnabled = 0 (was 1)
+18:22:10 [INFO ] SET       Registry::HKEY_USERS\HermesDutDefault\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager\SubscribedContent-310093Enabled = 0 (was absent)
+18:22:10 [INFO ] SET       Registry::HKEY_USERS\HermesDutDefault\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager\SubscribedContent-338387Enabled = 0 (was absent)
+18:22:10 [INFO ] SET       Registry::HKEY_USERS\HermesDutDefault\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager\SubscribedContent-338388Enabled = 0 (was absent)
+18:22:10 [INFO ] SET       Registry::HKEY_USERS\HermesDutDefault\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager\SubscribedContent-338389Enabled = 0 (was absent)
+18:22:10 [INFO ] SET       Registry::HKEY_USERS\HermesDutDefault\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager\SubscribedContent-338393Enabled = 0 (was absent)
+18:22:10 [INFO ] SET       Registry::HKEY_USERS\HermesDutDefault\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager\SubscribedContent-353694Enabled = 0 (was absent)
+18:22:10 [INFO ] SET       Registry::HKEY_USERS\HermesDutDefault\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager\SubscribedContent-353696Enabled = 0 (was absent)
+18:22:10 [INFO ] SET       Registry::HKEY_USERS\HermesDutDefault\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager\SubscribedContent-88000326Enabled = 0 (was absent)
+18:22:11 [INFO ] SET       Registry::HKEY_USERS\HermesDutDefault\Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement\ScoobeSystemSettingEnabled = 0 (was absent)
+18:22:11 [INFO ] SET       Registry::HKEY_USERS\HermesDutDefault\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.SecurityAndMaintenance\Enabled = 0 (was absent)
+18:22:11 [INFO ] SET       Registry::HKEY_USERS\HermesDutDefault\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\ShowSyncProviderNotifications = 0 (was absent)
+18:22:11 [INFO ] SET       Registry::HKEY_USERS\HermesDutDefault\Control Panel\Desktop\ScreenSaveActive = 0 (was 1)
+18:22:12 [INFO ] default profile seeded and unloaded
+18:22:12 [INFO ] powercfg /change standby-timeout-ac 0 exit=0
+18:22:12 [INFO ] powercfg /change monitor-timeout-ac 0 exit=0
+18:22:12 [INFO ] powercfg /change hibernate-timeout-ac 0 exit=0
+18:22:12 [INFO ] powercfg /change disk-timeout-ac 0 exit=0
+18:22:12 [INFO ] 
+18:22:12 [INFO ] === state after =================================================
+18:22:12 [INFO ]   state: uac at 109 ms
+18:22:13 [INFO ]   state: nags at 206 ms
+18:22:13 [INFO ]   state: boot at 519 ms
+18:22:13 [INFO ]   state: cert at 583 ms
+18:22:16 [INFO ]   state: testUser at 3330 ms
+18:22:17 [INFO ]   state: device at 4173 ms
+18:22:18 [INFO ]   state: done at 5433 ms
+18:22:18 [INFO ] state written: C:\ProgramData\hermes-dut\state-after-20261222-182144.json
+18:22:18 [INFO ] state diff: 32 value(s) changed
+18:22:18 [INFO ] 
+18:22:18 [INFO ] === summary =====================================================
+18:22:18 [INFO ] changes applied: 45
+18:22:18 [INFO ] fatal problems: 0
+18:22:18 [INFO ] reboot required: True
+18:22:18 [INFO ] reboot flag written: C:\ProgramData\hermes-dut\pending-reboot.json
+18:22:18 [WARN ] restart the guest to make UAC/autologon changes take effect, then run -Mode Verify
+18:22:18 [INFO ] 
+18:22:18 [INFO ] exit code=0  log=C:\ProgramData\hermes-dut\logs\prepare-dut-20261222-182144.log

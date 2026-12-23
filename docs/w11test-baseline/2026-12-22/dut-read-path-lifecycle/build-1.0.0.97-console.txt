@@ -1,0 +1,12 @@
+'vswhere.exe' is not recognized as an internal or external command,
+operable program or batch file.
+MSBuild version 18.12.3-1.26559.12+8df097b6f for .NET Framework
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+FileLogger wrote to: C:\Users\markr\AppData\Local\hermes\cache\scratch\build97.msbuild.log
+
+Time Elapsed 00:01:18.62
+EXITCODE=0

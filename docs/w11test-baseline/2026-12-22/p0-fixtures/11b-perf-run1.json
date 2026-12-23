@@ -1,0 +1,127 @@
+﻿{
+    "dut":  {
+                "collectedAt":  "2026-12-22T22:43:21.8637754-05:00",
+                "comPort":  "COM3",
+                "comNumber":  3,
+                "deviceInstance":  "ROOT\\PORTS\\0000",
+                "deviceStatus":  "OK",
+                "wudfHostPid":  696,
+                "modulePath":  "c:\\windows\\system32\\driverstore\\filerepository\\htsvsp.inf_amd64_2ca4463e0ce44c4e\\htsvsp.dll",
+                "moduleFileVersion":  "1.0.0.92-14f7ecb",
+                "moduleSha256":  "9117F232235F8E79C7A438515254695D2799FAAD43E8260F11E671346B5649CA",
+                "powerPlan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+                "osBuild":  "22631",
+                "osUBR":  7711,
+                "bootTime":  "2026-12-22T22:23:23.1246571-05:00",
+                "fileTransfer":  "C:\\ProgramData\\hermes-smoke\\package\\FileTransfer.exe -p 7402 -d \u003cwatch\u003e -a \u003carchive\u003e -s 4096 -i 1 -l \u003clog\u003e",
+                "vspControl":  "C:\\ProgramData\\hermes-smoke\\package\\vspControl.exe --client --port 7402 --ipaddress 127.0.0.1 --selectPort 3",
+                "chunkBytes":  65536,
+                "idleSeconds":  30,
+                "reps":  3,
+                "reportBefore":  "found htsvsp at \\\\.\\COM3 | found htsvsp at \\\\.\\COM3 | bytes written:     38 | bytes read:        74 | interval events:   6 | total tm events:   2 | total sock events: 8 | read sock events:  8 | recv data success: 8 | read queue events: 10 | read de-queues:    10 | wait timeouts:     0 | wait units:        3 | trace level:       0"
+            },
+    "phase1":  {
+                   "ttfb4k":  [
+                                  {
+                                      "rep":  1,
+                                      "bytes":  4096,
+                                      "ttfbMs":  9.819,
+                                      "socketWriteMs":  82.575,
+                                      "identical":  true,
+                                      "needsAsyncWait":  true
+                                  },
+                                  {
+                                      "rep":  2,
+                                      "bytes":  4096,
+                                      "ttfbMs":  0.041,
+                                      "socketWriteMs":  0.163,
+                                      "identical":  true,
+                                      "needsAsyncWait":  true
+                                  },
+                                  {
+                                      "rep":  3,
+                                      "bytes":  4096,
+                                      "ttfbMs":  0.032,
+                                      "socketWriteMs":  0.126,
+                                      "identical":  true,
+                                      "needsAsyncWait":  true
+                                  }
+                              ],
+                   "idleCpu":  {
+                                   "windowSec":  30,
+                                   "cpuSec":  0,
+                                   "percentOfOneCore":  0
+                               },
+                   "pendingReadCpu":  {
+                                          "windowSec":  30,
+                                          "cpuSec":  0,
+                                          "percentOfOneCore":  0
+                                      },
+                   "status":  "ok",
+                   "peer":  "127.0.0.1:53210",
+                   "pendingReadCompleted":  true
+               },
+    "deviceReset":  {
+                        "status":  "ok",
+                        "restartDevice":  "Microsoft PnP Utility /  / Failed to restart device:  ROOT\\PORTS\\0000 / Device is pending system reboot to complete a previous operation. /  / This command is not supported on this OS product.",
+                        "disable":  "",
+                        "enable":  "",
+                        "deviceStatus":  "OK",
+                        "comAfter":  "COM3",
+                        "comUnchanged":  true,
+                        "wudfHostPidAfter":  5272
+                    },
+    "phase2":  {
+                   "status":  "FAILED: the driver did not connect to FileTransfer.exe (F8: second CONFIGURE)",
+                   "ttfb4k":  [
+
+                              ],
+                   "transfers":  [
+
+                                 ],
+                   "fileTransferCmd":  "C:\\ProgramData\\hermes-smoke\\package\\FileTransfer.exe -p 7402 -d C:\\ProgramData\\hermes-smoke\\perf\\watch -a C:\\ProgramData\\hermes-smoke\\perf\\archive -s 4096 -i 1 -l C:\\ProgramData\\hermes-smoke\\perf\\filetransfer.log",
+                   "secondConfigure":  "found htsvsp at \\\\.\\COM3\r\nhtsvsp at \\\\.\\COM3 configured",
+                   "ftSawConnection":  false
+               },
+    "reportAfter":  "found htsvsp at \\\\.\\COM3 | found htsvsp at \\\\.\\COM3 | bytes written:     0 | bytes read:        0 | interval events:   0 | total tm events:   0 | total sock events: 0 | read sock events:  0 | recv data success: 0 | read queue events: 0 | read de-queues:    0 | wait timeouts:     0 | wait units:        3 | trace level:       0",
+    "countersAfter":  {
+                          "bytes written":  0,
+                          "bytes read":  0,
+                          "interval events":  0,
+                          "total tm events":  0,
+                          "total sock events":  0,
+                          "read sock events":  0,
+                          "recv data success":  0,
+                          "read queue events":  0,
+                          "read de-queues":  0,
+                          "wait timeouts":  0
+                      },
+    "summary":  {
+                    "ttfb4kDevice":  {
+                                         "n":  3,
+                                         "values":  [
+                                                        0.032,
+                                                        0.041,
+                                                        9.819
+                                                    ],
+                                         "min":  0.032,
+                                         "max":  9.819,
+                                         "median":  0.041,
+                                         "spread":  9.787,
+                                         "spreadPctOfMedian":  23870.73,
+                                         "mean":  3.297
+                                     },
+                    "ttfb4kEndToEnd":  null,
+                    "transfer_10MB":  {
+                                          "ms":  null,
+                                          "MBps":  null,
+                                          "allHashOk":  true
+                                      },
+                    "transfer_100MB":  {
+                                           "ms":  null,
+                                           "MBps":  null,
+                                           "allHashOk":  true
+                                       }
+                },
+    "finishedAt":  "2026-12-22T22:45:06.0568078-05:00"
+}

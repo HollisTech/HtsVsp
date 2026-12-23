@@ -1,0 +1,8 @@
+### 2026-12-22T22:56:10-05:00 DUT claim: guest restart to clear the F10 state left by the 1.0.0.93 install
+### hypervisor WMI: Msvm_ShutdownComponent.InitiateShutdown then RequestStateChange(2); agent shutdown.exe is blocklisted
+InitiateShutdown returned=0 (0=ok force=False)
+state: Off after 82s
+### 2026-12-22T22:57:41-05:00 start
+RequestStateChange(2=start) returned=4096 job=\\TRYST\root\virtualization\v2:Msvm_ConcreteJob.InstanceID="6945139D-17BC-4527-AD5F-13E3EAE655AB"
+  job: completed
+state: Running after 1s

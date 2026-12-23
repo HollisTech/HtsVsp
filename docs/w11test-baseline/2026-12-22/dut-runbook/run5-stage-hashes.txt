@@ -1,0 +1,5 @@
+staged from bin/Release/x64 build -BuildNumber 86
+4cc00525a1cf197aa9a9488632bf0c114ed26870e15f6cdc1f4de17399700b3f *bin/Release/x64/htsVsp/HtsVsp.dll
+97577307210fbb98a5af9710891be0fad20b1826fab5d8af57bba3c053b7305d *bin/Release/x64/htsVsp/htsvsp.inf
+684f30e2a3f5f4eff7ebfcf4539452ed76e5898cc44c27ee89b37f40bf0550b1 *bin/Release/x64/htsVsp/htsvsp.cat
+c83694d39fb06e08483d3df13144848731d93d2ba5bf9a817f6061a0e92c3d5d *bin/Release/x64/vspControl.exe

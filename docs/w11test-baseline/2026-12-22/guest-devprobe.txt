@@ -1,0 +1,60 @@
+﻿device probe: user=NT AUTHORITY\SYSTEM when=2026-12-22T17:00:08.2378429-05:00
+
+=== Ports-class devices ===
+  InstanceId=ROOT\PORTS\0000
+    FriendlyName=HTS Virtual Serial Port (COM3) Status=OK Problem=CM_PROB_NONE
+    HardwareID=UMDF\HtsVsp
+    DriverVersion=14.37.31.176
+    DriverInfPath=oem12.inf
+    DriverDate=7/30/2026 8:00:00 PM
+    ProblemCode=0
+
+=== any ENABLED device whose service is HtsVsp ===
+  none
+
+=== oem12.inf DriverVer and key lines ===
+  ;    Type "devcon install VirtualSerial2um.inf UMDF\VirtualSerial2um" to install
+  Class=Ports
+  ClassGuid={4D36E978-E325-11CE-BFC1-08002BE10318}
+  Provider=%ProviderString%
+  CatalogFile=htsvsp.cat
+  DriverVer = 07/31/2026,14.37.31.176
+  %VirtualSerialDeviceName%=VirtualSerial_Install,UMDF\HtsVsp
+  %VirtualSerialDeviceName%=VirtualSerial_Install_Win11,UMDF\HtsVsp
+  ; =================== UMDF VirtualSerial Device Win11 ============================
+  UmdfService                 = HtsVsp, VirtualSerial_Umdf_Install
+  UmdfServiceOrder            = HtsVsp
+  UmdfKernelModeClientPolicy  = AllowKernelModeClients
+  UmdfFileObjectPolicy        = AllowNullAndUnknownFileObjects
+  UmdfFsContextUsePolicy      = CannotUseFsContexts
+  UmdfHostProcessSharing		= ProcessSharingDisabled
+  ; =================== UMDF VirtualSerial Device ==================================
+  UmdfService                 = HtsVsp, VirtualSerial_Umdf_Install
+  UmdfServiceOrder            = HtsVsp
+  UmdfKernelModeClientPolicy  = AllowKernelModeClients
+  UmdfFileObjectPolicy        = AllowNullAndUnknownFileObjects
+  UmdfFsContextUsePolicy      = CannotUseFsContexts
+  ServiceBinary   = %12%\WUDFRd.sys
+  [VirtualSerial_Umdf_Install]
+  UmdfLibraryVersion=2.33.0
+  ServiceBinary=%13%\HtsVsp.dll
+  ProviderString="Hollis Technology Solutions"
+
+=== HtsVsp service registration ===
+  [SC] OpenService FAILED 1060:
+  
+  The specified service does not exist as an installed service.
+  
+
+=== driver binary on disk ===
+  absent  C:\Windows\System32\drivers\UMDF\HtsVsp.dll
+  absent  C:\Windows\System32\HtsVsp.dll
+
+=== WUDFHost processes and their modules (is HtsVsp loaded?) ===
+  pid=676 start=11/10/2026 5:51:31 PM handles=251 modules(htsvsp/wudf)=WUDFHost.exe,WUDFPlatform.dll,htsvsp.dll,WUDFx02000.dll
+
+=== COM port objects ===
+  ROOT\PORTS\0000 | HTS Virtual Serial Port (COM3) | OK
+  HKLM\HARDWARE\DEVICEMAP\SERIALCOMM: \Device\00000012=COM3
+
+done

@@ -1,0 +1,23 @@
+﻿{
+    "when":  "2026-12-22T23:48:01.2765955-05:00",
+    "host":  "W11TEST",
+    "before":  {
+                   "sockEvents":  43,
+                   "recv":  26,
+                   "dequeues":  37,
+                   "xport":  2
+               },
+    "probeReadBefore":  0,
+    "stopExit":  0,
+    "afterStop":  {
+                      "xport":  0
+                  },
+    "probeReadAfter":  0,
+    "after":  {
+                  "sockEvents":  51,
+                  "recv":  34,
+                  "dequeues":  47,
+                  "xport":  2
+              },
+    "failed":  0
+}

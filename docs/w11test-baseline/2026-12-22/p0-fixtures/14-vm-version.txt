@@ -1,0 +1,23 @@
+storage: Hard Disk Image | D:\HYPER-V\Virtual Hard Disks\lucretius_1DAE2F6C-8E75-46B9-98C7-3A81C06B27C3.avhdx
+storage: ISO Disk Image | D:\en-us_windows_server_2022_updated_dec_2023_x64_dvd_f101ef8f.iso
+storage: Hard Disk Image | D:\HYPER-V\Virtual Hard Disks\win7sp1x64_1DC9C0E2-8D6A-4A8C-9509-9521CAFB3A4A.avhdx
+storage: Hard Disk Image | D:\HYPER-V\Virtual Hard Disks\w10HVTest_4D5D2719-CC9D-4C58-AFF3-24EDA1286A75.avhdx
+storage: Hard Disk Image | D:\HYPER-V\Virtual Machines\Node2\Virtual Hard Disks\Ubuntu 20.04.vhdx
+storage: Hard Disk Image | D:\HYPER-V\Virtual Hard Disks\Ubuntu 20.04_8C243AFA-4FDA-4F5A-9EC8-4FE1F499559B.avhdx
+storage: Hard Disk Image | D:\HYPER-V\Virtual Hard Disks\w11test_145D21B1-4E07-4FE0-99F4-04A63BDE19FC.avhdx
+storage: Hard Disk Image | D:\HYPER-V\Virtual Machines\node3\Virtual Hard Disks\Ubuntu 20.04.vhdx
+storage: Hard Disk Image | D:\HYPER-V\W10LTSC-2019\Virtual Hard Disks\W10LTSC-2019_815C73AD-B818-404B-AE40-5FD3991AF703.avhdx
+storage: Hard Disk Image | D:\HYPER-V\Virtual Hard Disks\Win1124H2_12C54161-2305-4E04-B38C-1D06BAA94BD1.avhdx
+storage: ISO Disk Image | D:\en-us_windows_11_business_editions_version_24h2_x64_dvd_59a1851e.iso
+storage: Hard Disk Image | D:\HYPER-V\Virtual Hard Disks\w10HVTest.vhdx
+storage: ISO Disk Image | C:\Users\markr\Downloads\en-us_windows_10_enterprise_ltsc_2021_x64_dvd_d289cf96.iso
+storage: Hard Disk Image | D:\HYPER-V\Virtual Hard Disks\win7sp1x64_EF0C0A7B-8436-45A1-94D9-906F2225712E.avhdx
+storage: Hard Disk Image | D:\HYPER-V\Virtual Hard Disks\w11test_A5BF719D-EF44-4547-BF19-C35946C94FE8.avhdx
+storage: Hard Disk Image | D:\HYPER-V\Virtual Hard Disks\w11test_B371A222-72A7-486E-A46B-674723DD5DBF.avhdx
+storage: Hard Disk Image | D:\HYPER-V\Virtual Hard Disks\w10HVTest_3F86D403-018A-42F8-8BE6-8C4F4AC4BEB2.avhdx
+storage: Hard Disk Image | D:\HYPER-V\Virtual Hard Disks\win7sp1x64.vhdx
+storage: Hard Disk Image | D:\HYPER-V\Virtual Hard Disks\Win1124H2.vhdx
+storage: ISO Disk Image | D:\en-us_windows_11_business_editions_version_24h2_x64_dvd_59a1851e.iso
+storage: Hard Disk Image | D:\HYPER-V\Virtual Hard Disks\w11test_B9C96DEA-E960-4EDB-879D-CF3DAC29491E.avhdx
+storage: Hard Disk Image | D:\HYPER-V\W10LTSC-2019\Virtual Hard Disks\W10LTSC-2019_1FC0726D-A644-4DF7-B254-A25C145D6EC3.avhdx
+storage: Hard Disk Image | D:\HYPER-V\Virtual Hard Disks\Win1124H2_4936A9F8-4547-4291-92EF-AE4720A976

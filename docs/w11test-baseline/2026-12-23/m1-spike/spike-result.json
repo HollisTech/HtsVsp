@@ -1,0 +1,30 @@
+{
+  "checks": [
+    {"name": "device_open", "passed": true, "detail": "interface opened"},
+    {"name": "device_open_overlapped", "passed": true, "detail": "interface opened overlapped"},
+    {"name": "probe_read_dispatch", "passed": true, "detail": "completed=true status_err=1 read=0 (want status_err=1, read=0)"},
+    {"name": "read_dispatch_logged", "passed": true, "detail": "driver.log EvtIoRead lines=1"},
+    {"name": "symlink_dispatch", "passed": true, "detail": "\\\\.\\UmdfProbeSpike dispatched, IOCTL_STATS returned 264 bytes"},
+    {"name": "symlink_dispatch", "passed": true, "detail": "\\\\.\\Global\\UmdfProbeSpike dispatched, IOCTL_STATS returned 264 bytes"},
+    {"name": "ioctl_echo_4", "passed": true, "detail": "returned=4 out=[11, 22, 33, 44]"},
+    {"name": "ioctl_echo_260", "passed": true, "detail": "returned=260 bytes_equal=true"},
+    {"name": "loopback_listener", "passed": true, "detail": "listening on 127.0.0.1:52955"},
+    {"name": "ioctl_connect", "passed": true, "detail": "port 52955"},
+    {"name": "loopback_accept", "passed": true, "detail": "driver connected out"},
+    {"name": "peer_send", "passed": true, "detail": "sent=14"},
+    {"name": "parked_recv_completed_from_thread", "passed": true, "detail": "returned=14 bytes=\"SPIKE-HELLO-42\""},
+    {"name": "stats_after_recv", "passed": true, "detail": "connect_ok=1 retrieved=1 completed=1 recv_bytes=14"},
+    {"name": "timer_arm", "passed": true, "detail": "armed for 250 ms"},
+    {"name": "timer_wakes_six_handle_wait", "passed": true, "detail": "fires 3->4 wakes 3->4 last_index=2"},
+    {"name": "cancel_park", "passed": true, "detail": "CancelIoEx=1 err=997 wait=0 GetOverlappedResult=0 err=995"},
+    {"name": "cancel_event_observed", "passed": true, "detail": "cancel_events 0->1 cancel_seen 0->1"},
+    {"name": "unload_blocked_recv", "passed": true, "detail": "driver.log has 'recv blocked start (no request held)'"},
+    {"name": "unload_remove_device", "passed": true, "detail": "elapsed_ms=306 success=true ROOT\\SYSTEM\\0002                                            : Removed 1 device(s) were removed."},
+    {"name": "unload_recv_unblocked", "passed": true, "detail": "recv blocked end line present=true"},
+    {"name": "unload_bounded_join", "passed": true, "detail": "EvtDeviceCleanup join after 15ms joined=1"},
+    {"name": "unload_cleanup_ran", "passed": true, "detail": "EvtDeviceCleanup enter=1"}
+  ],
+  "passed": 23,
+  "total": 23,
+  "verdict": "PASS"
+}

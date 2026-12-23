@@ -1,0 +1,15 @@
+vproc: w11test:Hv VP 0 guestRun=97% totalRun=98% hypervisorRun=0%
+vproc: w11test:Hv VP 1 guestRun=0% totalRun=0% hypervisorRun=0%
+vproc: w11test:Hv VP 2 guestRun=3% totalRun=3% hypervisorRun=0%
+vproc: w11test:Hv VP 3 guestRun=0% totalRun=0% hypervisorRun=0%
+root: Root VP 0 guestRun=23%
+root: Root VP 1 guestRun=17%
+root: Root VP 2 guestRun=26%
+root: Root VP 3 guestRun=35%
+root: Root VP 4 guestRun=49%
+root: Root VP 5 guestRun=17%
+root: Root VP 6 guestRun=28%
+root: Root VP 7 guestRun=23%
+root: _Total guestRun=27%
+vmwp: pid=3864 cpu=0% wsMB=20
+hostCpuTotal: 59%

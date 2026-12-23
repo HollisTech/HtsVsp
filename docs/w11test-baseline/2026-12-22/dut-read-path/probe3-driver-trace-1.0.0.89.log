@@ -1,0 +1,174 @@
+21:10:56.001 tid= 5452 ConfigureClient: connected thread=0000000000000408 err=0 terminateFlag=0
+21:10:56.003 tid= 3688 ClientThread ENTER ctx=0000020BC9079000 dev=0000020BC9076300 tid-first-iter terminate=0 sock=1028 readQ=FFFFFDF436F86A58 rqEvent=00000000000003F0 threadEvent=00000000000003EC
+21:10:56.003 tid= 3688 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0 waitTimeout=0
+21:10:56.007 tid= 5452 EvtIoRead ENTER req=FFFFFDF436F829C8 len=19 queue=FFFFFDF436F873F8
+21:10:56.007 tid= 5452 EvtIoRead retrieve status=0 buf=0000020BC907ACA0 bufLen=19
+21:10:56.009 tid= 5452 EvtIoRead forward req=FFFFFDF436F829C8 to ReadQueue=FFFFFDF436F86A58 status=0
+21:10:56.009 tid= 7280 EvtReadQueueReady: queue=FFFFFDF436F86A58 event=00000000000003F0 SetEvent=1 err=0
+21:10:56.009 tid= 3688 ClientThread: WAKE eventIndex=2 cur=0000000000000000
+21:10:56.009 tid= 3688 ClientThread: DEQUEUED req=FFFFFDF436F829C8 len=19 info=0
+21:10:56.011 tid= 3688 ClientThread: timers needed=19 useInt=0 useTot=0 whatsPresent=0 os2ss=0
+21:10:56.011 tid= 3688 ClientThread: WAIT cur=FFFFFDF436F829C8 timeout=500 netEvents=0 waitTimeout=0
+21:10:56.309 tid= 3688 ClientThread: WAKE eventIndex=0 cur=FFFFFDF436F829C8
+21:10:56.309 tid= 3688 ClientThread: socket FD_READ got data events=0x1 cur=FFFFFDF436F829C8
+21:10:56.309 tid= 3688 processRequest: req=FFFFFDF436F829C8 len=19 info=0 recv=19 wsaErr=0 needed=19
+21:10:56.309 tid= 3688 processRequest: COMPLETE req=FFFFFDF436F829C8 STATUS_SUCCESS info=19
+21:10:56.309 tid= 3688 processRequest: COMPLETE returned req=FFFFFDF436F829C8
+21:10:56.309 tid= 3688 ClientThread: post-processRequest cur=0000000000000000
+21:10:56.311 tid= 3688 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0x1 waitTimeout=0
+21:10:56.315 tid= 5452 EvtIoRead ENTER req=FFFFFDF436F829C8 len=12 queue=FFFFFDF436F873F8
+21:10:56.315 tid= 5452 EvtIoRead retrieve status=0 buf=0000020BC907A920 bufLen=12
+21:10:56.317 tid= 5452 EvtIoRead forward req=FFFFFDF436F829C8 to ReadQueue=FFFFFDF436F86A58 status=0
+21:10:56.317 tid= 7280 EvtReadQueueReady: queue=FFFFFDF436F86A58 event=00000000000003F0 SetEvent=1 err=0
+21:10:56.317 tid= 3688 ClientThread: WAKE eventIndex=2 cur=0000000000000000
+21:10:56.317 tid= 3688 ClientThread: DEQUEUED req=FFFFFDF436F829C8 len=12 info=0
+21:10:56.319 tid= 3688 ClientThread: timers needed=12 useInt=0 useTot=0 whatsPresent=0 os2ss=0
+21:10:56.319 tid= 3688 processRequest: req=FFFFFDF436F829C8 len=12 info=0 recv=-1 wsaErr=10035 needed=12
+21:10:56.319 tid= 3688 ClientThread: post-processRequest cur=FFFFFDF436F829C8
+21:10:56.319 tid= 3688 ClientThread: WAIT cur=FFFFFDF436F829C8 timeout=500 netEvents=0 waitTimeout=0
+21:10:56.617 tid= 3688 ClientThread: WAKE eventIndex=0 cur=FFFFFDF436F829C8
+21:10:56.617 tid= 3688 ClientThread: socket FD_READ got data events=0x1 cur=FFFFFDF436F829C8
+21:10:56.617 tid= 3688 processRequest: req=FFFFFDF436F829C8 len=12 info=0 recv=12 wsaErr=0 needed=12
+21:10:56.617 tid= 3688 processRequest: COMPLETE req=FFFFFDF436F829C8 STATUS_SUCCESS info=12
+21:10:56.617 tid= 3688 processRequest: COMPLETE returned req=FFFFFDF436F829C8
+21:10:56.619 tid= 3688 ClientThread: post-processRequest cur=0000000000000000
+21:10:56.619 tid= 3688 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0x1 waitTimeout=0
+21:10:56.621 tid= 5452 EvtIoRead ENTER req=FFFFFDF436F829C8 len=64 queue=FFFFFDF436F873F8
+21:10:56.621 tid= 5452 EvtIoRead retrieve status=0 buf=0000020BC9067860 bufLen=64
+21:10:56.621 tid= 5452 EvtIoRead forward req=FFFFFDF436F829C8 to ReadQueue=FFFFFDF436F86A58 status=0
+21:10:56.623 tid= 7280 EvtReadQueueReady: queue=FFFFFDF436F86A58 event=00000000000003F0 SetEvent=1 err=0
+21:10:56.623 tid= 3688 ClientThread: WAKE eventIndex=2 cur=0000000000000000
+21:10:56.623 tid= 3688 ClientThread: DEQUEUED req=FFFFFDF436F829C8 len=64 info=0
+21:10:56.623 tid= 3688 ClientThread: timers needed=64 useInt=0 useTot=0 whatsPresent=1 os2ss=0
+21:10:56.625 tid= 3688 processRequest: req=FFFFFDF436F829C8 len=64 info=0 recv=-1 wsaErr=10035 needed=64
+21:10:56.625 tid= 3688 ClientThread: post-processRequest cur=FFFFFDF436F829C8
+21:10:56.625 tid= 3688 ClientThread: WAIT cur=FFFFFDF436F829C8 timeout=500 netEvents=0 waitTimeout=0
+21:10:56.923 tid= 3688 ClientThread: WAKE eventIndex=0 cur=FFFFFDF436F829C8
+21:10:56.923 tid= 3688 ClientThread: socket FD_READ got data events=0x1 cur=FFFFFDF436F829C8
+21:10:56.923 tid= 3688 processRequest: req=FFFFFDF436F829C8 len=64 info=0 recv=5 wsaErr=0 needed=64
+21:10:56.923 tid= 3688 processRequest: COMPLETE req=FFFFFDF436F829C8 STATUS_SUCCESS info=5
+21:10:56.923 tid= 3688 processRequest: COMPLETE returned req=FFFFFDF436F829C8
+21:10:56.925 tid= 3688 ClientThread: post-processRequest cur=0000000000000000
+21:10:56.925 tid= 3688 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0x1 waitTimeout=0
+21:10:56.929 tid= 5452 EvtIoRead ENTER req=FFFFFDF436F829C8 len=64 queue=FFFFFDF436F873F8
+21:10:56.929 tid= 5452 EvtIoRead retrieve status=0 buf=0000020BC9067BD0 bufLen=64
+21:10:56.929 tid= 5452 EvtIoRead forward req=FFFFFDF436F829C8 to ReadQueue=FFFFFDF436F86A58 status=0
+21:10:56.929 tid= 7280 EvtReadQueueReady: queue=FFFFFDF436F86A58 event=00000000000003F0 SetEvent=1 err=0
+21:10:56.929 tid= 3688 ClientThread: WAKE eventIndex=2 cur=0000000000000000
+21:10:56.931 tid= 3688 ClientThread: DEQUEUED req=FFFFFDF436F829C8 len=64 info=0
+21:10:56.931 tid= 3688 ClientThread: timers needed=64 useInt=0 useTot=1 whatsPresent=0 os2ss=1
+21:10:56.931 tid= 3688 processRequest: req=FFFFFDF436F829C8 len=64 info=0 recv=-1 wsaErr=10035 needed=64
+21:10:56.931 tid= 3688 ClientThread: post-processRequest cur=FFFFFDF436F829C8
+21:10:56.931 tid= 3688 ClientThread: WAIT cur=FFFFFDF436F829C8 timeout=4294967295 netEvents=0 waitTimeout=0
+21:10:57.295 tid= 3688 ClientThread: WAKE eventIndex=5 cur=FFFFFDF436F829C8
+21:10:57.295 tid= 3688 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0 waitTimeout=0
+21:10:57.299 tid= 5452 EvtIoRead ENTER req=FFFFFDF436F829C8 len=64 queue=FFFFFDF436F873F8
+21:10:57.301 tid= 5452 EvtIoRead retrieve status=0 buf=0000020BC9066FA0 bufLen=64
+21:10:57.301 tid= 5452 EvtIoRead forward req=FFFFFDF436F829C8 to ReadQueue=FFFFFDF436F86A58 status=0
+21:10:57.301 tid= 7280 EvtReadQueueReady: queue=FFFFFDF436F86A58 event=00000000000003F0 SetEvent=1 err=0
+21:10:57.301 tid= 3688 ClientThread: WAKE eventIndex=2 cur=0000000000000000
+21:10:57.301 tid= 3688 ClientThread: DEQUEUED req=FFFFFDF436F829C8 len=64 info=0
+21:10:57.301 tid= 3688 ClientThread: timers needed=64 useInt=1 useTot=0 whatsPresent=0 os2ss=0
+21:10:57.303 tid= 3688 ClientThread: WAIT cur=FFFFFDF436F829C8 timeout=4294967295 netEvents=0 waitTimeout=0
+21:10:57.503 tid= 3688 ClientThread: WAKE eventIndex=4 cur=FFFFFDF436F829C8
+21:10:57.503 tid= 3688 ClientThread: WAIT cur=FFFFFDF436F829C8 timeout=4294967295 netEvents=0 waitTimeout=0
+21:10:57.602 tid= 3688 ClientThread: WAKE eventIndex=0 cur=FFFFFDF436F829C8
+21:10:57.602 tid= 3688 ClientThread: socket FD_READ got data events=0x1 cur=FFFFFDF436F829C8
+21:10:57.602 tid= 3688 processRequest: req=FFFFFDF436F829C8 len=64 info=0 recv=1 wsaErr=0 needed=64
+21:10:57.602 tid= 3688 processRequest: HOLD req=FFFFFDF436F829C8 info=1 needed=63 (no completion condition met)
+21:10:57.602 tid= 3688 ClientThread: post-processRequest cur=FFFFFDF436F829C8
+21:10:57.604 tid= 3688 ClientThread: WAIT cur=FFFFFDF436F829C8 timeout=4294967295 netEvents=0x1 waitTimeout=0
+21:10:57.804 tid= 3688 ClientThread: WAKE eventIndex=4 cur=FFFFFDF436F829C8
+21:10:57.804 tid= 3688 processRequest: req=FFFFFDF436F829C8 len=64 info=1 recv=-1 wsaErr=10035 needed=63
+21:10:57.804 tid= 3688 ClientThread: post-processRequest cur=FFFFFDF436F829C8
+21:10:57.804 tid= 3688 ClientThread: WAIT cur=FFFFFDF436F829C8 timeout=4294967295 netEvents=0 waitTimeout=0
+21:10:58.006 tid= 3688 ClientThread: WAKE eventIndex=4 cur=FFFFFDF436F829C8
+21:10:58.006 tid= 3688 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0 waitTimeout=0
+21:10:58.434 tid= 5984 CleanupNetwork: terminate flag SET thread=0000000000000408 threadEvent=00000000000003EC
+21:10:58.434 tid= 3688 ClientThread: WAKE eventIndex=1 cur=0000000000000000
+21:10:59.896 tid= 6420 ConfigureClient: connected thread=0000000000000408 err=0 terminateFlag=0
+21:10:59.896 tid= 5840 ClientThread ENTER ctx=0000027E499CBD20 dev=0000027E499CA0E0 tid-first-iter terminate=0 sock=1028 readQ=FFFFFD81B6633D38 rqEvent=00000000000003F8 threadEvent=00000000000003F4
+21:10:59.898 tid= 5840 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0 waitTimeout=0
+21:10:59.902 tid= 6420 EvtIoRead ENTER req=FFFFFD81B667E2C8 len=19 queue=FFFFFD81B66346D8
+21:10:59.904 tid= 6420 EvtIoRead retrieve status=0 buf=0000027E499CE7B0 bufLen=19
+21:10:59.904 tid= 6420 EvtIoRead forward req=FFFFFD81B667E2C8 to ReadQueue=FFFFFD81B6633D38 status=0
+21:10:59.904 tid= 5840 ClientThread: WAKE eventIndex=2 cur=0000000000000000
+21:10:59.904 tid= 3856 EvtReadQueueReady: queue=FFFFFD81B6633D38 event=00000000000003F8 SetEvent=1 err=0
+21:10:59.904 tid= 5840 ClientThread: DEQUEUED req=FFFFFD81B667E2C8 len=19 info=0
+21:10:59.904 tid= 5840 ClientThread: timers needed=19 useInt=0 useTot=0 whatsPresent=0 os2ss=0
+21:10:59.906 tid= 5840 ClientThread: WAIT cur=FFFFFD81B667E2C8 timeout=500 netEvents=0 waitTimeout=0
+21:11:00.206 tid= 5840 ClientThread: WAKE eventIndex=0 cur=FFFFFD81B667E2C8
+21:11:00.206 tid= 5840 ClientThread: socket FD_READ got data events=0x1 cur=FFFFFD81B667E2C8
+21:11:00.206 tid= 5840 processRequest: req=FFFFFD81B667E2C8 len=19 info=0 recv=19 wsaErr=0 needed=19
+21:11:00.206 tid= 5840 processRequest: COMPLETE req=FFFFFD81B667E2C8 STATUS_SUCCESS info=19
+21:11:00.206 tid= 5840 processRequest: COMPLETE returned req=FFFFFD81B667E2C8
+21:11:00.208 tid= 5840 ClientThread: post-processRequest cur=0000000000000000
+21:11:00.208 tid= 5840 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0x1 waitTimeout=0
+21:11:00.208 tid= 6420 EvtIoRead ENTER req=FFFFFD81B667E2C8 len=12 queue=FFFFFD81B66346D8
+21:11:00.210 tid= 6420 EvtIoRead retrieve status=0 buf=0000027E499CE4F0 bufLen=12
+21:11:00.210 tid= 6420 EvtIoRead forward req=FFFFFD81B667E2C8 to ReadQueue=FFFFFD81B6633D38 status=0
+21:11:00.210 tid= 3856 EvtReadQueueReady: queue=FFFFFD81B6633D38 event=00000000000003F8 SetEvent=1 err=0
+21:11:00.210 tid= 5840 ClientThread: WAKE eventIndex=2 cur=0000000000000000
+21:11:00.210 tid= 5840 ClientThread: DEQUEUED req=FFFFFD81B667E2C8 len=12 info=0
+21:11:00.210 tid= 5840 ClientThread: timers needed=12 useInt=0 useTot=0 whatsPresent=0 os2ss=0
+21:11:00.210 tid= 5840 processRequest: req=FFFFFD81B667E2C8 len=12 info=0 recv=-1 wsaErr=10035 needed=12
+21:11:00.212 tid= 5840 ClientThread: post-processRequest cur=FFFFFD81B667E2C8
+21:11:00.212 tid= 5840 ClientThread: WAIT cur=FFFFFD81B667E2C8 timeout=500 netEvents=0 waitTimeout=0
+21:11:00.510 tid= 5840 ClientThread: WAKE eventIndex=0 cur=FFFFFD81B667E2C8
+21:11:00.510 tid= 5840 ClientThread: socket FD_READ got data events=0x1 cur=FFFFFD81B667E2C8
+21:11:00.510 tid= 5840 processRequest: req=FFFFFD81B667E2C8 len=12 info=0 recv=12 wsaErr=0 needed=12
+21:11:00.510 tid= 5840 processRequest: COMPLETE req=FFFFFD81B667E2C8 STATUS_SUCCESS info=12
+21:11:00.510 tid= 5840 processRequest: COMPLETE returned req=FFFFFD81B667E2C8
+21:11:00.512 tid= 5840 ClientThread: post-processRequest cur=0000000000000000
+21:11:00.512 tid= 5840 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0x1 waitTimeout=0
+21:11:00.516 tid= 6420 EvtIoRead ENTER req=FFFFFD81B667E2C8 len=64 queue=FFFFFD81B66346D8
+21:11:00.516 tid= 6420 EvtIoRead retrieve status=0 buf=0000027E499BAFA0 bufLen=64
+21:11:00.516 tid= 6420 EvtIoRead forward req=FFFFFD81B667E2C8 to ReadQueue=FFFFFD81B6633D38 status=0
+21:11:00.516 tid= 3856 EvtReadQueueReady: queue=FFFFFD81B6633D38 event=00000000000003F8 SetEvent=1 err=0
+21:11:00.518 tid= 5840 ClientThread: WAKE eventIndex=2 cur=0000000000000000
+21:11:00.518 tid= 5840 ClientThread: DEQUEUED req=FFFFFD81B667E2C8 len=64 info=0
+21:11:00.518 tid= 5840 ClientThread: timers needed=64 useInt=0 useTot=0 whatsPresent=1 os2ss=0
+21:11:00.518 tid= 5840 processRequest: req=FFFFFD81B667E2C8 len=64 info=0 recv=-1 wsaErr=10035 needed=64
+21:11:00.518 tid= 5840 ClientThread: post-processRequest cur=FFFFFD81B667E2C8
+21:11:00.518 tid= 5840 ClientThread: WAIT cur=FFFFFD81B667E2C8 timeout=500 netEvents=0 waitTimeout=0
+21:11:00.818 tid= 5840 ClientThread: WAKE eventIndex=0 cur=FFFFFD81B667E2C8
+21:11:00.818 tid= 5840 ClientThread: socket FD_READ got data events=0x1 cur=FFFFFD81B667E2C8
+21:11:00.818 tid= 5840 processRequest: req=FFFFFD81B667E2C8 len=64 info=0 recv=5 wsaErr=0 needed=64
+21:11:00.818 tid= 5840 processRequest: COMPLETE req=FFFFFD81B667E2C8 STATUS_SUCCESS info=5
+21:11:00.818 tid= 5840 processRequest: COMPLETE returned req=FFFFFD81B667E2C8
+21:11:00.820 tid= 5840 ClientThread: post-processRequest cur=0000000000000000
+21:11:00.820 tid= 5840 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0x1 waitTimeout=0
+21:11:00.824 tid= 6420 EvtIoRead ENTER req=FFFFFD81B667E2C8 len=64 queue=FFFFFD81B66346D8
+21:11:00.824 tid= 6420 EvtIoRead retrieve status=0 buf=0000027E499BB680 bufLen=64
+21:11:00.824 tid= 6420 EvtIoRead forward req=FFFFFD81B667E2C8 to ReadQueue=FFFFFD81B6633D38 status=0
+21:11:00.826 tid= 5840 ClientThread: WAKE eventIndex=2 cur=0000000000000000
+21:11:00.826 tid= 3856 EvtReadQueueReady: queue=FFFFFD81B6633D38 event=00000000000003F8 SetEvent=1 err=0
+21:11:00.826 tid= 5840 ClientThread: DEQUEUED req=FFFFFD81B667E2C8 len=64 info=0
+21:11:00.826 tid= 5840 ClientThread: timers needed=64 useInt=0 useTot=1 whatsPresent=0 os2ss=1
+21:11:00.826 tid= 5840 processRequest: req=FFFFFD81B667E2C8 len=64 info=0 recv=-1 wsaErr=10035 needed=64
+21:11:00.826 tid= 5840 ClientThread: post-processRequest cur=FFFFFD81B667E2C8
+21:11:00.828 tid= 5840 ClientThread: WAIT cur=FFFFFD81B667E2C8 timeout=4294967295 netEvents=0 waitTimeout=0
+21:11:01.192 tid= 5840 ClientThread: WAKE eventIndex=5 cur=FFFFFD81B667E2C8
+21:11:01.192 tid= 5840 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0 waitTimeout=0
+21:11:01.198 tid= 6420 EvtIoRead ENTER req=FFFFFD81B667E2C8 len=64 queue=FFFFFD81B66346D8
+21:11:01.198 tid= 6420 EvtIoRead retrieve status=0 buf=0000027E499BAB90 bufLen=64
+21:11:01.198 tid= 6420 EvtIoRead forward req=FFFFFD81B667E2C8 to ReadQueue=FFFFFD81B6633D38 status=0
+21:11:01.198 tid= 3856 EvtReadQueueReady: queue=FFFFFD81B6633D38 event=00000000000003F8 SetEvent=1 err=0
+21:11:01.198 tid= 5840 ClientThread: WAKE eventIndex=2 cur=0000000000000000
+21:11:01.198 tid= 5840 ClientThread: DEQUEUED req=FFFFFD81B667E2C8 len=64 info=0
+21:11:01.200 tid= 5840 ClientThread: timers needed=64 useInt=1 useTot=0 whatsPresent=0 os2ss=0
+21:11:01.200 tid= 5840 ClientThread: WAIT cur=FFFFFD81B667E2C8 timeout=4294967295 netEvents=0 waitTimeout=0
+21:11:01.402 tid= 5840 ClientThread: WAKE eventIndex=4 cur=FFFFFD81B667E2C8
+21:11:01.402 tid= 5840 ClientThread: WAIT cur=FFFFFD81B667E2C8 timeout=4294967295 netEvents=0 waitTimeout=0
+21:11:01.500 tid= 5840 ClientThread: WAKE eventIndex=0 cur=FFFFFD81B667E2C8
+21:11:01.500 tid= 5840 ClientThread: socket FD_READ got data events=0x1 cur=FFFFFD81B667E2C8
+21:11:01.500 tid= 5840 processRequest: req=FFFFFD81B667E2C8 len=64 info=0 recv=1 wsaErr=0 needed=64
+21:11:01.500 tid= 5840 processRequest: HOLD req=FFFFFD81B667E2C8 info=1 needed=63 (no completion condition met)
+21:11:01.500 tid= 5840 ClientThread: post-processRequest cur=FFFFFD81B667E2C8
+21:11:01.500 tid= 5840 ClientThread: WAIT cur=FFFFFD81B667E2C8 timeout=4294967295 netEvents=0x1 waitTimeout=0
+21:11:01.700 tid= 5840 ClientThread: WAKE eventIndex=4 cur=FFFFFD81B667E2C8
+21:11:01.700 tid= 5840 processRequest: req=FFFFFD81B667E2C8 len=64 info=1 recv=-1 wsaErr=10035 needed=63
+21:11:01.700 tid= 5840 ClientThread: post-processRequest cur=FFFFFD81B667E2C8
+21:11:01.700 tid= 5840 ClientThread: WAIT cur=FFFFFD81B667E2C8 timeout=4294967295 netEvents=0 waitTimeout=0
+21:11:01.900 tid= 5840 ClientThread: WAKE eventIndex=4 cur=FFFFFD81B667E2C8
+21:11:01.900 tid= 5840 ClientThread: WAIT cur=0000000000000000 timeout=4294967295 netEvents=0 waitTimeout=0

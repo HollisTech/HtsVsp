@@ -1,0 +1,362 @@
+{
+  "tag": "p0-p2",
+  "collectedAt": "2026-12-23T00:00:13.1357439-05:00",
+  "deviceReset": {
+    "status": "ok",
+    "restartDevice": "Microsoft PnP Utility /  / Restarting device:         ROOT\\PORTS\\0000 / Device restarted successfully.",
+    "ready": true
+  },
+  "dut": {
+    "comPort": "COM3",
+    "comNumber": 3,
+    "deviceInstance": "ROOT\\PORTS\\0000",
+    "deviceStatus": "OK",
+    "wudfHostPid": 5328,
+    "modulePath": "c:\\windows\\system32\\driverstore\\filerepository\\htsvsp.inf_amd64_5f0308770986c2e5\\htsvsp.dll",
+    "moduleFileVersion": "1.0.0.97-2af6569",
+    "moduleSha256": "E1AC92D7765EE2089DBC79120E2AE5358D8608624B92A3CEC24D20C0F07A3C78",
+    "powerPlan": "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+    "osBuild": "22631",
+    "osUBR": 7711,
+    "reportBefore": "found htsvsp at \\\\.\\COM3 | found htsvsp at \\\\.\\COM3 | bytes written:     0 | bytes read:        0 | interval events:   0 | total tm events:   0 | total sock events: 0 | read sock events:  0 | recv data success: 0 | read queue events: 0 | read de-queues:    0 | wait timeouts:     0 | peer disconnects:  0 | reconnects:        0 | reconnect givups:  0 | reads no transport:0 | queue drains:      0 | file cleanups:     2 | transport state:   0 | wait units:        3 | trace level:       0"
+  },
+  "phase": {
+    "transfers": [
+      {
+        "sizeMB": 10,
+        "rep": 1,
+        "file": "rep-10MB-1.bin",
+        "targetBytes": 10485760,
+        "sourceSha256": "FABE503C395BD4E9473E3969A449208E18A86A14204138846E221FC63A7E6A89",
+        "bytes": 10485760,
+        "shaMatch": true,
+        "receivedSha256": "fabe503c395bd4e9473e3969a449208e18a86a14204138846e221fc63a7e6a89",
+        "placeToFirstByteMs": 636.421,
+        "placeToLastByteMs": 3163.869,
+        "firstToLastByteMs": 2527.447,
+        "MBpsPlaceToLast": 3.161,
+        "MBpsFirstToLast": 3.957,
+        "reads": 2560,
+        "perReadMs": {
+          "n": 2560,
+          "min": 0.246,
+          "max": 498.149,
+          "median": 0.424,
+          "spread": 497.903,
+          "spreadPctOfMedian": 117429.95,
+          "mean": 0.7464,
+          "p50": 0.424,
+          "p95": 0.855
+        },
+        "wudfCpuSec": 0.359,
+        "wudfCpuPercentOfOneCore": 11.36,
+        "status": "ok"
+      },
+      {
+        "sizeMB": 10,
+        "rep": 2,
+        "file": "rep-10MB-2.bin",
+        "targetBytes": 10485760,
+        "sourceSha256": "FABE503C395BD4E9473E3969A449208E18A86A14204138846E221FC63A7E6A89",
+        "bytes": 10485760,
+        "shaMatch": true,
+        "receivedSha256": "fabe503c395bd4e9473e3969a449208e18a86a14204138846e221fc63a7e6a89",
+        "placeToFirstByteMs": 527.191,
+        "placeToLastByteMs": 2029.213,
+        "firstToLastByteMs": 1502.021,
+        "MBpsPlaceToLast": 4.928,
+        "MBpsFirstToLast": 6.658,
+        "reads": 2560,
+        "perReadMs": {
+          "n": 2560,
+          "min": 0.263,
+          "max": 527.146,
+          "median": 0.417,
+          "spread": 526.883,
+          "spreadPctOfMedian": 126350.84,
+          "mean": 0.716,
+          "p50": 0.417,
+          "p95": 0.679
+        },
+        "wudfCpuSec": 0.359,
+        "wudfCpuPercentOfOneCore": 17.71,
+        "status": "ok"
+      },
+      {
+        "sizeMB": 10,
+        "rep": 3,
+        "file": "rep-10MB-3.bin",
+        "targetBytes": 10485760,
+        "sourceSha256": "FABE503C395BD4E9473E3969A449208E18A86A14204138846E221FC63A7E6A89",
+        "bytes": 10485760,
+        "shaMatch": true,
+        "receivedSha256": "fabe503c395bd4e9473e3969a449208e18a86a14204138846e221fc63a7e6a89",
+        "placeToFirstByteMs": 580.137,
+        "placeToLastByteMs": 1849.791,
+        "firstToLastByteMs": 1269.654,
+        "MBpsPlaceToLast": 5.406,
+        "MBpsFirstToLast": 7.876,
+        "reads": 2560,
+        "perReadMs": {
+          "n": 2560,
+          "min": 0.265,
+          "max": 580.106,
+          "median": 0.4195,
+          "spread": 579.841,
+          "spreadPctOfMedian": 138221.93,
+          "mean": 0.6846,
+          "p50": 0.419,
+          "p95": 0.644
+        },
+        "wudfCpuSec": 0.422,
+        "wudfCpuPercentOfOneCore": 22.81,
+        "status": "ok"
+      },
+      {
+        "sizeMB": 100,
+        "rep": 1,
+        "file": "rep-100MB-1.bin",
+        "targetBytes": 104857600,
+        "sourceSha256": "B3957C8CCE25EFB6FE0A3762C7B310B292CC779AE81FE9A10EBE87049C4ACCD9",
+        "bytes": 104857600,
+        "shaMatch": true,
+        "receivedSha256": "b3957c8cce25efb6fe0a3762c7b310b292cc779ae81fe9a10ebe87049c4accd9",
+        "placeToFirstByteMs": 477.563,
+        "placeToLastByteMs": 11597.751,
+        "firstToLastByteMs": 11120.188,
+        "MBpsPlaceToLast": 8.622,
+        "MBpsFirstToLast": 8.993,
+        "reads": 25600,
+        "perReadMs": {
+          "n": 25600,
+          "min": 0.22,
+          "max": 477.547,
+          "median": 0.376,
+          "spread": 477.327,
+          "spreadPctOfMedian": 126948.67,
+          "mean": 0.4326,
+          "p50": 0.376,
+          "p95": 0.635
+        },
+        "wudfCpuSec": 3.953,
+        "wudfCpuPercentOfOneCore": 34.09,
+        "status": "ok"
+      },
+      {
+        "sizeMB": 100,
+        "rep": 2,
+        "file": "rep-100MB-2.bin",
+        "targetBytes": 104857600,
+        "sourceSha256": "B3957C8CCE25EFB6FE0A3762C7B310B292CC779AE81FE9A10EBE87049C4ACCD9",
+        "bytes": 104857600,
+        "shaMatch": true,
+        "receivedSha256": "b3957c8cce25efb6fe0a3762c7b310b292cc779ae81fe9a10ebe87049c4accd9",
+        "placeToFirstByteMs": 480.746,
+        "placeToLastByteMs": 11182.767,
+        "firstToLastByteMs": 10702.021,
+        "MBpsPlaceToLast": 8.942,
+        "MBpsFirstToLast": 9.344,
+        "reads": 25600,
+        "perReadMs": {
+          "n": 25600,
+          "min": 0.215,
+          "max": 480.73,
+          "median": 0.364,
+          "spread": 480.515,
+          "spreadPctOfMedian": 132009.62,
+          "mean": 0.4183,
+          "p50": 0.364,
+          "p95": 0.576
+        },
+        "wudfCpuSec": 4.5,
+        "wudfCpuPercentOfOneCore": 40.24,
+        "status": "ok"
+      },
+      {
+        "sizeMB": 100,
+        "rep": 3,
+        "file": "rep-100MB-3.bin",
+        "targetBytes": 104857600,
+        "sourceSha256": "B3957C8CCE25EFB6FE0A3762C7B310B292CC779AE81FE9A10EBE87049C4ACCD9",
+        "bytes": 104857600,
+        "shaMatch": true,
+        "receivedSha256": "b3957c8cce25efb6fe0a3762c7b310b292cc779ae81fe9a10ebe87049c4accd9",
+        "placeToFirstByteMs": 479.777,
+        "placeToLastByteMs": 11563.997,
+        "firstToLastByteMs": 11084.22,
+        "MBpsPlaceToLast": 8.648,
+        "MBpsFirstToLast": 9.022,
+        "reads": 25600,
+        "perReadMs": {
+          "n": 25600,
+          "min": 0.222,
+          "max": 479.748,
+          "median": 0.378,
+          "spread": 479.526,
+          "spreadPctOfMedian": 126858.73,
+          "mean": 0.4296,
+          "p50": 0.378,
+          "p95": 0.597
+        },
+        "wudfCpuSec": 3.188,
+        "wudfCpuPercentOfOneCore": 27.56,
+        "status": "ok"
+      }
+    ],
+    "status": "ok",
+    "events": [],
+    "fileTransferCmd": "C:\\ProgramData\\hermes-smoke\\package\\FileTransfer.exe -p 7412 -d C:\\ProgramData\\hermes-smoke\\perf2\\watch -a C:\\ProgramData\\hermes-smoke\\perf2\\archive -s 4096 -i 1 -l C:\\ProgramData\\hermes-smoke\\perf2\\filetransfer.log",
+    "configure": "found htsvsp at \\\\.\\COM3\r\nhtsvsp at \\\\.\\COM3 configured",
+    "netstat": [
+      "TCP    0.0.0.0:7412           0.0.0.0:0              LISTENING       3316",
+      "TCP    127.0.0.1:7412         127.0.0.1:49741        ESTABLISHED     3316",
+      "TCP    127.0.0.1:49741        127.0.0.1:7412         ESTABLISHED     5328"
+    ],
+    "connected": true
+  },
+  "reportAfter": "found htsvsp at \\\\.\\COM3 | found htsvsp at \\\\.\\COM3 | bytes written:     0 | bytes read:        346030080 | interval events:   0 | total tm events:   0 | total sock events: 84530 | read sock events:  84530 | recv data success: 84480 | read queue events: 84470 | read de-queues:    84480 | wait timeouts:     0 | peer disconnects:  0 | reconnects:        0 | reconnect givups:  0 | reads no transport:0 | queue drains:      0 | file cleanups:     8 | transport state:   2 | wait units:        3 | trace level:       0",
+  "summary": {
+    "status": "ok",
+    "connected": true,
+    "transfers": 6,
+    "failed": 0,
+    "bySize": {
+      "100": {
+        "n": 3,
+        "MBpsFirstToLast": {
+          "n": 3,
+          "values": [
+            8.993,
+            9.022,
+            9.344
+          ],
+          "min": 8.993,
+          "max": 9.344,
+          "median": 9.022,
+          "spread": 0.351,
+          "spreadPctOfMedian": 3.89,
+          "mean": 9.1197,
+          "p50": 9.022,
+          "p95": 9.344
+        },
+        "placeToLastByteMs": {
+          "n": 3,
+          "values": [
+            11182.767,
+            11563.997,
+            11597.751
+          ],
+          "min": 11182.767,
+          "max": 11597.751,
+          "median": 11563.997,
+          "spread": 414.984,
+          "spreadPctOfMedian": 3.59,
+          "mean": 11448.1717,
+          "p50": 11563.997,
+          "p95": 11597.751
+        },
+        "placeToFirstByteMs": {
+          "n": 3,
+          "values": [
+            477.563,
+            479.777,
+            480.746
+          ],
+          "min": 477.563,
+          "max": 480.746,
+          "median": 479.777,
+          "spread": 3.183,
+          "spreadPctOfMedian": 0.66,
+          "mean": 479.362,
+          "p50": 479.777,
+          "p95": 480.746
+        },
+        "wudfCpuSec": {
+          "n": 3,
+          "values": [
+            3.188,
+            3.953,
+            4.5
+          ],
+          "min": 3.188,
+          "max": 4.5,
+          "median": 3.953,
+          "spread": 1.312,
+          "spreadPctOfMedian": 33.19,
+          "mean": 3.8803,
+          "p50": 3.953,
+          "p95": 4.5
+        },
+        "allHashesMatch": true
+      },
+      "10": {
+        "n": 3,
+        "MBpsFirstToLast": {
+          "n": 3,
+          "values": [
+            3.957,
+            6.658,
+            7.876
+          ],
+          "min": 3.957,
+          "max": 7.876,
+          "median": 6.658,
+          "spread": 3.919,
+          "spreadPctOfMedian": 58.86,
+          "mean": 6.1637,
+          "p50": 6.658,
+          "p95": 7.876
+        },
+        "placeToLastByteMs": {
+          "n": 3,
+          "values": [
+            1849.791,
+            2029.213,
+            3163.869
+          ],
+          "min": 1849.791,
+          "max": 3163.869,
+          "median": 2029.213,
+          "spread": 1314.078,
+          "spreadPctOfMedian": 64.76,
+          "mean": 2347.6243,
+          "p50": 2029.213,
+          "p95": 3163.869
+        },
+        "placeToFirstByteMs": {
+          "n": 3,
+          "values": [
+            527.191,
+            580.137,
+            636.421
+          ],
+          "min": 527.191,
+          "max": 636.421,
+          "median": 580.137,
+          "spread": 109.23,
+          "spreadPctOfMedian": 18.83,
+          "mean": 581.2497,
+          "p50": 580.137,
+          "p95": 636.421
+        },
+        "wudfCpuSec": {
+          "n": 3,
+          "values": [
+            0.359,
+            0.359,
+            0.422
+          ],
+          "min": 0.359,
+          "max": 0.422,
+          "median": 0.359,
+          "spread": 0.063,
+          "spreadPctOfMedian": 17.55,
+          "mean": 0.38,
+          "p50": 0.359,
+          "p95": 0.422
+        },
+        "allHashesMatch": true
+      }
+    }
+  }
+}

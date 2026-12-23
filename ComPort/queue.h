@@ -90,6 +90,27 @@ EVT_WDF_TIMER EvtTotalTimer;
 
 EVT_WDF_REQUEST_CANCEL EvtReadRequestCancel;
 
+//
+// Lifecycle helpers (t_3a240c30, F9).
+//
+// QueueCancelPendingReads() drains the manual ReadQueue and WaitMaskQueue and
+// completes every request it finds with STATUS_CANCELLED. A request sitting in
+// a manual queue is never completed by the framework when the owning handle
+// goes away -- the framework only marks it cancelled and leaves it in the
+// queue -- so without this drain a read from a dead process stays queued for
+// ever and the next ClientThread consumes it first.
+//
+// FileObject == NULL cancels every file's requests (used when the transport
+// itself is being torn down); otherwise only requests from that file object
+// are retrieved, using WdfIoQueueRetrieveRequestByFileObject.
+//
+ULONG
+QueueCancelPendingReads(
+    _In_     PDEVICE_CONTEXT DeviceContext,
+    _In_opt_ WDFFILEOBJECT   FileObject,
+    _In_     PCSTR           Reason
+    );
+
 NTSTATUS
 QueueCreate(
     _In_  PDEVICE_CONTEXT   DeviceContext

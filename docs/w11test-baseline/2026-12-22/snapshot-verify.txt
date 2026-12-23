@@ -1,0 +1,42 @@
+﻿disk attachment:
+  SCSI num=0 loc=0 path=D:\HYPER-V\Virtual Hard Disks\w11test_5833F43C-6E62-42AF-9505-0659C71F350A.avhdx
+
+=== VHD chain integrity (live disk upward) ===
+  [1] D:\HYPER-V\Virtual Hard Disks\w11test_5833F43C-6E62-42AF-9505-0659C71F350A.avhdx
+      type=Differencing size=60GB filesize=0.16GB parent=D:\HYPER-V\Virtual Hard Disks\w11test_B9C96DEA-E960-4EDB-879D-CF3DAC29491E.avhdx
+  [2] D:\HYPER-V\Virtual Hard Disks\w11test_B9C96DEA-E960-4EDB-879D-CF3DAC29491E.avhdx
+      type=Differencing size=60GB filesize=49.09GB parent=D:\HYPER-V\Virtual Hard Disks\w11test_B371A222-72A7-486E-A46B-674723DD5DBF.avhdx
+  [3] D:\HYPER-V\Virtual Hard Disks\w11test_B371A222-72A7-486E-A46B-674723DD5DBF.avhdx
+      type=Differencing size=60GB filesize=50.28GB parent=D:\HYPER-V\Virtual Hard Disks\w11test_A5BF719D-EF44-4547-BF19-C35946C94FE8.avhdx
+  [4] D:\HYPER-V\Virtual Hard Disks\w11test_A5BF719D-EF44-4547-BF19-C35946C94FE8.avhdx
+      type=Differencing size=60GB filesize=34.55GB parent=D:\HYPER-V\Virtual Hard Disks\w11test.vhdx
+  [5] D:\HYPER-V\Virtual Hard Disks\w11test.vhdx
+      type=Dynamic size=60GB filesize=46.6GB parent=
+
+=== checkpoint list after ===
+  w11test - (4/13/2023 - 12:40:30 PM) | f418cf52-4962-4f36-9f78-e30bf9613598 | 4/13/2023 12:40:44 PM | parent= | type=Standard
+  w11test - (11/15/2024 - 10:53:26 AM) clean recovery point | 2fdfd228-1340-4eec-9d26-32f70b235614 | 11/15/2024 10:53:27 AM | parent=f418cf52-4962-4f36-9f78-e30bf9613598 | type=Standard
+  w11test - (8/15/2025 - 11:39:04 AM) | 3db986ff-f5e6-40b9-b521-8ad0756122e9 | 8/15/2025 11:39:09 AM | parent=2fdfd228-1340-4eec-9d26-32f70b235614 | type=Standard
+  pre-automation-baseline | b92c2280-d660-45c5-bb54-2b3221bcbfae | 12/22/2026 4:52:09 PM | parent=3db986ff-f5e6-40b9-b521-8ad0756122e9 | type=Standard
+
+=== VM identity/config summary ===
+  Name = w11test
+  Id = 82f38cd5-73f7-4b62-8a9a-361a35f438f0
+  State = Running
+  Generation = 2
+  Version = 10.0
+  ProcessorCount = 4
+  MemoryStartup = 4294967296
+  MemoryAssigned = 2843738112
+  Path = D:\HYPER-V\Virtual Machines
+  CheckpointType = Standard
+  AutomaticCheckpointsEnabled = True
+  CreationTime = 6/29/2021 11:07:52 AM
+  IntegrationServicesVersion = 0.0
+  Heartbeat = OkApplicationsUnknown
+  Status = Operating normally
+guest services: Guest Service Interface=True, Heartbeat=True, Key-Value Pair Exchange=True, Shutdown=True, Time Synchronization=True, VSS=True
+host build: Microsoft Windows 11 Pro 10.0.26300 UBR=10251
+hyperv module version: 2.0.0.0
+vmms: Running
+done

@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "kind": "dut-serial-baseline",
+  "planRow": "P0.3",
+  "capturedAt": "2026-12-22T22:40:08-05:00",
+  "capturedOn": "w11test (Hyper-V guest on tryst), as NT AUTHORITY\\SYSTEM in session 0",
+  "capturedBy": "hermes kanban t_d6e6b8cc, scripts/dut-smoke/invoke-guest.sh + docs/w11test-baseline/2026-12-22/p0-fixtures/payloads/p0-state.ps1 -ApplyQuiet",
+  "evidence": {
+    "headerCapture": "docs/w11test-baseline/2026-12-22/p0-fixtures/12-quiet-state.json",
+    "headerConsole": "docs/w11test-baseline/2026-12-22/p0-fixtures/10-quiet-state-console.txt",
+    "hostIdentity": "docs/w11test-baseline/2026-12-22/p0-fixtures/02-host-hyperv-probe.txt",
+    "postBootState": "docs/w11test-baseline/2026-12-22/p0-fixtures/09-postboot-state-console.txt",
+    "readme": "docs/w11test-baseline/2026-12-22/p0-fixtures/README.md"
+  },
+
+  "dutHeader": {
+    "name": "w11test",
+    "fqdn": "w11test.home.coneroddy.com",
+    "domain": "home.coneroddy.com",
+    "partOfDomain": true,
+    "ipv4": "192.168.1.33",
+    "mac": "00-15-5D-01-35-04",
+    "hypervisor": {
+      "host": "tryst",
+      "kind": "Microsoft Hyper-V, Generation 2, VM version 10.0",
+      "guestReports": {
+        "manufacturer": "Microsoft Corporation",
+        "model": "Virtual Machine",
+        "smbiosBiosVersion": "Hyper-V UEFI Release v4.1"
+      },
+      "vmId": "82F38CD5-73F7-4B62-8A9A-361A35F438F0",
+      "vmIdSource": "host Msvm_ComputerSystem.Name (root\\virtualization\\v2)",
+      "guestSmbiosUuidIsNotTheVmId": "60C1E05F-F214-4AB7-9679-ED029D53D268"
+    },
+    "guestOs": {
+      "caption": "Microsoft Windows 11 Enterprise",
+      "displayVersion": "23H2",
+      "version": "10.0.22631",
+      "build": "22631",
+      "ubr": 7711,
+      "architecture": "64-bit",
+      "firmware": "UEFI"
+    },
+    "cpu": { "vcpuCount": 4, "hostModel": "Intel Core i7-8809G" },
+    "memory": {
+      "dynamic": true,
+      "startupMB": 4096,
+      "minimumMB": 1024,
+      "maximumMB": 4096,
+      "targetBufferPercent": 20,
+      "guestVisibleMBAtCapture": 2546
+    },
+    "boot": {
+      "systemProcessStart": "2026-12-22T22:23:23-05:00",
+      "note": "Win32_OperatingSystem.LastBootUpTime reads ~8 min later than the truth on this guest; use pid 4 or EventLog 6005"
+    },
+    "snapshots": {
+      "preAutomationBaseline": "b92c2280-d660-45c5-bb54-2b3221bcbfae",
+      "p0MeasurementBase": "p0-baseline-cpp = 8E453847-353E-4FA0-88FB-4F391578DD05 (standard checkpoint, memory image included, created 2026-12-23T00:03:04-05:00 on driver 1.0.0.97; evidence 17-checkpoint.txt, procedure runbook §3.1a)"
+    },
+    "quietState": {
+      "powerPlanBefore": "Balanced (381b4222-f694-41f0-9685-ff5bb260df2e)",
+      "powerPlanAfter": "High performance (8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c)",
+      "powercfgSetactiveExitCode": 0,
+      "servicesStopped": {
+        "wuauserv": "Stopped/Manual (was Running/Manual)",
+        "BITS": "Stopped/Manual at 22:40 -- Running/Automatic again at the 00:06 capture (demand-started by the OS); recorded as a gap in baseline-perf.json, not as a quiet state",
+        "DoSvc": "Stopped/Automatic",
+        "TrustedInstaller": "Stopped/Manual"
+      },
+      "defender": { "realTimeProtectionEnabled": true, "behaviorMonitorEnabled": true, "exclusions": ["C:\\ProgramData\\hermes-deploy", "C:\\ProgramData\\hermes-dut"] },
+      "pendingFileRenameOperations": 0,
+      "cbsRebootPending": false,
+      "wuRebootRequired": false
+    },
+    "driver": {
+      "publishedInf": "oem22.inf",
+      "driverVer": "12/22/2026,1.0.0.97",
+      "devnodeDriverVersion": "1.0.0.97",
+      "devnodeHardwareIds": "UMDF\\HtsVsp",
+      "matchingDeviceId": "umdf\\htsvsp",
+      "provider": "Hollis Technology Solutions",
+      "loadedModule": {
+        "file": "htsvsp.dll",
+        "fileVersion": "1.0.0.97-2af6569",
+        "productVersion": "1.0.0.97",
+        "sha256": "E1AC92D7765EE2089DBC79120E2AE5358D8608624B92A3CEC24D20C0F07A3C78",
+        "storePath": "C:\\Windows\\System32\\DriverStore\\FileRepository\\htsvsp.inf_amd64_5f0308770986c2e5\\htsvsp.dll",
+        "hostProcess": "WUDFHost.exe"
+      },
+      "identityRule": "DriverVer + the SHA-256 of the store htsvsp.dll is the baseline identity; a devnode version alone can lie (finding F10)",
+      "storePopulationAtCapture": "10 htsvsp packages: 14.37.31.176, 1.0.0.84, .85, .86 (13/13-proven, oem16), .88, .89, .90, .92, .93, .97 (the loaded one) -- a version string is therefore not unique on this DUT, which is why the pair is recorded",
+      "installHistoryToday": "14.37.31.176 -> 1.0.0.84 -> .85 -> .86 -> .88 -> .89 -> .90 -> .92 -> .93 -> .97, all in place, all keeping COM3 / ROOT\\PORTS\\0000 (measured after every restart). In-place installs cannot downgrade without pnputil /delete-driver, which is forbidden (F4), so the baseline is whichever build is newest, not whichever build is proven"
+    },
+    "harness": {
+      "install": "pnputil /add-driver htsvsp.inf /install (in place)",
+      "remoteExec": "\\\\192.168.1.33\\C$ + sc.exe \\\\192.168.1.33 create hermes-smoke -> hermes-onboard.exe -> cmd -> powershell -File <payload> as LocalSystem, session 0",
+      "agentShell": "bash (PowerShell and shutdown.exe are blocked for the agent on tryst); scripts/dut-smoke/invoke-guest.sh",
+      "deviceRestart": "pnputil /restart-device ROOT\\PORTS\\0000 works on this OS build and keeps COM3 (used before every measurement phase; a restart mid-run aborts a pending read with error 995)",
+      "repoCommitAtCapture": "2af6569 on feature-rust (driver 1.0.0.97); the fixture was captured before this commit"
+    }
+  },
+
+  "serialBaseline": {
+    "comPort": "COM3",
+    "comNumber": 3,
+    "deviceInstanceId": "ROOT\\PORTS\\0000",
+    "friendlyName": "HTS Virtual Serial Port (COM3)",
+    "deviceClass": "Ports",
+    "hardwareId": "UMDF\\HtsVsp",
+    "status": "OK",
+    "problem": "CM_PROB_NONE",
+    "serialComm": { "\\Device\\00000012": "COM3" },
+    "serialCommRegistryKey": "HKLM\\HARDWARE\\DEVICEMAP\\SERIALCOMM",
+    "artifactIdSource": "captured from the build installed at capture time; the COM assignment predates this project (runbook §1.4) and is the baseline because it cannot be re-created"
+  },
+
+  "rules": [
+    {
+      "id": "R-11.a",
+      "rule": "COM3 is the frozen serial baseline. In-place driver updates only; the device instance ROOT\\PORTS\\0000 is never uninstalled or re-enumerated.",
+      "why": "measured (F4): 14.37.31.176 -> 1.0.0.84 -> 1.0.0.85 -> 1.0.0.86 -> 1.0.0.92 -> 1.0.0.93 all kept COM3, whereas pnputil /delete-driver /uninstall /force + reinstall renumbered it COM3 -> COM4"
+    },
+    {
+      "id": "R-11.b",
+      "rule": "Never run pnputil /delete-driver /uninstall /force against htsvsp.inf on this DUT.",
+      "why": "it renumbers the port (F4) and the pre-existing baseline device would be lost for ever; the uninstalled baseline is unrecoverable"
+    },
+    {
+      "id": "R-11.c",
+      "rule": "Any rebuild that must actually land needs a new -BuildNumber.",
+      "why": "pnputil keys on INF name + DriverVer, not content (F2): rebuilding at an existing build number returns 259 and leaves the old DLL in the store"
+    },
+    {
+      "id": "R-11.d",
+      "rule": "Compare the loaded module's SHA-256, not the devnode version, before trusting a measurement.",
+      "why": "while installs are pending a reboot the devnode advertises a version the hosting WUDFHost does not have mapped (F10)"
+    }
+  ],
+
+  "pending": {
+    "baseline-ioctl.json": {
+      "status": "not in this file",
+      "owner": "M2 htsvsp-probe",
+      "note": "The IOCTL body (34 cases + 8 behavioural cases) comes from the M2 probe. It must reuse this file's dutHeader block verbatim; nothing here is fabricated or inferred."
+    }
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "kind": "baseline-perf",
+  "planRow": "P0.4",
+  "capturedAt": "2026-12-23T00:01:00-05:00",
+  "capturedWindow": "2026-12-22T23:58:30-05:00 .. 2026-12-23T00:01:30-05:00 (phase B); 2026-12-22T23:54:31-05:00 .. 23:55:55 (phase A)",
+  "capturedOn": "w11test (Hyper-V guest on tryst), as NT AUTHORITY\\SYSTEM in session 0",
+  "capturedBy": "hermes kanban t_d6e6b8cc; scripts/dut-smoke/invoke-guest.sh + payloads/p0-p1.ps1 (phase A) and payloads/p0-p2.ps1 (phase B)",
+  "status": "COMPLETE for the installed build, with four named gaps (see gaps) -- notably that only 4 KB reads complete on this driver, so the throughput figures are a 4 KB-reader floor, not the driver's ceiling",
+
+  "dutHeader": {
+    "_note": "The full, authoritative header block (OS, hypervisor, VM id, memory, snapshots, rules) is docs/rust-conversion/parity/dut-serial-baseline.json. This is the subset the perf numbers depend on, re-measured at capture time; nothing here is copied from that file unverified.",
+    "name": "w11test",
+    "ipv4": "192.168.1.33",
+    "hypervisor": "tryst (Microsoft Hyper-V, Generation 2)",
+    "vmId": "82F38CD5-73F7-4B62-8A9A-361A35F438F0",
+    "guestOs": {
+      "caption": "Microsoft Windows 11 Enterprise",
+      "displayVersion": "23H2",
+      "build": "22631",
+      "ubr": 7711,
+      "architecture": "64-bit"
+    },
+    "vcpu": 4,
+    "memory": { "startupMB": 4096, "minMB": 1024, "maxMB": 4096, "dynamic": true, "guestVisibleMBAtCapture": 2182 },
+    "bootFromSystemProcess": "2026-12-22T22:58:03-05:00",
+    "driver": {
+      "publishedInf": "oem22.inf",
+      "driverVer": "12/22/2026,1.0.0.97",
+      "devnodeDriverVersion": "1.0.0.97",
+      "loadedModule": {
+        "file": "htsvsp.dll",
+        "fileVersion": "1.0.0.97-2af6569",
+        "sha256": "E1AC92D7765EE2089DBC79120E2AE5358D8608624B92A3CEC24D20C0F07A3C78",
+        "storePath": "C:\\Windows\\System32\\DriverStore\\FileRepository\\htsvsp.inf_amd64_5f0308770986c2e5\\htsvsp.dll",
+        "hostProcess": "WUDFHost.exe"
+      },
+      "hardwareId": "UMDF\\HtsVsp",
+      "deviceInstance": "ROOT\\PORTS\\0000",
+      "comPort": "COM3",
+      "serialComm": { "\\Device\\00000012": "COM3" },
+      "identityRule": "DriverVer + the SHA-256 of the store htsvsp.dll is the baseline identity (F10: the devnode version alone can lie while a directory install is pending); the driver store holds 10 htsvsp packages, so a version string is not unique here"
+    },
+    "quietState": {
+      "powerPlan": "High performance (8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c)",
+      "powerPlanChange": "Balanced -> High performance, applied and recorded in 12-quiet-state.json before any measurement (R-24)",
+      "services": {
+        "wuauserv": "Stopped/Manual",
+        "BITS": "Running/Automatic -- NOT quiet: stopped at 22:40, demand-started again by the OS, still Running at the 00:06 capture. Recorded as a gap rather than a silent pass.",
+        "DoSvc": "Stopped/Automatic",
+        "TrustedInstaller": "Stopped/Manual",
+        "WinDefend": "Running/Automatic, RealTimeProtection on, BehaviorMonitor on, exclusions C:\\ProgramData\\hermes-deploy;C:\\ProgramData\\hermes-dut"
+      },
+      "pendingReboot": { "pendingFileRenameOperations": 0, "cbsRebootPending": false, "wuRebootRequired": false }
+    },
+    "measurementBase": {
+      "checkpoint": "p0-baseline-cpp",
+      "checkpointId": "8E453847-353E-4FA0-88FB-4F391578DD05",
+      "type": "Standard (Full, memory image included)",
+      "created": "2026-12-23T00:03:04-05:00",
+      "evidence": "docs/w11test-baseline/2026-12-22/p0-fixtures/17-checkpoint.txt",
+      "note": "M5/M6 revert to this and re-measure the Rust build; the identity above still applies because the memory image brings 1.0.0.97 back with it"
+    },
+    "harness": {
+      "remoteExec": "\\\\192.168.1.33\\C$ + sc.exe \\\\192.168.1.33 create hermes-smoke -> hermes-onboard.exe -> cmd -> powershell -File <payload> as LocalSystem, session 0",
+      "comPortName": "\\\\.\\COM3 opened with CreateFileW, GENERIC_READ|GENERIC_WRITE, FILE_FLAG_OVERLAPPED, share mode 0",
+      "readPrimitive": "ReadFile on a native OVERLAPPED block + a pinned buffer, one read outstanding, wait on the OVERLAPPED event (no poll loop: a 1 ms poll quantises the measurement)",
+      "peerForPhaseA": "in-process System.Net.Sockets.TcpListener on 127.0.0.1:7411; the driver dials it after IOCTL_HTSVSP_CONFIGURE",
+      "peerForPhaseB": "C:\\ProgramData\\hermes-smoke\\package\\FileTransfer.exe -p 7412 -d <watch> -a <archive> -s 4096 -i 1 -l <log>",
+      "configureCommand": "vspControl.exe --client --port <port> --ipaddress 127.0.0.1 --selectPort 3",
+      "deviceRestart": "pnputil /restart-device ROOT\\PORTS\\0000 (in place; COM3 preserved, verified after every restart). Never /delete-driver: it renumbers the port (F4).",
+      "repoCommit": "2af6569 on feature-rust (driver 1.0.0.97)",
+      "stagedPackage": "package\\vspControl.exe sha256 a3a6be53c5d77853fb7d3934c0dfce32a13ee6faf92e19c2a6d70e4b338e9e03 (rebuilt at 98f0bcc+; the 21:14 build reported IOCTL_HTSVSP_REPORT error 1784 because HTS_VSP_REPORT had grown from 12 to 19 fields)"
+    }
+  },
+
+  "measurements": {
+    "ttfb4kDevice": {
+      "what": "4 KB time-to-first-byte on the device: t0 = the peer's socket write on loopback, t1 = the ReadFile completion the reader observes. One read outstanding. One untimed warm-up first.",
+      "unit": "ms",
+      "warmupMs": 15.499,
+      "warmupWhy": "the first completion after an idle period also pays the driver's queue/thread start-up",
+      "values": [0.025, 0.026, 0.028, 0.028, 0.028, 0.034, 0.042, 0.045, 0.045, 0.053],
+      "n": 10,
+      "min": 0.025,
+      "max": 0.053,
+      "median": 0.031,
+      "spread": 0.028,
+      "spreadPctOfMedian": 90.32,
+      "mean": 0.0354,
+      "p95": 0.053,
+      "identicalPayloads": "10/10 (base64 of the received 4096 bytes equals what the peer wrote)"
+    },
+    "wudfHostCpu": {
+      "what": "WUDFHost.exe TotalProcessorTime delta over a 30 s window, the process that hosts htsvsp.dll",
+      "transportUp": true,
+      "idle": { "windowSec": 30.003, "cpuSec": 0.0, "percentOfOneCore": 0.0, "readPending": false },
+      "oneReadPending": {
+        "windowSec": 30.001,
+        "cpuSec": 0.0,
+        "percentOfOneCore": 0.0,
+        "readPending": true,
+        "note": "a 4 KB read was issued and left pending for the whole window; the driver does not spin. The same run then wrote 4096 bytes to the peer and the read completed with 0 bytes (REPORT wait timeouts 1): the driver's total-read timer closes a request that has been pending that long, so 'pending for 30 s' is not a steady state -- the CPU figure is still valid, the completion is the timeout path."
+      }
+    },
+    "throughput": {
+      "what": "FileTransfer.exe as the TCP peer (the shipping client): a file is dropped into its watch directory, it streams the bytes into the port in 4096-byte sends, the payload reads \\\\.\\COM3 in 4096-byte reads and hashes what it got",
+      "repetitions": 3,
+      "perReadBytes": 4096,
+      "senderPacketBytes": 4096,
+      "allHashesMatch": true,
+      "10MB": {
+        "bytes": 10485760,
+        "sourceSha256": "FABE503C395BD4E9473E3969A449208E18A86A14204138846E221FC63A7E6A89",
+        "MBpsFirstToLast": { "values": [3.957, 6.658, 7.876], "n": 3, "min": 3.957, "max": 7.876, "median": 6.658, "spread": 3.919, "spreadPctOfMedian": 58.86, "mean": 6.1637 },
+        "placeToLastByteMs": { "values": [1849.791, 2029.213, 3163.869], "n": 3, "min": 1849.791, "max": 3163.869, "median": 2029.213, "spread": 1314.078, "spreadPctOfMedian": 64.76 },
+        "placeToFirstByteMs": { "values": [527.191, 580.137, 636.421], "n": 3, "min": 527.191, "max": 636.421, "median": 580.137, "spread": 109.23 },
+        "readsPerRep": 2560,
+        "perReadMedianMs": [0.424, 0.417, 0.4195],
+        "wudfCpuSec": { "values": [0.359, 0.359, 0.422], "n": 3, "median": 0.359, "spread": 0.063 },
+        "wudfCpuPercentOfOneCoreDuringRep": [28.3, 23.9, 33.2]
+      },
+      "100MB": {
+        "bytes": 104857600,
+        "sourceSha256": "B3957C8CCE25EFB6FE0A3762C7B310B292CC779AE81FE9A10EBE87049C4ACCD9",
+        "MBpsFirstToLast": { "values": [8.993, 9.022, 9.344], "n": 3, "min": 8.993, "max": 9.344, "median": 9.022, "spread": 0.351, "spreadPctOfMedian": 3.89, "mean": 9.1197 },
+        "placeToLastByteMs": { "values": [11182.767, 11563.997, 11597.751], "n": 3, "min": 11182.767, "max": 11597.751, "median": 11563.997, "spread": 414.984, "spreadPctOfMedian": 3.59 },
+        "placeToFirstByteMs": { "values": [477.563, 479.777, 480.746], "n": 3, "min": 477.563, "max": 480.746, "median": 479.777, "spread": 3.183 },
+        "readsPerRep": 25600,
+        "perReadMedianMs": [0.376, 0.364, 0.378],
+        "wudfCpuSec": { "values": [3.188, 3.953, 4.5], "n": 3, "median": 3.953, "spread": 1.312 },
+        "wudfCpuPercentOfOneCoreDuringRep": [35.6, 36.9, 38.8]
+      },
+      "interpretation": "9.0 MB/s at 100 MB is 4096 B / 0.37 ms per read: the fixture measures a 4 KB-at-a-time reader, which is what FileTransfer sends, so this is an end-to-end floor of the data path, not the driver's maximum. placeToFirstByte (478-636 ms) is dominated by FileTransfer's own 500 ms directory-watch poll, not by the driver."
+    },
+    "reportCountersCrossCheck": {
+      "what": "IOCTL_HTSVSP_REPORT before/after phase B (vspControl --report, 19-field struct)",
+      "before": { "bytesRead": 0, "recvDataSuccess": 0, "readQueueEvents": 0, "readDequeues": 0, "totalSockEvents": 0, "peerDisconnects": 0, "reconnects": 0, "queueDrains": 0, "waitTimeouts": 0, "transportState": 0, "fileCleanups": 2 },
+      "after": { "bytesRead": 346030080, "recvDataSuccess": 84480, "readQueueEvents": 84470, "readDequeues": 84480, "totalSockEvents": 84530, "peerDisconnects": 0, "reconnects": 0, "queueDrains": 0, "waitTimeouts": 0, "transportState": 2, "fileCleanups": 8 },
+      "verdict": "consistent with the application view: 346030080 bytes = 330 MB = 3x10 MB + 3x100 MB exactly, and 346030080 / 84480 = 4096 bytes per completed read with zero disconnects, reconnects, queue drains and timeouts during the series"
+    },
+    "phaseATransportCounters": {
+      "what": "same cross-check around phase A",
+      "before": { "bytesRead": 0, "recvDataSuccess": 0, "totalSockEvents": 0, "transportState": 0 },
+      "after": { "bytesRead": 45075, "recvDataSuccess": 12, "totalSockEvents": 12, "readQueueEvents": 13, "readDequeues": 13, "waitTimeouts": 1, "transportState": 0 },
+      "verdict": "11 timed completions plus the warm-up produced 12 socket events and 12 recv successes, and bytesRead 45075 = 11 x 4096 (45056) + 19 bytes that these counters do not attribute; waitTimeouts 1 is the 30 s pending read closed by the driver's total-read timer. Recorded as measured -- the extra 19 bytes are noted, not explained."
+    }
+  },
+
+  "gaps": [
+    {
+      "id": "G1",
+      "gap": "Driver capacity above a 4 KB read is NOT measured.",
+      "evidence": "A read completes only when the full requested length has arrived, and the driver consumes one socket event per read. 65536-byte reads never completed: 3/3 repetitions of 10 MB and 3/3 of 100 MB failed with 'read did not complete within 30000 ms' while bytes were flowing (REPORT afterwards: bytes read 655660, recv data success 34, read de-queues 48). Re-run with 4096-byte reads: 6/6 byte-exact.",
+      "consequence": "Treat the 9.0 MB/s figure as a 4 KB-reader floor. Any Rust comparison must use the same 4096-byte read size, or the two builds are not being compared on the same access pattern."
+    },
+    {
+      "id": "G2",
+      "gap": "The 4 KB end-to-end TTFB through FileTransfer.exe (file placement -> first byte on COM<n>) is not a separate measurement here.",
+      "evidence": "placeToFirstByte from the six transfer repetitions covers it: 477.563-480.746 ms at 100 MB and 527.191-636.421 ms at 10 MB. It is dominated by FileTransfer's ReadDirectoryChangesW poll (GetOverlappedResultEx with a 500 ms timeout), not by the driver.",
+      "consequence": "Do not compare placeToFirstByte against ttfb4kDevice; they measure different things."
+    },
+    {
+      "id": "G3",
+      "gap": "BITS was not quiet.",
+      "evidence": "Stopped/Manual at the 22:40 R-24 capture; Running/Automatic at the 00:06 final capture (demand-started by the OS after the stop). 134 processes, WinDefend and WSearch running.",
+      "consequence": "Background noise on the DUT is not zero. The spread on the 10 MB repetitions (3.957-7.876 MB/s, 58.9% of median) is the one place it could show; the 100 MB series is tight (3.9%)."
+    },
+    {
+      "id": "G4",
+      "gap": "No measurement of the 1.0.0.86 (13/13-proven) or 1.0.0.92 builds in this fixture.",
+      "evidence": "In-place installs cannot downgrade without /delete-driver (F4/F2), and the DUT moved 1.0.0.92 -> 1.0.0.93 -> 1.0.0.97 during the capture window. Only 1.0.0.97 is captured here; earlier partial data (p0-perf.log / 11b-perf-run1.json on 1.0.0.92) is kept as history, not as fixture data.",
+      "consequence": "M5/M6 compare Rust against 1.0.0.97 only."
+    }
+  ],
+
+  "evidence": {
+    "phaseARaw": "docs/w11test-baseline/2026-12-22/p0-fixtures/19-p1-raw.json (guest C:\\ProgramData\\hermes-smoke\\p0-p1.json)",
+    "phaseAConsole": "docs/w11test-baseline/2026-12-22/p0-fixtures/19-p1-console.txt",
+    "phaseBRaw": "guest C:\\ProgramData\\hermes-smoke\\p0-p2.json, 6861471 bytes, sha256 2dcbb54704b8b0f468100beb0c3b24a876f0f16065f07d86e4d387ea658a26b0 (not committed: 25600 per-read latencies per repetition)",
+    "phaseBTrimmed": "docs/w11test-baseline/2026-12-22/p0-fixtures/20-p2-raw-trimmed.json (same document, per-read values arrays dropped)",
+    "phaseBConsole": "docs/w11test-baseline/2026-12-22/p0-fixtures/20-p2-console.txt",
+    "quietState": "docs/w11test-baseline/2026-12-22/p0-fixtures/12-quiet-state.json and 10-quiet-state-console.txt",
+    "finalState": "docs/w11test-baseline/2026-12-22/p0-fixtures/16-final-state-console.txt",
+    "checkpoint": "docs/w11test-baseline/2026-12-22/p0-fixtures/17-checkpoint.txt",
+    "payloads": [
+      "docs/w11test-baseline/2026-12-22/p0-fixtures/payloads/p0-p1.ps1",
+      "docs/w11test-baseline/2026-12-22/p0-fixtures/payloads/p0-p2.ps1",
+      "docs/w11test-baseline/2026-12-22/p0-fixtures/payloads/trim-perf-json.py"
+    ],
+    "reproduce": [
+      "bash scripts/dut-smoke/invoke-guest.sh docs/w11test-baseline/2026-12-22/p0-fixtures/payloads/p0-p1.ps1 p0-p1 900",
+      "bash scripts/dut-smoke/invoke-guest.sh docs/w11test-baseline/2026-12-22/p0-fixtures/payloads/p0-p2.ps1 p0-p2 1200   # needs perf2/src/src-10MB.bin and src-100MB.bin staged first",
+      "python3 docs/w11test-baseline/2026-12-22/p0-fixtures/payloads/trim-perf-json.py <raw p0-p2.json> <out.json>"
+    ]
+  }
+}

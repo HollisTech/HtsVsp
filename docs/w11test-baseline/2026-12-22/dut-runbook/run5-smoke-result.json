@@ -1,0 +1,131 @@
+﻿{
+    "started":  "2026-12-22T20:52:57.1459949-05:00",
+    "finished":  "2026-12-22T20:53:36.1875343-05:00",
+    "totalSeconds":  39,
+    "checks":  13,
+    "passed":  13,
+    "failed":  0,
+    "verdict":  "PASS",
+    "device":  "ROOT\\PORTS\\0000",
+    "comPort":  "COM3",
+    "driverInf":  "oem16.inf",
+    "driverVersion":  "1.0.0.86",
+    "storeEntries":  [
+                         {
+                             "Published":  "oem16.inf",
+                             "Version":  "1.0.0.86",
+                             "Date":  "12/22/2026"
+                         },
+                         {
+                             "Published":  "oem15.inf",
+                             "Version":  "1.0.0.85",
+                             "Date":  "12/22/2026"
+                         },
+                         {
+                             "Published":  "oem12.inf",
+                             "Version":  "14.37.31.176",
+                             "Date":  "07/31/2026"
+                         },
+                         {
+                             "Published":  "oem14.inf",
+                             "Version":  "1.0.0.84",
+                             "Date":  "12/22/2026"
+                         }
+                     ],
+    "preDeviceState":  "ROOT\\PORTS\\0000/OK",
+    "preSerialComm":  "\\Device\\00000012 : COM3",
+    "readProbe":  "FAIL: the pending ReadFile was never completed (driver never dequeued it)",
+    "results":  [
+                    {
+                        "id":  "DUT-01",
+                        "what":  "host runs as SYSTEM in session 0 with an unfiltered admin token",
+                        "pass":  true,
+                        "seconds":  0.02,
+                        "detail":  "whoami=NT AUTHORITY\\SYSTEM session=0 admin=True"
+                    },
+                    {
+                        "id":  "DUT-02",
+                        "what":  "staged package present and hashable on the DUT",
+                        "pass":  true,
+                        "seconds":  0.07,
+                        "detail":  "HtsVsp.dll         140112 bytes  sha256=4cc00525a1cf197aa9a9488632bf0c114ed26870e15f6cdc1f4de17399700b3f\r\nhtsvsp.inf           6274 bytes  sha256=97577307210fbb98a5af9710891be0fad20b1826fab5d8af57bba3c053b7305d\r\nhtsvsp.cat           2547 bytes  sha256=684f30e2a3f5f4eff7ebfcf4539452ed76e5898cc44c27ee89b37f40bf0550b1\r\nvspControl.exe     474624 bytes  sha256=c83694d39fb06e08483d3df13144848731d93d2ba5bf9a817f6061a0e92c3d5d"
+                    },
+                    {
+                        "id":  "DUT-03",
+                        "what":  "pnputil /add-driver htsvsp.inf /install succeeds (259 = same package already staged)",
+                        "pass":  true,
+                        "seconds":  0,
+                        "detail":  "Microsoft PnP Utility\r\n\r\nAdding driver package:  htsvsp.inf\r\nDriver package added successfully.\r\nPublished Name:         oem16.inf\r\nDriver package installed on device: ROOT\\PORTS\\0000\r\n\r\nTotal driver packages:  1\r\nAdded driver packages:  1"
+                    },
+                    {
+                        "id":  "DUT-04",
+                        "what":  "the package is in the driver store under an oemNN.inf at the staged version",
+                        "pass":  true,
+                        "seconds":  0.01,
+                        "detail":  "Published Version      Date      \r\n--------- -------      ----      \r\noem16.inf 1.0.0.86     12/22/2026\r\noem15.inf 1.0.0.85     12/22/2026\r\noem12.inf 14.37.31.176 07/31/2026\r\noem14.inf 1.0.0.84     12/22/2026"
+                    },
+                    {
+                        "id":  "DUT-05",
+                        "what":  "a HtsVsp device is present, Started, problem code 0",
+                        "pass":  true,
+                        "seconds":  0.01,
+                        "detail":  "InstanceId      Status      Problem FriendlyName                  \r\n----------      ------      ------- ------------                  \r\nROOT\\PORTS\\0000 OK     CM_PROB_NONE HTS Virtual Serial Port (COM3)"
+                    },
+                    {
+                        "id":  "DUT-06",
+                        "what":  "the device is running the package just installed",
+                        "pass":  true,
+                        "seconds":  0,
+                        "detail":  "inf=oem16.inf version=1.0.0.86 date=12/21/2026 19:00:00 (expected 1.0.0.86)"
+                    },
+                    {
+                        "id":  "DUT-07",
+                        "what":  "a COM port is assigned and registered in HARDWARE\\DEVICEMAP\\SERIALCOMM",
+                        "pass":  true,
+                        "seconds":  0,
+                        "detail":  "\\Device\\00000012 : COM3"
+                    },
+                    {
+                        "id":  "DUT-08",
+                        "what":  "HtsVsp.dll is loaded inside a WUDFHost.exe at the staged version",
+                        "pass":  true,
+                        "seconds":  0.01,
+                        "detail":  "Pid Module     Path                                                                                        FileVersion\r\n --- ------     ----                                                                                        -----------\r\n5452 htsvsp.dll c:\\windows\\system32\\driverstore\\filerepository\\htsvsp.inf_amd64_2137b3fa2382499a\\htsvsp.dll 1.0.0.86..."
+                    },
+                    {
+                        "id":  "DUT-09",
+                        "what":  "device enumeration through vspControl works",
+                        "pass":  true,
+                        "seconds":  0,
+                        "detail":  "COM3"
+                    },
+                    {
+                        "id":  "DUT-10",
+                        "what":  "IOCTL_HTSVSP_REPORT round-trip returns the driver\u0027s counters",
+                        "pass":  true,
+                        "seconds":  0,
+                        "detail":  "found htsvsp at \\\\.\\COM3\r\nfound htsvsp at \\\\.\\COM3\r\nbytes written:     0\r\nbytes read:        0\r\ninterval events:   0\r\ntotal tm events:   0\r\ntotal sock events: 0\r\nread sock events:  0\r\nrecv data success: 0\r\nread queue events: 0\r\nread de-queues:    0\r\nwait timeouts:     0\r\nwait units:        3\r\ntrace level:       0"
+                    },
+                    {
+                        "id":  "DUT-11",
+                        "what":  "bytes round-trip COM \u003c-\u003e TCP loopback through the driver",
+                        "pass":  true,
+                        "seconds":  10.47,
+                        "detail":  ""
+                    },
+                    {
+                        "id":  "DUT-12",
+                        "what":  "driver counters show the traffic that went through the driver",
+                        "pass":  true,
+                        "seconds":  0.01,
+                        "detail":  "found htsvsp at \\\\.\\COM3\r\nfound htsvsp at \\\\.\\COM3\r\nbytes written:     17\r\nbytes read:        19\r\ninterval events:   0\r\ntotal tm events:   0\r\ntotal sock events: 1\r\nread sock events:  1\r\nrecv data success: 1\r\nread queue events: 1\r\nread de-queues:    1\r\nwait timeouts:     0\r\nwait units:        3\r\ntrace level:       0\r\nbytesWritten=17 bytesRead=19  (read probe: FAIL: the pending ReadFile was never completed (driver never dequeued it))"
+                    },
+                    {
+                        "id":  "DUT-13",
+                        "what":  "the event log records this driver load",
+                        "pass":  true,
+                        "seconds":  0,
+                        "detail":  "TimeCreated              Id ProviderName                                Msg                                            \r\n-----------              -- ------------                                ---                                            \r\n12/22/2026 8:53:11 PM 10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                 \r\n                                                                        {00000000-0000-0000-0000-000000000000}) was    \r\n                                                                        upgraded.  It requires framework version       \r\n                                                                        2.33.0 or higher.                              \r\n12/22/2026 8:41:43 PM 10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                 \r\n                                                                        {00000000-0000-0000-0000-000000000000}) was    \r\n                                                                        upgraded.  It requires framework version       \r\n                                                                        2.33.0 or higher.                              \r\n12/22/2026 7:58:02 PM 10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                 \r\n                                                                        {00000000-0000-0000-0000-000000000000}) was    \r\n                                                                        upgraded.  It requires framework version       \r\n                                                                        2.33.0 or higher.                              \r\n12/22/2026 6:27:22 PM 10118 Microsoft-Windows-DriverFrameworks-UserMode UMDF reflector is unable to connect to service \r\n                                                                        control manager (SCM). This is expected during \r\n                                                                        boot, when SCM has not started yet. Will retry \r\n                                                                        when it starts."
+                    }
+                ]
+}

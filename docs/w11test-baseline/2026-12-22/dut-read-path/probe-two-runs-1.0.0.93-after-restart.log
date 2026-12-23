@@ -1,0 +1,53 @@
+CONTROL START 2026-12-22T22:47:55.2373721-05:00 user=NT AUTHORITY\SYSTEM
+
+## before device restart
+  devnode: status=OK problem=CM_PROB_NONE inf=oem21.inf version=1.0.0.93
+  loaded: wudfPid=7788 ver=1.0.0.93-98f0bcc sha256=64d1f7a02a712ab61f3d86b5288858b5ea1342ee3b9354659f9087c773e032f7
+  report: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written: 55 | bytes read: 19 | interval events: 0 | total tm events: 0 | total sock events: 1 | read sock events: 1 | recv data success: 1 | read queue events: 1 | read de-queues: 11 | wait timeouts: 0 | peer disconnects: 0 | reconnects: 0 | reconnect givups: 0 | reads no transport:0 | queue drains: 0 | file cleanups: 30 | transport state: 2 | wait units: 3 | trace level: 0 |
+
+## device restart (no reboot)
+  pnputil /restart-device: Microsoft PnP Utility | | Restarting device: ROOT\PORTS\0000 | Device restarted successfully.
+  device back: True
+
+## after device restart
+  devnode: status=OK problem=CM_PROB_NONE inf=oem21.inf version=1.0.0.93
+  loaded: wudfPid=2320 ver=1.0.0.93-98f0bcc sha256=64d1f7a02a712ab61f3d86b5288858b5ea1342ee3b9354659f9087c773e032f7
+  report: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written: 0 | bytes read: 0 | interval events: 0 | total tm events: 0 | total sock events: 0 | read sock events: 0 | recv data success: 0 | read queue events: 0 | read de-queues: 0 | wait timeouts: 0 | peer disconnects: 0 | reconnects: 0 | reconnect givups: 0 | reads no transport:0 | queue drains: 0 | file cleanups: 2 | transport state: 0 | wait units: 3 | trace level: 0 |
+
+########## RUN A (fresh device, first CONFIGURE, port 7410)
+  P| driver configured as client -> 127.0.0.1:7410
+  P| accepted driver connection
+  P| SCEN A-exact-len: OK (completed, got 19)
+  P| SCEN B-exact-len-again: OK (completed, got 12)
+  P| SCEN C-whats-present: OK (completed, got 5)
+  P| SCEN D-total-timer: OK (completed, got 0)
+  P| SCEN E-interval: OK (completed, got 1)
+  P| probe-read: scenarios run=5 failures=0
+  RUN A EXIT=0 seconds=2
+
+## after run A
+  devnode: status=OK problem=CM_PROB_NONE inf=oem21.inf version=1.0.0.93
+  loaded: wudfPid=2320 ver=1.0.0.93-98f0bcc sha256=64d1f7a02a712ab61f3d86b5288858b5ea1342ee3b9354659f9087c773e032f7
+  report: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written: 19 | bytes read: 37 | interval events: 3 | total tm events: 1 | total sock events: 4 | read sock events: 4 | recv data success: 4 | read queue events: 5 | read de-queues: 5 | wait timeouts: 0 | peer disconnects: 0 | reconnects: 0 | reconnect givups: 0 | reads no transport:0 | queue drains: 0 | file cleanups: 6 | transport state: 2 | wait units: 3 | trace level: 0 |
+
+########## RUN B (second CONFIGURE on the same device instance, port 7411)
+  P| driver configured as client -> 127.0.0.1:7411
+  P| accepted driver connection
+  P| SCEN A-exact-len: OK (completed, got 19)
+  P| SCEN B-exact-len-again: OK (completed, got 12)
+  P| SCEN C-whats-present: OK (completed, got 5)
+  P| SCEN D-total-timer: OK (completed, got 0)
+  P| SCEN E-interval: OK (completed, got 1)
+  P| probe-read: scenarios run=5 failures=0
+  RUN B EXIT=0 seconds=2
+
+## after run B
+  devnode: status=OK problem=CM_PROB_NONE inf=oem21.inf version=1.0.0.93
+  loaded: wudfPid=2320 ver=1.0.0.93-98f0bcc sha256=64d1f7a02a712ab61f3d86b5288858b5ea1342ee3b9354659f9087c773e032f7
+  report: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written: 38 | bytes read: 74 | interval events: 6 | total tm events: 2 | total sock events: 8 | read sock events: 8 | recv data success: 8 | read queue events: 10 | read de-queues: 10 | wait timeouts: 0 | peer disconnects: 0 | reconnects: 0 | reconnect givups: 0 | reads no transport:0 | queue drains: 0 | file cleanups: 10 | transport state: 2 | wait units: 3 | trace level: 0 |
+
+########## CONTROL RESULT
+  A (fresh device, first configure): exit=0  -> PASS
+  B (second configure, same instance): exit=0  -> PASS
+  VERDICT: both passes -- no re-configure defect on this build
+CONTROL END 2026-12-22T22:48:03.0519300-05:00

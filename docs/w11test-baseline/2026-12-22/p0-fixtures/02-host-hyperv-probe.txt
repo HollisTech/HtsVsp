@@ -1,0 +1,55 @@
+vmName: w11test
+vmId: 82F38CD5-73F7-4B62-8A9A-361A35F438F0
+enabledState: 2  (2=Running 3=Off 32768=Paused)
+vcpu: 4 reservation=0 limit=100000
+note: memory property probe -> Object doesn't support this property or method
+--- checkpoints / snapshots ---
+snapshot: New Virtual Machine | instance=Microsoft:Definition\VirtualSystem\Default | created=
+snapshot: Microsoft Windows 10 Anniversary Update/Server 2016 | instance=Microsoft:Definition\VirtualSystem\Version\8.0 | created=
+snapshot: Microsoft Windows 10 Creators Update | instance=Microsoft:Definition\VirtualSystem\Version\8.1 | created=
+snapshot: Microsoft Windows 10 Fall Creators Update/Server 1709 | instance=Microsoft:Definition\VirtualSystem\Version\8.2 | created=
+snapshot: Microsoft Windows 10 April 2018 Update/Server 1803 | instance=Microsoft:Definition\VirtualSystem\Version\8.3 | created=
+snapshot: Microsoft Windows 10 October 2018 Update/Server 2019 | instance=Microsoft:Definition\VirtualSystem\Version\9.0 | created=
+snapshot: Microsoft Windows 10 May 2019 Update/Server 1903 | instance=Microsoft:Definition\VirtualSystem\Version\9.1 | created=
+snapshot: Microsoft Windows 10 May 2020 Update/Server 2004 | instance=Microsoft:Definition\VirtualSystem\Version\9.2 | created=
+snapshot: Microsoft Windows 10 (Manganese) | instance=Microsoft:Definition\VirtualSystem\Version\9.3 | created=
+snapshot: Microsoft Windows Server 2022 | instance=Microsoft:Definition\VirtualSystem\Version\10.0 | created=
+snapshot: Microsoft Host OS (Cobalt+) | instance=Microsoft:Definition\VirtualSystem\Version\10.5 | created=
+snapshot: Microsoft Windows 11 (22H2) | instance=Microsoft:Definition\VirtualSystem\Version\11.0 | created=
+snapshot: Microsoft Windows 11 (Copper) | instance=Microsoft:Definition\VirtualSystem\Version\11.1 | created=
+snapshot: Microsoft Windows 11 (Zinc) | instance=Microsoft:Definition\VirtualSystem\Version\11.2 | created=
+snapshot: Microsoft Windows Server 2025 | instance=Microsoft:Definition\VirtualSystem\Version\12.0 | created=
+snapshot:  | instance=Microsoft:Definition\VirtualSystem\VirtualSystemSubType\Microsoft:Hyper-V:SubType:1 | created=
+snapshot:  | instance=Microsoft:Definition\VirtualSystem\VirtualSystemSubType\Microsoft:Hyper-V:SubType:2 | created=
+snapshot: MicrosoftWindows | instance=Microsoft:Definition\VirtualSystem\SecureBootTemplateId\1734C6E8-3154-4DDA-BA5F-A874CC483422 | created=
+snapshot: MicrosoftUEFICertificateAuthority | instance=Microsoft:Definition\VirtualSystem\SecureBootTemplateId\272E7447-90A4-4563-A4B9-8E4AB00526CE | created=
+snapshot: OpenSourceShieldedVM | instance=Microsoft:Definition\VirtualSystem\SecureBootTemplateId\4292AE2B-EE2C-42B5-A969-DD8F8689F6F3 | created=
+snapshot: Disabled | instance=Microsoft:Definition\VirtualSystem\GuestStateIsolationType\DISABLED | created=
+snapshot: Trusted Launch | instance=Microsoft:Definition\VirtualSystem\GuestStateIsolationType\0 | created=
+snapshot: VBS Software Isolation | instance=Microsoft:Definition\VirtualSystem\GuestStateIsolationType\1 | created=
+snapshot: OpenHCL | instance=Microsoft:Definition\VirtualSystem\GuestStateIsolationType\16 | created=
+snapshot: lucretius | instance=Microsoft:005F6A74-EA74-4C59-BC48-DA62D5D4D22E | created=20240105015456.539106-000
+snapshot: win7sp1x64 | instance=Microsoft:239B9023-D56B-42BB-9415-14F073665FCF | created=20220427214106.630238-000
+snapshot: w10HVTest | instance=Microsoft:3F3DC88B-A267-4C6E-BC2A-DCCB5F2C1FFA | created=20220425151750.043509-000
+snapshot: Node2 | instance=Microsoft:50938C6F-665B-4820-9702-F182A3EA199F | created=20220206204400.408361-000
+snapshot: Node1 | instance=Microsoft:790B1AE7-7F4D-4B56-B0E3-FA91E607503F | created=20220206203705.467244-000
+snapshot: w11test | instance=Microsoft:82F38CD5-73F7-4B62-8A9A-361A35F438F0 | created=20210629150752.696405-000
+snapshot: Node3 | instance=Microsoft:B1D6FED1-4EA8-465B-8D5A-203A82345FAE | created=20220206205136.910289-000
+snapshot: W10LTSC-2019 | instance=Microsoft:BBBB548C-462D-4D3A-894A-55A2CC53E0B7 | created=20200425183635.970904-000
+snapshot: Win1124H2 | instance=Microsoft:BD76D300-1EF2-4ED6-9021-44EA1E7DC5F0 | created=20241014184746.676231-000
+snapshot: Automatic Checkpoint - w10HVTest - (4/25/2022 - 11:18:46 AM) | instance=Microsoft:052FB33F-1AD9-44D1-833D-673C9F58206D | created=20220425151846.582626-000
+snapshot: All updates 4.28.22 | instance=Microsoft:17F46C04-188C-4323-8490-9A7942F9896C | created=20220428150730.764038-000
+snapshot: w11test - (11/15/2024 - 10:53:26 AM) clean recovery point | instance=Microsoft:2FDFD228-1340-4EEC-9D26-32F70B235614 | created=20241115155327.342292-000
+snapshot: w11test - (8/15/2025 - 11:39:04 AM) | instance=Microsoft:3DB986FF-F5E6-40B9-B521-8AD0756122E9 | created=20250815153909.545176-000
+snapshot: w10HVTest - (4/25/2022 - 2:42:22 PM) | instance=Microsoft:4050483D-8D33-4C35-A8F3-8FF56C287D25 | created=20220425184222.651874-000
+snapshot: Automatic Checkpoint - win7sp1x64 - (4/27/2022 - 9:10:49 PM) | instance=Microsoft:4EB65D6C-FD9B-4197-AC8B-4B1798007E0A | created=20220428011050.838489-000
+snapshot: Automatic Checkpoint - Win1124H2 - (10/14/2024 - 2:58:10 PM) | instance=Microsoft:8FA76E69-9B8A-4240-ACED-0941AFBC3601 | created=20241014185811.117287-000
+snapshot: pre-automation-baseline | instance=Microsoft:B92C2280-D660-45C5-BB54-2B3221BCBFAE | created=20261222215209.884155-000
+snapshot: W10LTSC-2019 - (4/24/2022 - 4:33:39 PM) | instance=Microsoft:C071593C-46D3-41C8-A2E1-76D576AD87F1 | created=20220424203340.094155-000
+snapshot: Win1124H2 - (10/15/2024 - 12:06:43 PM) updated and activated | instance=Microsoft:D2BA9646-40D1-443D-B54F-99C09EDFC017 | created=20241015160644.046214-000
+snapshot: Automatic Checkpoint - lucretius - (10/12/2025 - 4:56:56 PM) | instance=Microsoft:E0E61BAE-29F7-4AE0-B5BE-A213BA9C6CBF | created=20251012205658.319980-000
+snapshot: lucretius - (10/1/2026 - 3:25:35 PM) | instance=Microsoft:E3102B3D-84C9-41CE-89EB-97E5D8ADFBBF | created=20261001192546.617051-000
+snapshot: w11test - (4/13/2023 - 12:40:30 PM) | instance=Microsoft:F418CF52-4962-4F36-9F78-E30BF9613598 | created=20230413164044.981852-000
+snapshot: Node1 - (1/21/2023 - 2:54:07 PM) | instance=Microsoft:FB073F88-FE42-4D53-B4AE-EC89C51C251D | created=20230121195408.446752-000
+snapshot: W10LTSC-2019 - (11/12/2021 - 9:11:45 PM) | instance=Microsoft:FF7755C8-795B-44EF-931F-2686BE33AB3B | created=20211113021153.396469-000
+--- host ---

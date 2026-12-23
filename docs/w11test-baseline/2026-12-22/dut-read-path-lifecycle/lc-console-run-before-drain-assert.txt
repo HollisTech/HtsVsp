@@ -1,0 +1,207 @@
+--- create ---
+[SC] CreateService SUCCESS
+--- start ---
+
+SERVICE_NAME: hermes-lc 
+        TYPE               : 10  WIN32_OWN_PROCESS  
+        STATE              : 2  START_PENDING 
+                                (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)
+        WIN32_EXIT_CODE    : 0  (0x0)
+        SERVICE_EXIT_CODE  : 0  (0x0)
+        CHECKPOINT         : 0x0
+        WAIT_HINT          : 0x0
+        PID                : 1476
+        FLAGS              : 
+--- guest wall clock: 56s ---
+exit marker: ExitCode=0 
+--- guest log ---
+=== payload-lifecycle 2026-12-22T23:35:11.7076324-05:00 ===
+host=W11TEST user=HOME\W11TEST$ session=0
+before-install pending reboot: PendingFileRenameOperations=0 CBS=False WU=False uptime_min=37
+LC-00   PASS  pending reboot markers: pfr=0 cbs=False wu=False
+--- pnputil /add-driver htsvsp.inf /install ---
+  pnputil| Microsoft PnP Utility
+  pnputil| 
+  pnputil| Adding driver package:  htsvsp.inf
+  pnputil| Driver package added successfully. (Already exists in the system)
+  pnputil| Published Name:         oem22.inf
+  pnputil| Driver package is up-to-date on device: ROOT\PORTS\0000
+  pnputil| 
+  pnputil| Total driver packages:  1
+  pnputil| Added driver packages:  0
+LC-01   PASS  pnputil exit=259 (0 = installed, 259 = same INF+version already present)
+LC-02   PASS  store entry at 1.0.0.97: oem22.inf 12/22/2026 1.0.0.97
+LC-03   PASS  device status=OK com=COM3
+LC-04   PASS  loaded=1.0.0.97-2af6569 sha=e1ac92d7765ee208 staged sha=e1ac92d7765ee208
+--- vspControl --report (before) ---
+  vsp| found htsvsp at \\.\COM3
+  vsp| found htsvsp at \\.\COM3
+  vsp| bytes written:     58
+  vsp| bytes read:        113
+  vsp| interval events:   3
+  vsp| total tm events:   1
+  vsp| total sock events: 8
+  vsp| read sock events:  8
+  vsp| recv data success: 8
+  vsp| read queue events: 11
+  vsp| read de-queues:    11
+  vsp| wait timeouts:     0
+  vsp| peer disconnects:  1
+  vsp| reconnects:        1
+  vsp| reconnect givups:  0
+  vsp| reads no transport:0
+  vsp| queue drains:      0
+  vsp| file cleanups:     11
+  vsp| transport state:   2
+  vsp| wait units:        3
+  vsp| trace level:       0
+LC-05   PASS  IOCTL_HTSVSP_REPORT returned the extended counter structure
+--- probe-lifecycle.exe (F9 kill-mid-read, F8 peer close, F11 stop+configure) ---
+  lc| probe-lifecycle: com=\\.\COM3 firstPort=7501
+  lc| 
+  lc| === L0: open + configure + write control (write path must keep working) ===
+  lc| listening on 127.0.0.1:7501
+  lc| opened \\.\COM3 handle=00000000000000DC
+  lc| driver configured as client -> 127.0.0.1:7501
+  lc| accepted driver connection
+  lc| REPORT L0: wr=58 rd=113 sockEv=8 recvData=8 dequeued=11 timeouts=0 peerDisc=1 reconn=1 giveup=0 noTransport=0 drains=0 cleanups=12 xport=2
+  lc|   write completed transferred=18
+  lc| L0: OK write path (18 bytes arrived byte-identical)
+  lc| 
+  lc| === L1 (F9): process dies with a read pending, then a fresh CONFIGURE + read ===
+  lc| L1: counters before child
+  lc| REPORT L1-before: wr=76 rd=113 sockEv=8 recvData=8 dequeued=11 timeouts=0 peerDisc=1 reconn=1 giveup=0 noTransport=0 drains=0 cleanups=12 xport=2
+  lc| L1: spawning "C:\ProgramData\hermes-lc\probe-lifecycle.exe" --child \\.\COM3 7502
+  lc| listening on 127.0.0.1:7502
+  lc| opened \\.\COM3 handle=00000000000000E8
+  lc| driver configured as client -> 127.0.0.1:7502
+  lc| child: accepted driver connection
+  lc| child: read pending (64 bytes, no data)
+  lc| child: terminating with the read still pending
+  lc| L1: child exited with 7
+  lc| REPORT L1-after-child-death: wr=76 rd=113 sockEv=8 recvData=8 dequeued=12 timeouts=0 peerDisc=1 reconn=1 giveup=0 noTransport=0 drains=0 cleanups=13 xport=2
+  lc| L1: fileCleanups 12 -> 13, queueDrains 0 -> 0
+  lc| listening on 127.0.0.1:7503
+  lc| driver configured as client -> 127.0.0.1:7503
+  lc| REPORT L1-after-reconfigure: wr=76 rd=113 sockEv=8 recvData=8 dequeued=12 timeouts=0 peerDisc=1 reconn=1 giveup=0 noTransport=0 drains=0 cleanups=13 xport=2
+  lc| L1: peer sent 19 bytes 'LIFE-FRESH-12345678'
+  lc|   read completed: got=19 buffer='LIFE-FRESH-12345678'
+  lc| L1: OK fresh CONFIGURE + read completed after a killed read
+  lc| 
+  lc| === L2 (F8): peer closes mid-stream; the next read must not hang ===
+  lc|   read completed: got=18 buffer='LIFE-DOWN-A-123456'
+  lc| REPORT L2-before-disconnect: wr=76 rd=150 sockEv=10 recvData=10 dequeued=14 timeouts=0 peerDisc=1 reconn=1 giveup=0 noTransport=0 drains=0 cleanups=13 xport=2
+  lc| L2: closing the peer connection (connected socket only, listener stays)
+  lc| L2: first read after the peer close (bounded at 6s)
+  lc|   read completed with error: got=0 err=1236
+  lc| L2: OK read failed fast with err=1236 (named status, bounded time)
+  lc| REPORT L2-after-first-read: wr=76 rd=150 sockEv=10 recvData=10 dequeued=15 timeouts=0 peerDisc=1 reconn=1 giveup=0 noTransport=0 drains=0 cleanups=13 xport=2
+  lc| L2: recovery read attempt 1
+  lc|   acceptor: driver re-connected
+  lc|   acceptor: sent 20 bytes ('RECOVERED-0123456789')
+  lc|   read completed: got=20 buffer='RECOVERED-0123456789'
+  lc| L2: OK port self-healed -- read got the 20 bytes the new peer sent
+  lc| REPORT L2-after-recovery: wr=76 rd=170 sockEv=11 recvData=11 dequeued=16 timeouts=0 peerDisc=2 reconn=2 giveup=0 noTransport=0 drains=0 cleanups=13 xport=2
+  lc| 
+  lc| === L4 (F11): stop the transport, then a fresh CONFIGURE + read ===
+  lc| L4: transport stopped (closeConnections)
+  lc| REPORT L4-after-stop: wr=76 rd=170 sockEv=11 recvData=11 dequeued=16 timeouts=0 peerDisc=2 reconn=2 giveup=0 noTransport=0 drains=0 cleanups=13 xport=0
+  lc| listening on 127.0.0.1:7504
+  lc| driver configured as client -> 127.0.0.1:7504
+  lc| REPORT L4-after-reconfigure: wr=76 rd=170 sockEv=11 recvData=11 dequeued=16 timeouts=0 peerDisc=2 reconn=2 giveup=0 noTransport=0 drains=0 cleanups=13 xport=2
+  lc|   read completed: got=19 buffer='LIFE-STOP-123456789'
+  lc| L4: OK read completed after stop + fresh CONFIGURE
+  lc| REPORT L4-after-read: wr=76 rd=189 sockEv=12 recvData=12 dequeued=17 timeouts=0 peerDisc=2 reconn=2 giveup=0 noTransport=0 drains=0 cleanups=13 xport=2
+  lc| 
+  lc| === L3: write path control after all of the above ===
+  lc|   write completed transferred=21
+  lc| L3: OK write path still works (21 bytes)
+  lc| REPORT final: wr=97 rd=189 sockEv=12 recvData=12 dequeued=17 timeouts=0 peerDisc=2 reconn=2 giveup=0 noTransport=0 drains=0 cleanups=13 xport=2
+  lc| 
+  lc| probe-lifecycle: failures=0
+LC-06   PASS  probe-lifecycle exit=0 (0 = all lifecycle scenarios passed)
+--- probe-read.exe (read-path control) ---
+  rd| probe-read: com=\\.\COM3 port=7402
+  rd| listening on 127.0.0.1:7402
+  rd| opened \\.\COM3 handle=00000000000000E8
+  rd| SetupComm ret=1 err=0
+  rd| SetCommState ret=1 err=0
+  rd| SetCommTimeouts(zero) ret=1 err=87
+  rd| driver configured as client -> 127.0.0.1:7402
+  rd| accepted driver connection
+  rd| WriteFile ret=0 err=997 (997 = pending, expected on an overlapped handle)
+  rd| WriteFile completed transferred=19
+  rd| REPORT after-write: wr=116 rd=189 sockEv=12 rdSockEv=12 recvData=12 qEv=17 dequeued=17 waitTo=0 intEv=6 totEv=1 units=3 trace=0
+  rd| --- SCEN A-exact-len: ask=19 wait=5000ms peer=yes ---
+  rd| REPORT before: wr=116 rd=189 sockEv=12 rdSockEv=12 recvData=12 qEv=17 dequeued=17 waitTo=0 intEv=6 totEv=1 units=3 trace=0
+  rd| SCEN A-exact-len: ReadFile ret=0 err=997
+  rd|   peer sent 19 bytes
+  rd| SCEN A-exact-len: waitEvent=0 goResult=1 got=19 goErr=0
+  rd| SCEN A-exact-len: buffer='PROBE-DOWN-A-123456'
+  rd| REPORT after: wr=116 rd=208 sockEv=13 rdSockEv=13 recvData=13 qEv=18 dequeued=18 waitTo=0 intEv=6 totEv=1 units=3 trace=0
+  rd| SCEN A-exact-len: OK (completed, got 19)
+  rd| --- SCEN B-exact-len-again: ask=12 wait=5000ms peer=yes ---
+  rd| REPORT before: wr=116 rd=208 sockEv=13 rdSockEv=13 recvData=13 qEv=18 dequeued=18 waitTo=0 intEv=6 totEv=1 units=3 trace=0
+  rd| SCEN B-exact-len-again: ReadFile ret=0 err=997
+  rd|   peer sent 12 bytes
+  rd| SCEN B-exact-len-again: waitEvent=0 goResult=1 got=12 goErr=0
+  rd| SCEN B-exact-len-again: buffer='PROBE-DOWN-B'
+  rd| REPORT after: wr=116 rd=220 sockEv=14 rdSockEv=14 recvData=14 qEv=19 dequeued=19 waitTo=0 intEv=6 totEv=1 units=3 trace=0
+  rd| SCEN B-exact-len-again: OK (completed, got 12)
+  rd| SetCommTimeouts(whats-present) ret=1 err=0
+  rd| --- SCEN C-whats-present: ask=64 wait=5000ms peer=yes ---
+  rd| REPORT before: wr=116 rd=220 sockEv=14 rdSockEv=14 recvData=14 qEv=19 dequeued=19 waitTo=0 intEv=6 totEv=1 units=3 trace=0
+  rd| SCEN C-whats-present: ReadFile ret=0 err=997
+  rd|   peer sent 5 bytes
+  rd| SCEN C-whats-present: waitEvent=0 goResult=1 got=5 goErr=0
+  rd| SCEN C-whats-present: buffer='01234'
+  rd| REPORT after: wr=116 rd=225 sockEv=15 rdSockEv=15 recvData=15 qEv=20 dequeued=20 waitTo=0 intEv=6 totEv=1 units=3 trace=0
+  rd| SCEN C-whats-present: OK (completed, got 5)
+  rd| SetCommTimeouts(total-timer) ret=1 err=0
+  rd| --- SCEN D-total-timer: ask=64 wait=4000ms peer=no ---
+  rd| REPORT before: wr=116 rd=225 sockEv=15 rdSockEv=15 recvData=15 qEv=20 dequeued=20 waitTo=0 intEv=6 totEv=1 units=3 trace=0
+  rd| SCEN D-total-timer: ReadFile ret=0 err=997
+  rd| SCEN D-total-timer: waitEvent=0 goResult=0 got=0 goErr=995
+  rd| SCEN D-total-timer: buffer=''
+  rd| REPORT after: wr=116 rd=225 sockEv=15 rdSockEv=15 recvData=15 qEv=21 dequeued=21 waitTo=0 intEv=6 totEv=2 units=3 trace=0
+  rd| SCEN D-total-timer: OK (completed, got 0)
+  rd| SetCommTimeouts(interval) ret=1 err=995
+  rd| --- SCEN E-interval: ask=64 wait=5000ms peer=yes ---
+  rd| REPORT before: wr=116 rd=225 sockEv=15 rdSockEv=15 recvData=15 qEv=21 dequeued=21 waitTo=0 intEv=6 totEv=2 units=3 trace=0
+  rd| SCEN E-interval: ReadFile ret=0 err=997
+  rd|   peer sent 1 bytes
+  rd| SCEN E-interval: waitEvent=0 goResult=1 got=1 goErr=0
+  rd| SCEN E-interval: buffer='Z'
+  rd| REPORT after: wr=116 rd=226 sockEv=16 rdSockEv=16 recvData=16 qEv=22 dequeued=22 waitTo=0 intEv=9 totEv=2 units=3 trace=0
+  rd| SCEN E-interval: OK (completed, got 1)
+  rd| REPORT final: wr=116 rd=226 sockEv=16 rdSockEv=16 recvData=16 qEv=22 dequeued=22 waitTo=0 intEv=9 totEv=2 units=3 trace=0
+  rd| probe-read: scenarios run=5 failures=0
+LC-07   PASS  probe-read exit=0 (0 = all read patterns completed)
+--- vspControl --report (after) ---
+  vsp| found htsvsp at \\.\COM3
+  vsp| found htsvsp at \\.\COM3
+  vsp| bytes written:     116
+  vsp| bytes read:        226
+  vsp| interval events:   9
+  vsp| total tm events:   2
+  vsp| total sock events: 16
+  vsp| read sock events:  16
+  vsp| recv data success: 16
+  vsp| read queue events: 22
+  vsp| read de-queues:    22
+  vsp| wait timeouts:     0
+  vsp| peer disconnects:  2
+  vsp| reconnects:        2
+  vsp| reconnect givups:  0
+  vsp| reads no transport:0
+  vsp| queue drains:      0
+  vsp| file cleanups:     17
+  vsp| transport state:   2
+  vsp| wait units:        3
+  vsp| trace level:       0
+LC-08   PASS  readDequeues 11 -> 22, fileCleanups=17, drains=0, peerDisc=2, reconnects=2, noTransport=0
+
+VERDICT=PASS passed=9/9
+RESULT_JSON=C:\ProgramData\hermes-lc\lc-result.json
+--- teardown ---
+done

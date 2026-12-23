@@ -1,0 +1,16 @@
+WINRM-ENABLE start 2026-12-23T01:08:31.9553568-05:00  host=W11TEST  whoami=NT AUTHORITY\SYSTEM
+WinRM has been updated to receive requests.
+WinRM service type changed successfully. 
+WinRM service started. 
+
+WinRM has been updated for remote management.
+WinRM firewall exception enabled. 
+
+Enable-PSRemoting: ok
+LocalAccountTokenFilterPolicy: was absent now 1
+service WinRM: Running/Automatic
+listener: Listener |     Address = * |     Transport = HTTP |     Port = 5985 |     Hostname |     Enabled = true |     URLPrefix = wsman |     CertificateThumbprint |     ListeningOn = 127.0.0.1, 192.168.1.33, ::1, fe80::6587:9c47:5d62:b96b%3
+firewall: Rule Name:                            Windows Remote Management (HTTP-In); Enabled:                              Yes; Direction:                            In; Profiles:                             Domain,Private; LocalPort:                            5985; Rule Name:                            Windows Remote Management (HTTP-In); Enabled:                              Yes; Direction:                            In; Profiles:                             Public; LocalPort:                            5985
+credential: wrote C:\ProgramData\hermes-smoke\dut.pw for user dut (24 chars) -- copy it off the share and delete it
+tcp 127.0.0.1:5985 = True
+WINRM-ENABLE done

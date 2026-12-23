@@ -53,6 +53,30 @@ struct HTS_VSP_REPORT
 
 	DWORD   traceLevel;
 	DWORD   waitUnits;
+
+	//
+	// Transport lifecycle counters (t_3a240c30, F8/F9). Appended after the
+	// original fields so the first 12 stay byte-identical; a client built
+	// against an older header gets STATUS_BUFFER_TOO_SMALL from
+	// IOCTL_HTSVSP_REPORT rather than a truncated read.
+	//
+	INT64   peerDisconnects;        // peer close / broken connection seen by the read path
+	INT64   reconnects;             // client-mode re-connects that succeeded
+	INT64   reconnectGiveUps;       // client-mode re-connect series that ran out of attempts
+	INT64   readsNoTransport;       // reads completed immediately: no live transport
+	INT64   queueDrains;            // requests cancelled by a queue drain
+	INT64   fileCleanups;           // EvtFileCleanup invocations
+	INT64   transportState;         // HTS_VSP_TRANSPORT_* (last observed)
 };
 typedef HTS_VSP_REPORT* PHTS_VSP_REPORT;
+
+//
+// Transport state (deviceContext->TransportState). Reads are only queued while
+// the port can still deliver data; in every other state a read is completed
+// immediately with STATUS_DEVICE_NOT_CONNECTED instead of pending for ever.
+//
+#define HTS_VSP_TRANSPORT_NONE      0   // never configured, or gave up re-connecting
+#define HTS_VSP_TRANSPORT_SERVICE   1   // listening; a peer may still arrive
+#define HTS_VSP_TRANSPORT_CLIENT_UP 2   // client mode, connected
+#define HTS_VSP_TRANSPORT_CLIENT_DOWN 3 // client mode, between attempts
 

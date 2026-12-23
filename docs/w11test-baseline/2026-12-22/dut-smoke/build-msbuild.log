@@ -1,0 +1,252 @@
+Build started 12/22/2026 8:39:10 PM.
+Logging verbosity is set to: Normal.
+Project "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\htsvsp.sln" on node 1 (Rebuild target(s)).
+ValidateSolutionConfiguration:
+  Building solution configuration "Release|x64".
+Project "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\htsvsp.sln" (1) is building "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\ComPort\htsvsp.vcxproj" (2) on node 1 (Rebuild target(s)).
+_PrepareForClean:
+  Deleting file "x64\Release\htsVsp.tlog\htsVsp.lastbuildstate".
+CleanOutput:
+  Deleting file "x64\Release\HtsVsp.dll.recipe".
+  Deleting file "x64\Release\htsvsp.vcxproj.FileListAbsolute.txt".
+  Deleting file "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsVsp\HtsVsp.dll".
+  Deleting file "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsVsp\htsvsp.inf".
+DriverBuildNotifications:
+  Building 'htsVsp' with toolset 'WindowsUserModeDriver10.0' and the 'Desktop' target platform.
+  Using UMDF 2.33.
+PrepareForBuild:
+  Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+InitializeBuildStatus:
+  Creating "x64\Release\htsVsp.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  Touching "x64\Release\htsVsp.tlog\unsuccessfulbuild".
+VersionFiles:
+  %WINDIR%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -Executionpolicy Unrestricted -WindowStyle Hidden -command "& { C:\Users\markr\localdocs\git\gitHub\VirtualSerial/BuildTools\versionfiles.ps1 -incPath 'C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc' -BuildNumber 85  -verMajor 1 -verMinor 0 -verRev 0 } "
+  12.22:20:39:11: build string 8808a7a
+  12.22:20:39:11: include file directory is C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc
+  12.22:20:39:11: created mutex C-Users-markr-localdocs-git-gitHub-VirtualSerial-inc
+  12.22:20:39:11: creating C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc\ntverp.h current: 3064 new: 3064
+  12.22:20:39:11: New C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc\ntverp.h length  3064
+  12.22:20:39:11: updating C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc\buildnumber.props
+  12.22:20:39:11: mutex released.
+StampInf:
+  C:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages\Microsoft.Windows.WDK.x64.10.0.28000.2526\c\bin\10.0.28000.0\x64\stampinf.exe -d "*" -a "amd64" -i "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc" -v "1.0.0.85" -u "2.33.0"  -x -f x64\Release\htsvsp.inf 
+  Copying "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\ComPort\htsvsp.inx" to "x64\Release\htsvsp.inf" for stamping
+  Stamping x64\Release\htsvsp.inf
+  Stamping [Version] section with DriverVer=12/22/2026,1.0.0.85
+  Copying file from "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\ComPort\x64\Release\htsvsp.inf" to "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsvsp.inf".
+ClCompile:
+  C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\bin\HostX64\x64\CL.exe /c /Ix64\Release\ /IC:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages\Microsoft.Windows.WDK.x64.10.0.28000.2526\c\Include\10.0.28000.0\km\\wdm /I..\inc /I..\clsocket\src /Zi /nologo /W4 /WX /diagnostics:column /Ox /Os /Oy- /D _WIN64 /D _AMD64_ /D AMD64 /D WIN32_LEAN_AND_MEAN=1 /D _WIN32_WINNT=0x0A00 /D WINVER=0x0A00 /D WINNT=1 /D NTDDI_VERSION=0xA000012 /D _WINDLL /D _UNICODE /D UNICODE /D WIN32 /D UMDF_VERSION_MAJOR=2 /D UMDF_VERSION_MINOR=33 /D UMDF_USING_NTSTATUS /D _UNICODE /D UNICODE /D UMDF_MINIMUM_VERSION_REQUIRED=31 /GF /Gm- /EHsc /Zp8 /GS /guard:cf /Gy /fp:precise /Qspectre /Zc:wchar_t- /Zc:forScope /Zc:inline /GR- /Fo"x64\Release\\" /Fd"x64\Release\vc145.pdb" /external:W4 /Gz /wd4603 /wd4627 /wd4986 /wd4987 /FIC:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages\Microsoft.Windows.SDK.CPP.10.0.28000.2526\c\Include\10.0.28000.0\shared\warning.h /FC /errorReport:queue  /d1nodatetime /d1import_no_registry /d2AllowCompatibleILVersions /d2Zi+ device.cpp driver.cpp network.cpp queue.cpp ringbuffer.cpp
+  device.cpp
+  driver.cpp
+  network.cpp
+  queue.cpp
+  ringbuffer.cpp
+  Generating Code...
+ResourceCompile:
+  C:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages\Microsoft.Windows.SDK.CPP.10.0.28000.2526\c\bin\10.0.28000.0\x64\rc.exe /D _WIN64 /D _AMD64_=1 /D AMD64 /D WIN32_LEAN_AND_MEAN=1 /D _WIN32_WINNT=0x0A00 /D WINVER=0x0A00 /D WINNT=1 /D NTDDI_VERSION=0xA000012 /D "SMP_ID=\\\"{D3E77C62-C6F0-4210-824E-1875C7B48EC5}\\\"" /D _UNICODE /D UNICODE /l"0x0409" /IC:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc /Ix64\Release\ /I"C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\atlmfc\include" /IC:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages\Microsoft.Windows.WDK.x64.10.0.28000.2526\c\Include\10.0.28000.0\km\\wdm /I..\..\inc /nologo /fo"x64\Release\htsvsp.res" htsvsp.rc 
+Link:
+  C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\bin\HostX64\x64\link.exe /ERRORREPORT:QUEUE /OUT:"C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/HtsVsp.dll" /VERSION:"10.0" /INCREMENTAL:NO /NOLOGO /WX /SECTION:"INIT,d" C:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages\Microsoft.Windows.WDK.x64.10.0.28000.2526\c\lib\wdf\umdf\x64\2.33\WdfDriverStubUm.lib ntdll.lib mincore.lib mincore.lib /MANIFEST:NO /DEBUG /PDB:"C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/HtsVsp.pdb" /SUBSYSTEM:WINDOWS,"10.00" /OPT:REF /OPT:ICF /RELEASE /DYNAMICBASE /NXCOMPAT /IMPLIB:"C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/HtsVsp.lib" /MERGE:"_TEXT=.text;_PAGE=PAGE" /MACHINE:X64 /PROFILE /guard:cf /IGNORE:4198,4010,4037,4039,4065,4070,4078,4087,4089,4221,4108,4088,4218,4218,4235 /osversion:10.0 /pdbcompress /debugtype:pdata /DLL x64\Release\htsvsp.res
+  x64\Release\device.obj
+  x64\Release\driver.obj
+  x64\Release\network.obj
+  x64\Release\queue.obj
+  x64\Release\ringbuffer.obj
+     Creating library C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/HtsVsp.lib and object C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/HtsVsp.exp
+  htsvsp.vcxproj -> C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\HtsVsp.dll
+Project "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\ComPort\htsvsp.vcxproj" (2) is building "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\ComPort\htsvsp.vcxproj" (2:2) on node 1 (TestSign target(s)).
+TestSign:
+  The driver will be test-signed. Driver signing options can be changed from the project properties.
+  Sign Inputs: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\HtsVsp.dll
+  C:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages\Microsoft.Windows.SDK.CPP.10.0.28000.2526\c\bin\10.0.28000.0\x86\signtool.exe sign /ph /fd "sha256" /sha1 "F44B423E1019CC0D5B4A4391AE47EE4AA1C29CDA" 
+  Done Adding Additional Store
+  Successfully signed: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\HtsVsp.dll
+  
+  Certificate used for signing: issued to = WDKTestCert markr,132566029814813837 and thumbprint = F44B423E1019CC0D5B4A4391AE47EE4AA1C29CDA
+  Exported Certificate: C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/HtsVsp.cer
+Done Building Project "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\ComPort\htsvsp.vcxproj" (TestSign target(s)).
+DriverPackageTarget:
+  Packaging up the following projects for the following configurations:
+  
+   Configuration='' Platform=''
+  
+  
+  The following files will be packaged:
+  
+  File to package:      C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\HtsVsp.dll.
+  Location in Package:  \HtsVsp.dll.
+  Requested by project: 
+  
+  
+  File to package:      x64\Release\htsvsp.inf.
+  Location in Package:  \htsvsp.inf.
+  Requested by project: 
+  
+  
+  Copying file from "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\HtsVsp.dll" to "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsVsp\HtsVsp.dll".
+  Copying file from "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\ComPort\x64\Release\htsvsp.inf" to "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsVsp\htsvsp.inf".
+Inf2Cat:
+  C:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages\Microsoft.Windows.WDK.x64.10.0.28000.2526\c\bin\10.0.28000.0\x86\inf2cat.exe /os:10_x64 /driver:C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/htsVsp\ 
+  ........................
+  Signability test complete.
+  
+  Errors:
+  None
+  
+  Warnings:
+  None
+  
+  Catalog generation complete.
+  C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsVsp\htsvsp.cat
+DrvCat:
+  C:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages\Microsoft.Windows.WDK.x64.10.0.28000.2526\c\bin\10.0.28000.0\x64\drvcat.exe  C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsVsp\htsvsp.cat /set WdkVersion 10.0.28000.0 /set WdkAssemblyVersion 10.0.28000.2526 
+  Set catalog attribute.
+  WdkVersion: 10.0.28000.0
+  Set catalog attribute.
+  WdkAssemblyVersion: 10.0.28000.2526
+Project "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\ComPort\htsvsp.vcxproj" (2) is building "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\ComPort\htsvsp.vcxproj" (2:3) on node 1 (TestSign target(s)).
+TestSign:
+  The driver package will be test-signed. Driver signing options can be changed from the project properties.
+  Sign Inputs: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsVsp\htsvsp.cat
+  C:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages\Microsoft.Windows.SDK.CPP.10.0.28000.2526\c\bin\10.0.28000.0\x86\signtool.exe sign /ph /fd "sha256" /sha1 "F44B423E1019CC0D5B4A4391AE47EE4AA1C29CDA" 
+  Done Adding Additional Store
+  Successfully signed: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsVsp\htsvsp.cat
+  
+  Certificate used for signing: issued to = WDKTestCert markr,132566029814813837 and thumbprint = F44B423E1019CC0D5B4A4391AE47EE4AA1C29CDA
+  Exported Certificate: C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/HtsVsp.cer
+Done Building Project "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\ComPort\htsvsp.vcxproj" (TestSign target(s)).
+FinalizeBuildStatus:
+  Deleting file "x64\Release\htsVsp.tlog\unsuccessfulbuild".
+  Touching "x64\Release\htsVsp.tlog\htsVsp.lastbuildstate".
+StoreSymbols:
+  %WINDIR%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -Executionpolicy Unrestricted -WindowStyle Hidden -command "& { C:\Users\markr\localdocs\git\gitHub\VirtualSerial/BuildTools\updatesyms.ps1 -binaryPath 'C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/' -symstore 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\symstore.exe' -configFile 'C:\Users\markr\localdocs\git\gitHub\VirtualSerial\sympath.json' } "
+  Finding ID...  0000001026
+  
+  SYMSTORE: Number of files stored = 7
+  SYMSTORE: Number of errors = 0
+  SYMSTORE: Number of files ignored = 6
+Done Building Project "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\ComPort\htsvsp.vcxproj" (Rebuild target(s)).
+Project "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\htsvsp.sln" (1) is building "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\App\vspControl\vspControl.vcxproj" (3) on node 1 (Rebuild target(s)).
+_PrepareForClean:
+  Deleting file "x64\Release\vspControl.tlog\vspControl.lastbuildstate".
+PrepareForBuild:
+  Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+InitializeBuildStatus:
+  Creating "x64\Release\vspControl.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  Touching "x64\Release\vspControl.tlog\unsuccessfulbuild".
+VersionFiles:
+  %WINDIR%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -Executionpolicy Unrestricted -WindowStyle Hidden -command "& { C:\Users\markr\localdocs\git\gitHub\VirtualSerial/BuildTools\versionfiles.ps1 -incPath 'C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc' -BuildNumber 85  -verMajor 1 -verMinor 0 -verRev 0 } "
+  12.22:20:39:19: build string 8808a7a
+  12.22:20:39:19: include file directory is C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc
+  12.22:20:39:19: created mutex C-Users-markr-localdocs-git-gitHub-VirtualSerial-inc
+  12.22:20:39:19: mutex released.
+ComputeStdModulesCompileInputs:
+  Reading library manifest file 'C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\modules\modules.json' which provides data for library 'microsoft/STL'.
+  Adding module source 'C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\modules\std.ixx' from library 'microsoft/STL' to be built with this project.
+  Adding module source 'C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\modules\std.compat.ixx' from library 'microsoft/STL' to be built with this project.
+ClCompile:
+  C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\bin\HostX64\x64\CL.exe /c /I..\..\inc /I..\DeviceManager /I.\ /Zi /nologo /W3 /WX- /diagnostics:column /sdl /O2 /Oi /GL /D NDEBUG /D _CONSOLE /D _MBCS /Gm- /EHsc /MT /GS /Gy /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++20 /permissive- /Fo"x64\Release\\" /Fd"x64\Release\vc145.pdb" /external:W3 /Gd /TP /FC /errorReport:queue ..\DeviceManager\devapi.cpp ..\DeviceManager\DeviceManager.cpp PortDeviceManager.cpp vspControl.cpp
+  devapi.cpp
+  DeviceManager.cpp
+  PortDeviceManager.cpp
+  vspControl.cpp
+ResourceCompile:
+  C:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages\Microsoft.Windows.SDK.CPP.10.0.28000.2526\c\bin\10.0.28000.0\x64\rc.exe /l"0x0409" /IC:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc /nologo /fo"x64\Release\vspControl.res" vspControl.rc 
+Link:
+  C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\bin\HostX64\x64\link.exe /ERRORREPORT:QUEUE /OUT:"C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/vspControl.exe" /NOLOGO OneCore.lib Msports.lib SetupApi.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/vspControl.pdb" /SUBSYSTEM:CONSOLE /OPT:REF /OPT:ICF /LTCG:incremental /LTCGOUT:"x64\Release\vspControl.iobj" /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/vspControl.lib" /MACHINE:X64 x64\Release\vspControl.res
+  x64\Release\devapi.obj
+  x64\Release\DeviceManager.obj
+  x64\Release\PortDeviceManager.obj
+  x64\Release\vspControl.obj
+  Generating code
+  Previous IPDB not found, fall back to full compilation.
+  All 3594 functions were compiled because no usable IPDB/IOBJ from previous compilation was found.
+  Finished generating code
+  vspControl.vcxproj -> C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\vspControl.exe
+FinalizeBuildStatus:
+  Deleting file "x64\Release\vspControl.tlog\unsuccessfulbuild".
+  Touching "x64\Release\vspControl.tlog\vspControl.lastbuildstate".
+StoreSymbols:
+  %WINDIR%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -Executionpolicy Unrestricted -WindowStyle Hidden -command "& { C:\Users\markr\localdocs\git\gitHub\VirtualSerial/BuildTools\updatesyms.ps1 -binaryPath 'C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/' -symstore 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\symstore.exe' -configFile 'C:\Users\markr\localdocs\git\gitHub\VirtualSerial\sympath.json' } "
+  Finding ID...  0000001027
+  
+  SYMSTORE: Number of files stored = 7
+  SYMSTORE: Number of errors = 0
+  SYMSTORE: Number of files ignored = 6
+Done Building Project "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\App\vspControl\vspControl.vcxproj" (Rebuild target(s)).
+Project "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\htsvsp.sln" (1) is building "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\App\unitTest\unitTest.vcxproj" (4) on node 1 (Rebuild target(s)).
+_PrepareForClean:
+  Deleting file "x64\Release\unitTest.tlog\unitTest.lastbuildstate".
+CoreClean:
+  Deleting file "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\App\unitTest\x64\Release\unitTest.exe".
+PrepareForBuild:
+  Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+InitializeBuildStatus:
+  Creating "x64\Release\unitTest.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  Touching "x64\Release\unitTest.tlog\unsuccessfulbuild".
+ClCompile:
+  C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\bin\HostX64\x64\CL.exe /c /IC:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages\gmock.1.11.0\build\native\..\..\lib\native\include\ /I..\..\inc /I..\DeviceManager /Zi /nologo /W3 /WX- /diagnostics:column /O2 /D X64 /D NDEBUG /D _CONSOLE /D _MBCS /Gm- /EHsc /MD /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"x64\Release\\" /Fd"x64\Release\vc145.pdb" /external:W3 /Gd /TP /FC /errorReport:queue ..\DeviceManager\DeviceManager.cpp deviceManagerTest.cpp
+  DeviceManager.cpp
+  deviceManagerTest.cpp
+  Generating Code...
+  C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\bin\HostX64\x64\CL.exe /c /IC:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages\gmock.1.11.0\build\native\..\..\lib\native\include\ /I..\..\inc /I..\DeviceManager /Zi /nologo /W3 /WX- /diagnostics:column /O2 /D X64 /D NDEBUG /D _CONSOLE /D _MBCS /Gm- /EHsc /MD /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"x64\Release\\" /Fd"x64\Release\vc145.pdb" /external:W3 /Gd /TP /FC /errorReport:queue "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages\gmock.1.11.0\build\native\..\..\lib\native\src\gtest\gtest-all.cc" "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages\gmock.1.11.0\build\native\..\..\lib\native\src\gmock\gmock-all.cc"
+  gtest-all.cc
+  gmock-all.cc
+  Generating Code...
+Link:
+  C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\bin\HostX64\x64\link.exe /ERRORREPORT:QUEUE /OUT:".\x64\Release\unitTest.exe" /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:".\x64\Release\unitTest.pdb" /SUBSYSTEM:CONSOLE /OPT:REF /OPT:ICF /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:".\x64\Release\unitTest.lib" /MACHINE:X64 x64\Release\DeviceManager.obj
+  x64\Release\deviceManagerTest.obj
+  "x64\Release\gtest-all.obj"
+  "x64\Release\gmock-all.obj"
+  unitTest.vcxproj -> C:\Users\markr\localdocs\git\gitHub\VirtualSerial\App\unitTest\x64\Release\unitTest.exe
+FinalizeBuildStatus:
+  Deleting file "x64\Release\unitTest.tlog\unsuccessfulbuild".
+  Touching "x64\Release\unitTest.tlog\unitTest.lastbuildstate".
+Done Building Project "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\App\unitTest\unitTest.vcxproj" (Rebuild target(s)).
+Project "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\htsvsp.sln" (1) is building "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\App\FileTransfer\FileTransfer.vcxproj" (5) on node 1 (Rebuild target(s)).
+_PrepareForClean:
+  Deleting file "x64\Release\FileTransfer.tlog\FileTransfer.lastbuildstate".
+PrepareForBuild:
+  Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+InitializeBuildStatus:
+  Creating "x64\Release\FileTransfer.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  Touching "x64\Release\FileTransfer.tlog\unsuccessfulbuild".
+VersionFiles:
+  %WINDIR%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -Executionpolicy Unrestricted -WindowStyle Hidden -command "& { C:\Users\markr\localdocs\git\gitHub\VirtualSerial/BuildTools\versionfiles.ps1 -incPath 'C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc' -BuildNumber 85  -verMajor 1 -verMinor 0 -verRev 0 } "
+  12.22:20:40:05: build string 8808a7a
+  12.22:20:40:05: include file directory is C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc
+  12.22:20:40:06: created mutex C-Users-markr-localdocs-git-gitHub-VirtualSerial-inc
+  12.22:20:40:06: mutex released.
+ComputeStdModulesCompileInputs:
+  Reading library manifest file 'C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\modules\modules.json' which provides data for library 'microsoft/STL'.
+  Adding module source 'C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\modules\std.ixx' from library 'microsoft/STL' to be built with this project.
+  Adding module source 'C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\modules\std.compat.ixx' from library 'microsoft/STL' to be built with this project.
+ClCompile:
+  C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\bin\HostX64\x64\CL.exe /c /I..\..\inc /I..\DeviceManager /I.\ /Zi /nologo /W3 /WX- /diagnostics:column /sdl /O2 /Oi /GL /D NDEBUG /D _CONSOLE /D _MBCS /Gm- /EHsc /MT /GS /Gy /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++20 /permissive- /Fo"x64\Release\\" /Fd"x64\Release\vc145.pdb" /external:W3 /Gd /TP /FC /errorReport:queue FileTransfer.cpp
+  FileTransfer.cpp
+Link:
+  C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\bin\HostX64\x64\link.exe /ERRORREPORT:QUEUE /OUT:"C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/FileTransfer.exe" /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/FileTransfer.pdb" /SUBSYSTEM:CONSOLE /OPT:REF /OPT:ICF /LTCG:incremental /LTCGOUT:"x64\Release\FileTransfer.iobj" /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/FileTransfer.lib" /MACHINE:X64 x64\Release\FileTransfer.obj
+  Generating code
+  Previous IPDB not found, fall back to full compilation.
+  All 4965 functions were compiled because no usable IPDB/IOBJ from previous compilation was found.
+  Finished generating code
+  FileTransfer.vcxproj -> C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\FileTransfer.exe
+FinalizeBuildStatus:
+  Deleting file "x64\Release\FileTransfer.tlog\unsuccessfulbuild".
+  Touching "x64\Release\FileTransfer.tlog\FileTransfer.lastbuildstate".
+StoreSymbols:
+  %WINDIR%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -Executionpolicy Unrestricted -WindowStyle Hidden -command "& { C:\Users\markr\localdocs\git\gitHub\VirtualSerial/BuildTools\updatesyms.ps1 -binaryPath 'C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/' -symstore 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\symstore.exe' -configFile 'C:\Users\markr\localdocs\git\gitHub\VirtualSerial\sympath.json' } "
+  Finding ID...  0000001028
+  
+  SYMSTORE: Number of files stored = 7
+  SYMSTORE: Number of errors = 0
+  SYMSTORE: Number of files ignored = 6
+Done Building Project "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\App\FileTransfer\FileTransfer.vcxproj" (Rebuild target(s)).
+Done Building Project "C:\Users\markr\localdocs\git\gitHub\VirtualSerial\htsvsp.sln" (Rebuild target(s)).
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+FileLogger wrote to: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\logs\dut-smoke-b85_msbuild.log
+
+Time Elapsed 00:01:07.09

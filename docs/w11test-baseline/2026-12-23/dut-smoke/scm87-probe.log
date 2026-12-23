@@ -1,0 +1,3 @@
+00:58:18.214  MAIN entered args=0 base=C:\ProgramData\hermes-smoke\ cwd=C:\Windows\system32 user=HOME\SYSTEM
+00:58:18.357  SERVICEMAIN entered
+00:58:18.361  RegisterServiceCtrlHandlerEx handle=9200448 err=126

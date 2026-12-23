@@ -1,0 +1,21 @@
+﻿when=2026-12-22T17:05:24.6903172-05:00 tz=Eastern Standard Time
+cim LastBootUpTime   = 11/10/2026 18:12:49
+cim LastBootUpTimeUTC= 2026-11-10T23:12:49.5383610Z
+System(pid4) start   = 2026-11-10T17:51:06.9569898-05:00
+smss/wininit start   = 2026-11-10T17:51:29.1487772-05:00
+uptime from pid4     = 41.23:14:18.4971939
+uptime from cim      = 41.22:52:35.9338141
+
+System events 6005/6009 (most recent 6):
+  11/10/2026 17:51:41 id=6005 The Event log service was started.
+  11/10/2026 17:51:41 id=6009 Microsoft (R) Windows (R) 10.00. 22631  Multiprocessor Free.
+  11/10/2026 17:49:58 id=6006 The Event log service was stopped.
+  11/10/2026 17:38:24 id=6005 The Event log service was started.
+  11/10/2026 17:38:24 id=6009 Microsoft (R) Windows (R) 10.00. 22631  Multiprocessor Free.
+  11/10/2026 17:35:51 id=6006 The Event log service was stopped.
+
+System 1074 (shutdown/restart) most recent 3:
+  11/10/2026 17:49:45 The process C:\Windows\servicing\TrustedInstaller.exe (W11TEST) has initiated the restart of computer W11TEST on behalf of user NT AUTHORITY\SYSTEM for the following reason: Operating System: Upgrade (Planned)
+  11/10/2026 17:30:13 The process C:\Windows\uus\AMD64\MoUsoCoreWorker.exe (W11TEST) has initiated the restart of computer W11TEST on behalf of user NT AUTHORITY\SYSTEM for the following reason: Operating System: Service pack (Planned)
+  10/13/2026 23:30:49 The process C:\Windows\servicing\TrustedInstaller.exe (W11TEST) has initiated the restart of computer W11TEST on behalf of user NT AUTHORITY\SYSTEM for the following reason: Operating System: Upgrade (Planned)
+done

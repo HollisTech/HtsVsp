@@ -1,0 +1,16 @@
+﻿when=2026-12-22T17:07:55.7919213-05:00 host=TRYST hostuser=HOME\markr
+vm: w11test id=82f38cd5-73f7-4b62-8a9a-361a35f438f0 state=Running status=Operating normally uptime=1.20:59:19.7020000
+snapshot exists: True
+  Name = pre-automation-baseline
+  Id = b92c2280-d660-45c5-bb54-2b3221bcbfae
+  ParentSnapshotId = 3db986ff-f5e6-40b9-b521-8ad0756122e9
+  SnapshotType = Standard
+  CreationTime = 12/22/2026 4:52:09 PM
+  Path = D:\HYPER-V\Virtual Machines
+  IsAutomaticCheckpoint = False
+checkpoint count on vm: 4
+live disk: D:\HYPER-V\Virtual Hard Disks\w11test_5833F43C-6E62-42AF-9505-0659C71F350A.avhdx
+live disk size: 1010827264 bytes
+  host C: free=259.4GB
+  host D: free=155.3GB
+done

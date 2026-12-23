@@ -1,0 +1,27 @@
+{
+    "tool":  "Prepare-Dut.ps1 -Mode Verify",
+    "at":  "2026-12-22T18:47:32.7715991-05:00",
+    "user":  "W11TEST\\dut",
+    "sessionId":  "1",
+    "isAdmin":  "True",
+    "consentHits":  0,
+    "samples":  364,
+    "uacEvents":  0,
+    "ops":  5,
+    "opFailures":  0,
+    "checks":  {
+                   "proof ran as dut":  true,
+                   "proof ran in an interactive session (id \u003e 0)":  true,
+                   "admin rights in that session (no filtered token)":  true,
+                   "token carries the Administrators SID":  true,
+                   "no consent.exe during the run":  true,
+                   "no UAC/Operational elevation events":  true,
+                   "every privileged operation exited 0 (5 ops)":  true,
+                   "pnputil /add-driver ... /install added a package":  true,
+                   "DUT device untouched (ROOT\\\\PORTS\\\\0000 OK)":  true,
+                   "driver store returned to its starting size":  true
+               },
+    "failed":  0,
+    "verdict":  "PASS",
+    "taskLastResult":  267009
+}

@@ -1,0 +1,220 @@
+﻿
+=== identity ===
+captured_at = 2026-12-22 16:50:26 -05:00
+captured_by = NT AUTHORITY\SYSTEM
+elevated = True
+computer = W11TEST
+fqdn = w11test
+domain_or_workgroup = home.coneroddy.com
+part_of_domain = True
+os_version_string = Microsoft Windows NT 10.0.22631.0
+uptime = 41.22:37:36.5319409
+
+=== windows edition and build ===
+Win32_OperatingSystem.Caption = Microsoft Windows 11 Enterprise
+Win32_OperatingSystem.Version = 10.0.22631
+Win32_OperatingSystem.BuildNumber = 22631
+Win32_OperatingSystem.OSArchitecture = 64-bit
+Win32_OperatingSystem.InstallDate = 11/5/2023 1:58:56 PM
+Win32_OperatingSystem.LastBootUpTime = 11/10/2026 6:12:49 PM
+CurrentVersion.ProductName = Windows 10 Enterprise
+CurrentVersion.EditionID = Enterprise
+CurrentVersion.CompositionEditionID = Enterprise
+CurrentVersion.InstallationType = Client
+CurrentVersion.DisplayVersion = 23H2
+CurrentVersion.ReleaseId = 2009
+CurrentVersion.CurrentBuild = 22631
+CurrentVersion.CurrentBuildNumber = 22631
+CurrentVersion.UBR = 7711
+CurrentVersion.CurrentMajorVersionNumber = 10
+CurrentVersion.CurrentMinorVersionNumber = 0
+CurrentVersion.ProductId = 00329-10286-57212-AA579
+CurrentVersion.RegisteredOwner = markr
+CurrentVersion.BuildLabEx = 22621.1.amd64fre.ni_release.220506-1250
+CurrentVersion.InstallTime = 133436843366646157
+CurrentVersion.InstallDate = 1699210736
+display_version_full = 23H2 build 22631.7711
+
+winver-equivalent (Get-ComputerInfo, selected):
+  WindowsProductName = Windows 10 Enterprise
+  WindowsEditionId = Enterprise
+  OsName = Microsoft Windows 11 Enterprise
+  OsVersion = 10.0.22631
+  OsBuildNumber = 22631
+  OsArchitecture = 64-bit
+  OsHardwareAbstractionLayer = 10.0.22621.6489
+  CsManufacturer = Microsoft Corporation
+  CsModel = Virtual Machine
+  BiosFirmwareType = Uefi
+  WindowsInstallationType = Client
+  OsInstalledDate = 
+
+=== secure boot and firmware ===
+Confirm-SecureBootUEFI = False
+BootupState = Normal boot
+Win32_DiskPartition/EFI present = 3
+DeviceGuard.SecurityServicesRunning = 0
+DeviceGuard.VirtualizationBasedSecurityStatus = 0
+
+=== bcdedit /enum {current} ===
+
+Windows Boot Loader
+-------------------
+identifier              {current}
+device                  partition=C:
+path                    \Windows\system32\winload.efi
+description             Windows 11
+locale                  en-US
+inherit                 {bootloadersettings}
+recoverysequence        {030be5ff-7c22-11ee-9fa0-00155d013504}
+displaymessageoverride  Recovery
+recoveryenabled         Yes
+testsigning             Yes
+isolatedcontext         Yes
+allowedinmemorysettings 0x15000075
+osdevice                partition=C:
+systemroot              \Windows
+resumeobject            {030be5fd-7c22-11ee-9fa0-00155d013504}
+nx                      OptIn
+bootmenupolicy          Standard
+debug                   Yes
+
+testsigning summary (parsed):
+  testsigning = Yes
+  nointegritychecks = <not set>
+
+=== UAC (HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System) ===
+EnableLUA = 1
+ConsentPromptBehaviorAdmin = 5
+ConsentPromptBehaviorUser = 3
+PromptOnSecureDesktop = 1
+EnableInstallerDetection = 1
+EnableVirtualization = 1
+EnableSecureUIAPaths = 1
+FilterAdministratorToken = <absent>
+ValidateAdminCodeSignatures = 0
+LocalAccountTokenFilterPolicy = <absent>
+EnableUIADesktopToggle = 0
+EnableCursorSuppression = 1
+DisableAutomaticRestartSignOn = <absent>
+InactivityTimeoutSecs = <absent>
+
+=== autologon (HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon) ===
+AutoAdminLogon = 0
+DefaultUserName = markr
+DefaultDomainName = 
+AutoLogonCount = <absent>
+DefaultPassword_set = no
+LogonUI.LastLoggedOnUser = .\markr
+DisableCAD = <absent>
+
+=== toolchains: Windows Kits (SDK/WDK) ===
+KitsRoot.WindowsDebuggersRoot10 = C:\Program Files\Windows Kits\10\Debuggers\
+KitsRoot.KitsRoot10 = C:\Program Files\Windows Kits\10\
+KitsRoot.AppVerifier64BitAutomationRoot = C:\Program Files\Application Verifier\
+KitsRoot.HlkFolder = C:\HLK\
+KitsRoot.KitsRoot81 = C:\Program Files (x86)\Windows Kits\8.1\
+kitsRoot10_used = C:\Program Files\Windows Kits\10\
+  Include\ : <absent>
+  Lib\ : <absent>
+  bin\ : <absent>
+  DesignTime\ : <absent>
+  Redist\ : <absent>
+  Debuggers\ : x64
+  Assessment and Deployment Kit\ : <absent>
+  Windows Driver Kit\ : <absent>
+  Windows Kits installed products:
+    {5247E16E-BCF8-95AB-1653-B3F8FBF8B3F1} = Windows Software Development Kit DirectX x64 Remote x64
+    {96F4525A-470D-F15C-796E-58D9988C3E5F} = Windows Software Development Kit for Windows Store Apps DirectX x64 Remote x64
+
+=== toolchains: Visual Studio ===
+  vswhere.exe absent
+  MSBuild on PATH:
+    not on PATH
+
+=== toolchains: Rust / cargo / git / python / cmake ===
+  cargo      = <not found on PATH>
+  rustc      = <not found on PATH>
+  rustup     = <not found on PATH>
+  git        = C:\Program Files\Git\cmd\git.exe  [2.42.0.2]
+  python     = <not found on PATH>
+  cmake      = <not found on PATH>
+  nuget      = <not found on PATH>
+  signtool   = <not found on PATH>
+  inf2cat    = <not found on PATH>
+  stampinf   = <not found on PATH>
+  devcon     = <not found on PATH>
+  pnputil    = C:\Windows\system32\pnputil.exe  [10.0.22621.3235]
+  rustup toolchains (if rustup present):
+    rustup not installed
+  rust install dirs seen in profiles:
+
+=== disk space ===
+  C: label='' fs=NTFS size=58.89GB free=20.13GB (34.2% free)
+  volume C:  size=58.89GB free=20.13GB
+  volume   size=1GB free=0.11GB
+  volume   size=0.09GB free=0.06GB
+  physical disk:
+    \\.\PHYSICALDRIVE0 size=60GB model='Microsoft Virtual Disk'
+
+=== remote access surfaces ===
+  service WinRM              Stopped (start=Manual)
+  service SSHD               <absent>
+  service TermService        Running (start=Manual)
+  service LanmanServer       Running (start=Automatic)
+  service vmicheartbeat      Running (start=Manual)
+  service vmickvpexchange    Running (start=Manual)
+  service vmicshutdown       Running (start=Manual)
+  service vmicguestinterface Running (start=Manual)
+  service vmicvmsession      Stopped (start=Manual)
+rdp.fDenyTSConnections = 0
+rdp.UserAuthentication = 1
+  WSManFault
+      Message = The client cannot connect to the destination specified in the request. Verify that the service on the destination is running and is accepting requests. Consult the logs and documentation for the WS-Management service running on the destination, most commonly IIS or WinRM. If the destination is the WinRM service, run the following command on the destination to analyze and configure the WinRM service: "winrm quickconfig". 
+  System.Management.Automation.RemoteException
+  Error number:  -2144108526 0x80338012
+  The client cannot connect to the destination specified in the request. Verify that the service on the destination is running and is accepting requests. Consult the logs and documentation for the WS-Management service running on the destination, most commonly IIS or WinRM. If the destination is the WinRM service, run the following command on the destination to analyze and configure the WinRM service: "winrm quickconfig". 
+  listening TCP ports (Listen state):
+    :::135
+    192.168.1.33:139
+    :::445
+    0.0.0.0:1771
+    :::3389
+    :::4025
+    :::4026
+    0.0.0.0:5040
+    :::9182
+    ::1:42050
+    0.0.0.0:49664
+    0.0.0.0:49665
+    :::49667
+    0.0.0.0:49671
+    0.0.0.0:49672
+    :::49673
+    :::63616
+    :::64661
+    :::64668
+  SMB shares:
+    ADMIN$ -> C:\Windows
+    C$ -> C:\
+    IPC$ -> 
+    network -> C:\network
+
+=== accounts and admin membership ===
+  user Administrator          enabled=False lastlogon=
+  user DefaultAccount         enabled=False lastlogon=
+  user DTMLLUAdminUser        enabled=True lastlogon=
+  user Guest                  enabled=False lastlogon=
+  user markr                  enabled=True lastlogon=9/29/2026 2:14:02 PM
+  user WDAGUtilityAccount     enabled=False lastlogon=
+  user WDKLclStdUsr           enabled=True lastlogon=
+  Administrators: HOME\Domain Admins, W11TEST\Administrator, W11TEST\DTMLLUAdminUser, W11TEST\markr
+
+=== servicing state ===
+exists:RebootPending = False
+exists:RebootRequired = False
+pending.xml = False
+recent hotfixes = KB5131087@11/10/2026 00:00:00; KB5132696@11/10/2026 00:00:00; KB5127692@10/14/2026 00:00:00; KB5027397@10/01/2023 00:00:00
+timezone = Eastern Standard Time
+
+done

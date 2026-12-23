@@ -1,0 +1,6 @@
+'vswhere.exe' is not recognized as an internal or external command,
+operable program or batch file.
+probe-lifecycle.c
+C:\Users\markr\localdocs\git\gitHub\VirtualSerial\scripts\dut-smoke\probe-lifecycle.c(103): warning C4996: 'inet_addr': Use inet_pton() or InetPton() instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings
+probe-read.c
+C:\Users\markr\localdocs\git\gitHub\VirtualSerial\scripts\dut-smoke\probe-read.c(176): warning C4996: 'inet_addr': Use inet_pton() or InetPton() instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings

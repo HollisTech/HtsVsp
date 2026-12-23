@@ -1,0 +1,33 @@
+state:  [SC] EnumQueryServicesStatus:OpenService FAILED 1060:  
+create: [SC] CreateService SUCCESS 
+start:   SERVICE_NAME: hermes-smoke          TYPE               : 10  WIN32_OWN_PROCESS           STATE              : 2  START_PENDING                                  (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)         WIN32_EXIT_CODE    : 0  (0x0)         SERVICE_EXIT_CODE  : 0  (0x0)         CHECKPOINT         : 0x0         WAIT_HINT          : 0x0         PID                : 2612         FLAGS              :  
+--- guest payload wall clock: 205s (from sc start to exit marker) ---
+guest exit marker: ExitCode=2 
+guest start mark:  started Tue 12/22/2026 23:01:18.30 
+--- guest log: \\192.168.1.33\\C$/ProgramData/hermes-smoke/p0-perf3.log ---
+IDENTITY com=COM3 instance=ROOT\PORTS\0000 status=OK wudfPid=704 module=1.0.0.93-98f0bcc sha256=64D1F7A02A712AB61F3D86B5288858B5EA1342EE3B9354659F9087C773E032F7
+IDENTITY modulePath=c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_0384a049a5373106\htsvsp.dll
+POWER Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)
+REPORT before: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | DeviceIoControl IOCTL_HTSVSP_REPORT failed error 1784
+P1 configure exit=0 :: found htsvsp at \\.\COM3 / htsvsp at \\.\COM3 configured
+P1 accepted driver connection from 127.0.0.1:56702
+P1 ttfb4k warmup bytes=4096 ms=121.82
+P1 ttfb4k rep1 bytes=4096 ttfbMs=0.032 identical=True
+P1 ttfb4k rep2 bytes=4096 ttfbMs=0.042 identical=True
+P1 ttfb4k rep3 bytes=4096 ttfbMs=0.075 identical=True
+P1 ttfb4k rep4 bytes=4096 ttfbMs=0.033 identical=True
+P1 ttfb4k rep5 bytes=4096 ttfbMs=0.05 identical=True
+P1 ttfb4k rep6 bytes=4096 ttfbMs=0.034 identical=True
+P1 ttfb4k rep7 bytes=4096 ttfbMs=0.057 identical=True
+P1 FAILED: ReadFile failed, error 87
+RESET pnputil /restart-device: Microsoft PnP Utility /  / Restarting device:         ROOT\PORTS\0000 / Device restarted successfully.
+RESET after: status=OK com=COM3 (unchanged=True) wudfPid=7100
+P2 starting: C:\ProgramData\hermes-smoke\package\FileTransfer.exe -p 7402 -d C:\ProgramData\hermes-smoke\perf\watch -a C:\ProgramData\hermes-smoke\perf\archive -s 4096 -i 1 -l C:\ProgramData\hermes-smoke\perf\filetransfer.log
+P2 configure exit=0 :: found htsvsp at \\.\COM3 / htsvsp at \\.\COM3 configured
+P2 FileTransfer saw connection: False
+P2 FAILED: the driver did not connect to FileTransfer.exe after CONFIGURE
+P2 FileTransfer.exe killed
+REPORT after: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | DeviceIoControl IOCTL_HTSVSP_REPORT failed error 1784
+WROTE: C:\ProgramData\hermes-smoke\p0-perf3.json
+SUMMARY {"ttfb4kDevice":{"n":7,"values":[0.032,0.033,0.034,0.042,0.05,0.057,0.075],"min":0.032,"max":0.075,"median":0.042,"spread":0.043,"spreadPctOfMedian":102.38,"mean":0.0461,"p50":0.042,"p95":0.075,"p99":0.075},"ttfb4kEndToEnd":null,"transfer_10MB":{"ms":null,"MBps":null,"perReadMs":null,"allHashOk":true},"transfer_100MB":{"ms":null,"MBps":null,"perReadMs":null,"allHashOk":true}}
+--- teardown: sc stop + sc delete issued ---
