@@ -1,0 +1,77 @@
+﻿{
+    "when":  "2026-12-22T23:45:46.7784054-05:00",
+    "host":  "W11TEST",
+    "user":  "HOME\\W11TEST$",
+    "installExit":  259,
+    "packageVersion":  "12/22/2026 1.0.0.97",
+    "loadedVersion":  "1.0.0.97-2af6569",
+    "loadedSha256":  "e1ac92d7765ee2089dbc79120e2ae5358d8608624b92a3cec24d20c0f07a3c78",
+    "stagedSha256":  "e1ac92d7765ee2089dbc79120e2ae5358d8608624b92a3cec24d20c0f07a3c78",
+    "probeLifecycleExit":  0,
+    "probeReadExit":  0,
+    "reportBefore":  "found htsvsp at \\\\.\\COM3\nfound htsvsp at \\\\.\\COM3\nbytes written:     58\nbytes read:        655473\ninterval events:   544\ntotal tm events:   1\ntotal sock events: 35\nread sock events:  35\nrecv data success: 18\nread queue events: 26\nread de-queues:    24\nwait timeouts:     0\npeer disconnects:  1\nreconnects:        1\nreconnect givups:  0\nreads no transport:0\nqueue drains:      1\nfile cleanups:     16\ntransport state:   2\nwait units:        3\ntrace level:       0",
+    "reportAfter":  "found htsvsp at \\\\.\\COM3\nfound htsvsp at \\\\.\\COM3\nbytes written:     116\nbytes read:        655586\ninterval events:   550\ntotal tm events:   2\ntotal sock events: 43\nread sock events:  43\nrecv data success: 26\nread queue events: 40\nread de-queues:    36\nwait timeouts:     0\npeer disconnects:  2\nreconnects:        2\nreconnect givups:  0\nreads no transport:0\nqueue drains:      3\nfile cleanups:     22\ntransport state:   2\nwait units:        3\ntrace level:       0",
+    "comPort":  "COM3",
+    "pendingReboot":  {
+                          "pfr":  0,
+                          "cbs":  false,
+                          "wu":  false
+                      },
+    "counters":  {
+                     "readDequeuesBefore":  24,
+                     "readDequeuesAfter":  36,
+                     "fileCleanups":  22,
+                     "queueDrains":  3,
+                     "readsNoTransport":  0,
+                     "peerDisconnects":  2,
+                     "reconnects":  2
+                 },
+    "checks":  [
+                   {
+                       "id":  "LC-00",
+                       "state":  "PASS",
+                       "detail":  "pending reboot markers: pfr=0 cbs=False wu=False"
+                   },
+                   {
+                       "id":  "LC-01",
+                       "state":  "PASS",
+                       "detail":  "pnputil exit=259 (0 = installed, 259 = same INF+version already present)"
+                   },
+                   {
+                       "id":  "LC-02",
+                       "state":  "PASS",
+                       "detail":  "store entry at 1.0.0.97: oem22.inf 12/22/2026 1.0.0.97"
+                   },
+                   {
+                       "id":  "LC-03",
+                       "state":  "PASS",
+                       "detail":  "device status=OK com=COM3"
+                   },
+                   {
+                       "id":  "LC-04",
+                       "state":  "PASS",
+                       "detail":  "loaded=1.0.0.97-2af6569 sha=e1ac92d7765ee208 staged sha=e1ac92d7765ee208"
+                   },
+                   {
+                       "id":  "LC-05",
+                       "state":  "PASS",
+                       "detail":  "IOCTL_HTSVSP_REPORT returned the extended counter structure"
+                   },
+                   {
+                       "id":  "LC-06",
+                       "state":  "PASS",
+                       "detail":  "probe-lifecycle exit=0 (0 = all lifecycle scenarios passed)"
+                   },
+                   {
+                       "id":  "LC-07",
+                       "state":  "PASS",
+                       "detail":  "probe-read exit=0 (0 = all read patterns completed)"
+                   },
+                   {
+                       "id":  "LC-08",
+                       "state":  "PASS",
+                       "detail":  "readDequeues 24 -\u003e 36, fileCleanups=22, drains=3, peerDisc=2, reconnects=2, noTransport=0"
+                   }
+               ],
+    "failed":  0
+}

@@ -1,0 +1,243 @@
+create: [SC] CreateService SUCCESS
+start:  SERVICE_NAME: hermes-smoke          TYPE               : 10  WIN32_OWN_PROCESS           STATE              : 2  START_PENDING                                  (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)         WIN32_EXIT_CODE    : 0  (0x0)         SERVICE_EXIT_CODE  : 0  (0x0)         CHECKPOINT         : 0x0         WAIT_HINT          : 0x0         PID                : 6736         FLAGS              : 
+--- guest payload wall clock: 42.2s (from sc start to exit marker) ---
+guest exit marker: ExitCode=0
+--- guest log: \\192.168.1.33\C$\ProgramData\hermes-smoke\smoke.log ---
+SMOKE START 2026-12-22T20:30:50.6168941-05:00  host=W11TEST  user=NT AUTHORITY\SYSTEM
+PkgDir=C:\ProgramData\hermes-smoke\package  Port=7401
+
+===== STAGE 0-pre-state  (0 s since previous stage) =====
+--- pre: store lines mentioning htsvsp / this provider ---
+Published Name:     oem8.inf
+Published Name:     oem7.inf
+Published Name:     oem12.inf
+Original Name:      htsvsp.inf
+Provider Name:      Hollis Technology Solutions
+Published Name:     oem14.inf
+Original Name:      htsvsp.inf
+Provider Name:      Hollis Technology Solutions
+Published Name:     oem5.inf
+Published Name:     oem6.inf
+Published Name:     oem9.inf
+Published Name:     oem13.inf
+Published Name:     oem1.inf
+Provider Name:      Hollis Technology Solutions
+Published Name:     oem3.inf
+Provider Name:      Hollis Technology Solutions
+Published Name:     oem2.inf
+Provider Name:      Hollis Technology Solutions
+Published Name:     oem4.inf
+Provider Name:      Hollis Technology Solutions
+Published Name:     oem10.inf
+Provider Name:      Hollis Technology Solutions
+Published Name:     oem11.inf
+Published Name:     oem0.inf
+--- pre: HtsVsp devices ---
+InstanceId      Status      Problem Class FriendlyName                  
+----------      ------      ------- ----- ------------                  
+ROOT\PORTS\0000 OK     CM_PROB_NONE Ports HTS Virtual Serial Port (COM3)
+--- pre: SERIALCOMM ---
+\Device\00000012 : COM3
+--- pre: WUDFHost pids: 3348 ---
+--- pre: existing store entries at 1.0.0.84: 1 ---
+[PASS] DUT-01  host runs as SYSTEM in session 0 with an unfiltered admin token
+       whoami=NT AUTHORITY\SYSTEM session=0 admin=True
+[PASS] DUT-02  staged package present and hashable on the DUT
+       HtsVsp.dll         140112 bytes  sha256=6f20108921d1dab0022c31ce1607c369b44de546dadae1db1bc6a0d2fc879405
+       htsvsp.inf           6274 bytes  sha256=9729c4beed29d3d9341e4abc776e08bee39ab39b9c9b9838f39a73158860084b
+       htsvsp.cat           2547 bytes  sha256=5d9d1474b5f9ac8ff17ffbfae3eb947da46f4e4c1afcb800ecab96f7a5030e1b
+       vspControl.exe     474624 bytes  sha256=0a14bb1d6c786286bdeaaec74a87dfb23568b97e21010d9886a82abd54273ad0
+
+===== STAGE 1-install  (12.2 s since previous stage) =====
+pnputil /add-driver ... /install  exit=259
+Microsoft PnP Utility
+
+Adding driver package:  htsvsp.inf
+Driver package added successfully. (Already exists in the system)
+Published Name:         oem14.inf
+Driver package is up-to-date on device: ROOT\PORTS\0000
+
+Total driver packages:  1
+Added driver packages:  0
+[PASS] DUT-03  pnputil /add-driver htsvsp.inf /install succeeds (259 = same package already staged)
+       Microsoft PnP Utility
+       
+       Adding driver package:  htsvsp.inf
+       Driver package added successfully. (Already exists in the system)
+       Published Name:         oem14.inf
+       Driver package is up-to-date on device: ROOT\PORTS\0000
+       
+       Total driver packages:  1
+       Added driver packages:  0
+       note: exit 259 -- this exact package is already in the store (re-run is idempotent)
+--- store entries for htsvsp.inf ---
+Published Version      Date      
+--------- -------      ----      
+oem12.inf 14.37.31.176 07/31/2026
+oem14.inf 1.0.0.84     12/22/2026
+[PASS] DUT-04  the package is in the driver store under an oemNN.inf at version 1.0.0.84
+       Published Version      Date      
+       --------- -------      ----      
+       oem12.inf 14.37.31.176 07/31/2026
+       oem14.inf 1.0.0.84     12/22/2026
+
+===== STAGE 2-load-verify  (0.4 s since previous stage) =====
+--- devices (hardware id UMDF\HtsVsp) ---
+InstanceId      Status      Problem Class FriendlyName                  
+----------      ------      ------- ----- ------------                  
+ROOT\PORTS\0000 OK     CM_PROB_NONE Ports HTS Virtual Serial Port (COM3)
+picked instance: ROOT\PORTS\0000
+[PASS] DUT-05  a HtsVsp device is present, Started, problem code 0
+       InstanceId      Status      Problem FriendlyName                  
+       ----------      ------      ------- ------------                  
+       ROOT\PORTS\0000 OK     CM_PROB_NONE HTS Virtual Serial Port (COM3)
+active driver: inf=oem14.inf version=1.0.0.84 date=12/21/2026 19:00:00
+[PASS] DUT-06  the device is running the package just installed (1.0.0.84)
+       inf=oem14.inf version=1.0.0.84 date=12/21/2026 19:00:00
+--- SERIALCOMM after install ---
+\Device\00000012 : COM3
+COM port assigned: COM3 (number 3)
+[PASS] DUT-07  a COM port is assigned and registered in HARDWARE\DEVICEMAP\SERIALCOMM
+       \Device\00000012 : COM3
+--- WUDFHost processes ---
+Id ProcessName HandleCount
+  -- ----------- -----------
+3348 WUDFHost            251
+--- HtsVsp.dll loaded in ---
+Pid Module     Path                                                                                        FileVersion
+ --- ------     ----                                                                                        -----------
+3348 htsvsp.dll c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_7377ffe3f1da802a\htsvsp.dll 1.0.0.84...
+[PASS] DUT-08  HtsVsp.dll is loaded inside a WUDFHost.exe at version 1.0.0.84
+       Pid Module     Path                                                                                        FileVersion
+        --- ------     ----                                                                                        -----------
+       3348 htsvsp.dll c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_7377ffe3f1da802a\htsvsp.dll 1.0.0.84...
+
+===== STAGE 3-exercise  (11.7 s since previous stage) =====
+vspControl --listDevices (exit=0)
+COM3
+[PASS] DUT-09  device enumeration through vspControl works
+       COM3
+vspControl --report #1 (exit=0)
+found htsvsp at \\.\COM3
+found htsvsp at \\.\COM3
+bytes written:     119
+bytes read:        0
+interval events:   0
+total tm events:   0
+total sock events: 0
+read sock events:  0
+recv data success: 0
+read queue events: 0
+read de-queues:    0
+wait timeouts:     0
+wait units:        3
+trace level:       0
+[PASS] DUT-10  IOCTL_HTSVSP_REPORT round-trip returns the driver's counters
+       found htsvsp at \\.\COM3
+       found htsvsp at \\.\COM3
+       bytes written:     119
+       bytes read:        0
+       interval events:   0
+       total tm events:   0
+       total sock events: 0
+       read sock events:  0
+       recv data success: 0
+       read queue events: 0
+       read de-queues:    0
+       wait timeouts:     0
+       wait units:        3
+       trace level:       0
+  [11.1] binding loopback listener on 127.0.0.1:7401
+  [11.2] opened \\.\COM3 overlapped (handle 2976)
+  [11.3] vspControl --client --port 7401 --ipaddress 127.0.0.1 --selectPort 3
+  [11.3] configure exit=0 :: found htsvsp at \\.\COM3 / htsvsp at \\.\COM3 configured
+  [11.4] accepted driver connection from 127.0.0.1:52063
+  [11.5] WriteFile completed synchronously-later, transferred=0
+  [11.5] COM->TCP : sent 'SMOKE-UP-29e65a36' received 'SMOKE-UP-29e65a36' (n=17)
+  [11.6] ReadFile issued for 19 bytes (returned=False err=997)
+  [11.6] TCP->COM : sent 'SMOKE-DOWN-29625740' received '' (m=0)
+  [11.7] TCP->COM read probe (informational): FAIL: the pending ReadFile was never completed (driver never dequeued it)
+[PASS] DUT-11  bytes round-trip COM <-> TCP loopback through the driver
+vspControl --report #2 (exit=0)
+found htsvsp at \\.\COM3
+found htsvsp at \\.\COM3
+bytes written:     136
+bytes read:        0
+interval events:   0
+total tm events:   0
+total sock events: 0
+read sock events:  0
+recv data success: 0
+read queue events: 0
+read de-queues:    0
+wait timeouts:     0
+wait units:        3
+trace level:       0
+[PASS] DUT-12  driver counters show the traffic that went through the driver
+       found htsvsp at \\.\COM3
+       found htsvsp at \\.\COM3
+       bytes written:     136
+       bytes read:        0
+       interval events:   0
+       total tm events:   0
+       total sock events: 0
+       read sock events:  0
+       recv data success: 0
+       read queue events: 0
+       read de-queues:    0
+       wait timeouts:     0
+       wait units:        3
+       trace level:       0
+       bytesWritten=136 bytesRead=0  (read probe: FAIL: the pending ReadFile was never completed (driver never dequeued it))
+vspControl --stop (exit=0)
+found htsvsp at \\.\COM3
+connections closed
+
+===== STAGE 4-eventlog  (10.7 s since previous stage) =====
+eventlog Microsoft-Windows-DriverFrameworks-UserMode/Operational : No events were found that match the specified selection criteria.
+--- driver-related events since 20:30:50 ---
+TimeCreated              Id ProviderName                                Msg                                            
+-----------              -- ------------                                ---                                            
+12/22/2026 7:58:02 PM 10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                 
+                                                                        {00000000-0000-0000-0000-000000000000}) was    
+                                                                        upgraded.  It requires framework version       
+                                                                        2.33.0 or higher.                              
+12/22/2026 6:27:22 PM 10118 Microsoft-Windows-DriverFrameworks-UserMode UMDF reflector is unable to connect to service 
+                                                                        control manager (SCM). This is expected during 
+                                                                        boot, when SCM has not started yet. Will retry 
+                                                                        when it starts.
+[PASS] DUT-13  the event log records this driver load
+       TimeCreated              Id ProviderName                                Msg                                            
+       -----------              -- ------------                                ---                                            
+       12/22/2026 7:58:02 PM 10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                 
+                                                                               {00000000-0000-0000-0000-000000000000}) was    
+                                                                               upgraded.  It requires framework version       
+                                                                               2.33.0 or higher.                              
+       12/22/2026 6:27:22 PM 10118 Microsoft-Windows-DriverFrameworks-UserMode UMDF reflector is unable to connect to service 
+                                                                               control manager (SCM). This is expected during 
+                                                                               boot, when SCM has not started yet. Will retry 
+                                                                               when it starts.
+
+===== STAGE 5-summary  (0.5 s since previous stage) =====
+
+================ SUMMARY ================
+id     what                                                                                 pass seconds
+--     ----                                                                                 ---- -------
+DUT-01 host runs as SYSTEM in session 0 with an unfiltered admin token                      True    0.02
+DUT-02 staged package present and hashable on the DUT                                       True    0.07
+DUT-03 pnputil /add-driver htsvsp.inf /install succeeds (259 = same package already staged) True       0
+DUT-04 the package is in the driver store under an oemNN.inf at version 1.0.0.84            True    0.01
+DUT-05 a HtsVsp device is present, Started, problem code 0                                  True    0.01
+DUT-06 the device is running the package just installed (1.0.0.84)                          True       0
+DUT-07 a COM port is assigned and registered in HARDWARE\DEVICEMAP\SERIALCOMM               True       0
+DUT-08 HtsVsp.dll is loaded inside a WUDFHost.exe at version 1.0.0.84                       True    0.01
+DUT-09 device enumeration through vspControl works                                          True       0
+DUT-10 IOCTL_HTSVSP_REPORT round-trip returns the driver's counters                         True       0
+DUT-11 bytes round-trip COM <-> TCP loopback through the driver                             True   10.44
+DUT-12 driver counters show the traffic that went through the driver                        True       0
+DUT-13 the event log records this driver load                                               True       0
+VERDICT=PASS  passed=13/13  wallclock=35.6s
+json=C:\ProgramData\hermes-smoke\smoke-result.json
+
+--- teardown: sc stop 21.1s, sc delete total 44.2s ---
+

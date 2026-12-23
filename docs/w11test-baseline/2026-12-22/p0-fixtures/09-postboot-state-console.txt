@@ -1,0 +1,8 @@
+state:  [SC] OpenSCManager FAILED 1722:  
+create: [SC] OpenSCManager FAILED 1722:  The RPC server is unavailable.  
+start:  [SC] OpenSCManager FAILED 1722:  The RPC server is unavailable.  
+--- guest payload wall clock: 301s (from sc start to exit marker) ---
+guest exit marker: TIMEOUT
+--- guest log: \\192.168.1.33\\C$/ProgramData/hermes-smoke/p0-postboot.log ---
+no guest log produced
+--- teardown: sc stop + sc delete issued ---

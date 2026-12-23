@@ -162,11 +162,98 @@ QueueCreate(
 
     queueContext->WaitMaskQueue = queue;
 
+    //
+    // Publish the queue context on the device context: EvtFileCleanup,
+    // CleanupNetwork and the ClientThread's reconnect path all need to reach
+    // the manual queues without a WDFQUEUE argument.
+    //
+    DeviceContext->QueueContext = queueContext;
+
     RingBufferInitialize(&queueContext->RingBuffer,
                             queueContext->Buffer,
                             sizeof(queueContext->Buffer));
 
     return status;
+}
+
+
+static ULONG
+DrainOneManualQueue(
+    _In_     WDFQUEUE        Queue,
+    _In_opt_ WDFFILEOBJECT   FileObject,
+    _In_     PCSTR           Reason
+    )
+/*++
+
+Routine Description:
+
+    Retrieve-and-cancel loop over one manual queue. Stops when the queue is
+    empty (STATUS_NO_MORE_ENTRIES) or when no request from FileObject is left
+    (STATUS_NOT_FOUND).
+
+    A request the framework has already marked cancelled is still owned by the
+    driver once retrieved, so it is completed here too -- that is the only way
+    its IRP ever completes.
+
+--*/
+{
+    WDFREQUEST request;
+    NTSTATUS   status;
+    ULONG      cancelled = 0;
+
+    for (;;) {
+        if (FileObject != NULL) {
+            status = WdfIoQueueRetrieveRequestByFileObject(Queue, FileObject, &request);
+        }
+        else {
+            status = WdfIoQueueRetrieveNextRequest(Queue, &request);
+        }
+
+        if (!NT_SUCCESS(status)) {
+            break;
+        }
+
+        Trace(TRACE_LEVEL_ERROR,
+            "drain(%s): cancel request %p%s",
+            Reason,
+            request,
+            (FileObject == NULL) && WdfRequestIsCanceled(request) ?
+                " (framework already marked it cancelled)" : "");
+
+        WdfRequestComplete(request, STATUS_CANCELLED);
+        cancelled++;
+    }
+
+    return cancelled;
+}
+
+
+ULONG
+QueueCancelPendingReads(
+    _In_     PDEVICE_CONTEXT DeviceContext,
+    _In_opt_ WDFFILEOBJECT   FileObject,
+    _In_     PCSTR           Reason
+    )
+{
+    PQUEUE_CONTEXT queueContext = (PQUEUE_CONTEXT)DeviceContext->QueueContext;
+    ULONG          cancelled = 0;
+
+    if (queueContext == NULL) {
+        return 0;
+    }
+
+    cancelled += DrainOneManualQueue(queueContext->ReadQueue,
+                                     FileObject, Reason);
+    cancelled += DrainOneManualQueue(queueContext->WaitMaskQueue,
+                                     FileObject, Reason);
+
+    DeviceContext->Stats.queueDrains += cancelled;
+    if (cancelled != 0) {
+        Trace(TRACE_LEVEL_ERROR,
+            "drain(%s): %u stale request(s) completed with STATUS_CANCELLED",
+            Reason, cancelled);
+    }
+    return cancelled;
 }
 
 
@@ -354,6 +441,7 @@ EvtIoDeviceControl(
     {
         deviceContext->Stats.traceLevel = Globals.TraceLevel;
         deviceContext->Stats.waitUnits = Globals.WaitUnits;
+        deviceContext->Stats.transportState = deviceContext->TransportState;
         status = RequestCopyFromBuffer(Request, &deviceContext->Stats, sizeof(deviceContext->Stats));
         break;
     }
@@ -659,7 +747,26 @@ EvtIoRead(
 {
     NTSTATUS                status;
     PQUEUE_CONTEXT          queueContext = GetQueueContext(Queue);
+    PDEVICE_CONTEXT         deviceContext = queueContext->DeviceContext;
     PREQUEST_CONTEXT        requestContext = GetRequestContext(Request);
+
+    //
+    // F8: never leave a read pending on a port that has no transport and never
+    // will have one. A port that was never configured, or a client-mode port
+    // that ran out of re-connect attempts, cannot deliver a single byte, so
+    // the read is failed immediately with a named status instead of sitting in
+    // ReadQueue until the handle closes. Service mode still queues: a peer may
+    // connect at any moment, and that is the port's documented behaviour.
+    //
+    if ((deviceContext->TransportState == HTS_VSP_TRANSPORT_NONE) ||
+        (deviceContext->TransportState == HTS_VSP_TRANSPORT_CLIENT_DOWN)) {
+        deviceContext->Stats.readsNoTransport++;
+        Trace(TRACE_LEVEL_ERROR,
+            "read request %p failed fast: no transport (state %ld)",
+            Request, (long)deviceContext->TransportState);
+        WdfRequestComplete(Request, STATUS_DEVICE_NOT_CONNECTED);
+        return;
+    }
 
     RtlZeroMemory(requestContext, sizeof(*requestContext));
 

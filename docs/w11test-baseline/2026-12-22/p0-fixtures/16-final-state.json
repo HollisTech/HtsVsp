@@ -1,0 +1,135 @@
+﻿{
+    "collectedAt":  "2026-12-23T00:06:28.9651304-05:00",
+    "computerName":  "W11TEST",
+    "userName":  "HOME\\W11TEST$",
+    "domain":  "home.coneroddy.com",
+    "partOfDomain":  true,
+    "osCaption":  "Microsoft Windows 11 Enterprise",
+    "osVersion":  "10.0.22631",
+    "osBuild":  "22631",
+    "osUBR":  7711,
+    "osDisplayVersion":  "23H2",
+    "osArch":  "64-bit",
+    "vmUuid":  "60C1E05F-F214-4AB7-9679-ED029D53D268",
+    "manufacturer":  "Microsoft Corporation",
+    "model":  "Virtual Machine",
+    "biosVersion":  "Hyper-V UEFI Release v4.1",
+    "vcpu":  4,
+    "ramTotalMB":  2182,
+    "lastBootUpTime":  "2026-12-22T22:57:57.4185430-05:00",
+    "bootFromSystemProcess":  "2026-12-22T22:58:03.9782305-05:00",
+    "ipv4":  "192.168.1.33",
+    "mac":  "00-15-5D-01-35-04",
+    "deviceInstance":  "ROOT\\PORTS\\0000",
+    "deviceStatus":  "OK",
+    "deviceProblem":  "CM_PROB_NONE",
+    "deviceFriendlyName":  "HTS Virtual Serial Port (COM3)",
+    "deviceClass":  "Ports",
+    "devnodeDriver":  "{4d36e978-e325-11ce-bfc1-08002be10318}\\0000",
+    "devnodeDriverVersion":  null,
+    "devnodeInfPath":  null,
+    "devprop_DriverVersion":  "1.0.0.97",
+    "devprop_DriverInfPath":  "oem22.inf",
+    "devprop_DriverDate":  "12/21/2026 19:00:00",
+    "devprop_DriverProvider":  "Hollis Technology Solutions",
+    "devprop_HardwareIds":  "UMDF\\HtsVsp",
+    "installedInf":  "oem22.inf",
+    "installedDriverVer":  "1.0.0.97",
+    "installedProvider":  "Hollis Technology Solutions",
+    "installedMatchingDeviceId":  "umdf\\htsvsp",
+    "serialcomm":  "\\Device\\00000012=COM3",
+    "wudfHostsWithHtsvsp":  [
+                                {
+                                    "pid":  5328,
+                                    "modulePath":  "c:\\windows\\system32\\driverstore\\filerepository\\htsvsp.inf_amd64_5f0308770986c2e5\\htsvsp.dll",
+                                    "fileVersion":  "1.0.0.97-2af6569",
+                                    "productVer":  "1.0.0.97",
+                                    "sha256":  "E1AC92D7765EE2089DBC79120E2AE5358D8608624B92A3CEC24D20C0F07A3C78",
+                                    "started":  "2026-12-23T00:00:14.0249947-05:00",
+                                    "cpuSec":  12.781
+                                }
+                            ],
+    "wudfhostCount":  1,
+    "driverStoreHtsvsp":  [
+                              {
+                                  "dir":  "htsvsp.inf_amd64_0384a049a5373106",
+                                  "dllSha256":  "64D1F7A02A712AB61F3D86B5288858B5EA1342EE3B9354659F9087C773E032F7",
+                                  "infDriverVer":  "DriverVer = 12/22/2026,1.0.0.93"
+                              },
+                              {
+                                  "dir":  "htsvsp.inf_amd64_2137b3fa2382499a",
+                                  "dllSha256":  "4CC00525A1CF197AA9A9488632BF0C114ED26870E15F6CDC1F4DE17399700B3F",
+                                  "infDriverVer":  "DriverVer = 12/22/2026,1.0.0.86"
+                              },
+                              {
+                                  "dir":  "htsvsp.inf_amd64_2ca4463e0ce44c4e",
+                                  "dllSha256":  "9117F232235F8E79C7A438515254695D2799FAAD43E8260F11E671346B5649CA",
+                                  "infDriverVer":  "DriverVer = 12/22/2026,1.0.0.92"
+                              },
+                              {
+                                  "dir":  "htsvsp.inf_amd64_4a5759ef8a2e65e2",
+                                  "dllSha256":  "FC8B5806224B2ED5BE981561292C929D8B4C41C54E65C2AB241278B189E0080B",
+                                  "infDriverVer":  "DriverVer = 12/22/2026,1.0.0.85"
+                              },
+                              {
+                                  "dir":  "htsvsp.inf_amd64_5f0308770986c2e5",
+                                  "dllSha256":  "E1AC92D7765EE2089DBC79120E2AE5358D8608624B92A3CEC24D20C0F07A3C78",
+                                  "infDriverVer":  "DriverVer = 12/22/2026,1.0.0.97"
+                              },
+                              {
+                                  "dir":  "htsvsp.inf_amd64_6b6fe8ab6a264b07",
+                                  "dllSha256":  "735D8C0849FA495C79BBFA6AF6DBC56ED5B098814ABDE3EEA5E1F84938B946D1",
+                                  "infDriverVer":  "DriverVer = 07/31/2026,14.37.31.176"
+                              },
+                              {
+                                  "dir":  "htsvsp.inf_amd64_7377ffe3f1da802a",
+                                  "dllSha256":  "6F20108921D1DAB0022C31CE1607C369B44DE546DADAE1DB1BC6A0D2FC879405",
+                                  "infDriverVer":  "DriverVer = 12/22/2026,1.0.0.84"
+                              },
+                              {
+                                  "dir":  "htsvsp.inf_amd64_7ee49227da3c84de",
+                                  "dllSha256":  "13D2D30CA16146F371FBDDE6EDFC1C7895D7AD1DBEB265C3CDCF39E7E557222F",
+                                  "infDriverVer":  "DriverVer = 12/22/2026,1.0.0.90"
+                              },
+                              {
+                                  "dir":  "htsvsp.inf_amd64_a6d6c01cef7cf6c1",
+                                  "dllSha256":  "A090517FDDB3045C2A74DB765CA5C5184E474ACF4298382B722949DACEFE6740",
+                                  "infDriverVer":  "DriverVer = 12/22/2026,1.0.0.89"
+                              },
+                              {
+                                  "dir":  "htsvsp.inf_amd64_cff666115629120a",
+                                  "dllSha256":  "4C0CB035864FF5B999D518BEA5CFBF1F8EEEE3EDFC52E6A53D4FC7455A677CD2",
+                                  "infDriverVer":  "DriverVer = 12/22/2026,1.0.0.88"
+                              }
+                          ],
+    "pendingFileRenameOperations":  0,
+    "pendingFileRenameSample":  null,
+    "cbsRebootPending":  false,
+    "wuRebootRequired":  false,
+    "powerPlan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+    "svc_wuauserv":  "Stopped/Manual",
+    "svc_BITS":  "Running/Automatic",
+    "svc_TrustedInstaller":  "Stopped/Manual",
+    "svc_DoSvc":  "Stopped/Automatic",
+    "svc_WinDefend":  "Running/Automatic",
+    "svc_WSearch":  "Running/Automatic",
+    "svc_SysMain":  "Running/Automatic",
+    "defenderRealtimeDisabled":  false,
+    "defenderExclusions":  "C:\\ProgramData\\hermes-deploy;C:\\ProgramData\\hermes-dut",
+    "defenderStatus":  "{\"RealTimeProtectionEnabled\":true,\"AntivirusEnabled\":true,\"BehaviorMonitorEnabled\":true}",
+    "processCount":  134,
+    "uptimeMinutes":  68.9,
+    "powercfgList":  " | Existing Power Schemes (* Active) | ----------------------------------- | Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced) | Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance) * | Power Scheme GUID: a1841308-3541-4fab-bc81-f71556f20b4a  (Power saver) | Power Scheme GUID: e9a42b02-d5df-448d-aa00-03f14749eb61  (Ultimate Performance)",
+    "powerPlanBefore":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+    "powercfgSetactiveResult":  " exit=0",
+    "powerPlanAfter":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+    "activeOverlay":  "",
+    "quietService_wuauserv":  "before=Stopped/Manual after=Stopped/Manual",
+    "quietService_BITS":  "before=Running/Automatic after=Stopped/Manual",
+    "quietService_DoSvc":  "before=Stopped/Automatic after=Stopped/Automatic",
+    "quietService_TrustedInstaller":  "before=Stopped/Manual after=Stopped/Manual",
+    "wuLastInstallSuccess":  null,
+    "defenderRealtimeAfterQuiet":  "{\"RealTimeProtectionEnabled\":true,\"BehaviorMonitorEnabled\":true}",
+    "processCountAfterQuiet":  133,
+    "idleLoadAfterQuiet":  2
+}

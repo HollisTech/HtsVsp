@@ -1,0 +1,162 @@
+﻿deep probe: user=NT AUTHORITY\SYSTEM when=2026-12-22T16:58:29.7707612-05:00 computer=W11TEST
+
+=== listening ports with owning process ===
+  :::135  pid=1144  svchost
+  0.0.0.0:135  pid=1144  svchost
+  192.168.1.33:139  pid=4  System
+  :::445  pid=4  System
+  0.0.0.0:1771  pid=3448  HLKSvc
+  :::1771  pid=3448  HLKSvc
+  :::3389  pid=1376  svchost
+  0.0.0.0:3389  pid=1376  svchost
+  :::4025  pid=588  msvsmon
+  :::4026  pid=5684  msvsmon
+  0.0.0.0:5040  pid=5108  svchost
+  :::9182  pid=4500  windows_exporter
+  ::1:42050  pid=9344  OneDrive.Sync.Service
+  0.0.0.0:49664  pid=956  lsass
+  :::49664  pid=956  lsass
+  0.0.0.0:49665  pid=808  wininit
+  :::49665  pid=808  wininit
+  :::49667  pid=2408  svchost
+  0.0.0.0:49667  pid=2408  svchost
+  0.0.0.0:49671  pid=3108  svchost
+  :::49671  pid=3108  svchost
+  0.0.0.0:49672  pid=3404  spoolsv
+  :::49672  pid=3404  spoolsv
+  :::49673  pid=956  lsass
+  0.0.0.0:49673  pid=956  lsass
+  :::63616  pid=3632  svchost
+  0.0.0.0:63616  pid=3632  svchost
+  :::64661  pid=2912  svchost
+  0.0.0.0:64661  pid=2912  svchost
+  :::64668  pid=932  services
+  0.0.0.0:64668  pid=932  services
+
+=== serial / COM baseline (R-11) ===
+  SERIALCOMM \Device\00000012 = COM3
+  Win32_SerialPort: none
+  COM device nodes in registry: HKEY_LOCAL_MACHINE\HARDWARE\DEVICEMAP\KeyboardClass, HKEY_LOCAL_MACHINE\HARDWARE\DEVICEMAP\PointerClass, HKEY_LOCAL_MACHINE\HARDWARE\DEVICEMAP\VIDEO, HKEY_LOCAL_MACHINE\HARDWARE\DEVICEMAP\Scsi, HKEY_LOCAL_MACHINE\HARDWARE\DEVICEMAP\SERIALCOMM
+
+=== UMDF runtime (R-07) ===
+  present C:\Windows\System32\WUDFHost.exe  version=10.0.22621.1 (WinBuild.160101.0800)  modified=10/13/2026 10:40:03 PM
+  present C:\Windows\System32\drivers\WUDFRd.sys  version=10.0.22621.7649 (WinBuild.160101.0800)  modified=10/13/2026 10:40:03 PM
+  present C:\Windows\System32\drivers\wudfpf.sys  version=10.0.22621.1 (WinBuild.160101.0800)  modified=10/13/2026 10:40:03 PM
+  
+  SERVICE_NAME: WUDFRd 
+          TYPE               : 1  KERNEL_DRIVER  
+          STATE              : 4  RUNNING 
+                                  (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN)
+          WIN32_EXIT_CODE    : 0  (0x0)
+          SERVICE_EXIT_CODE  : 0  (0x0)
+          CHECKPOINT         : 0x0
+          WAIT_HINT          : 0x0
+  
+  SERVICE_NAME: WudfPf 
+          TYPE               : 1  KERNEL_DRIVER  
+          STATE              : 1  STOPPED 
+          WIN32_EXIT_CODE    : 1077  (0x435)
+          SERVICE_EXIT_CODE  : 0  (0x0)
+          CHECKPOINT         : 0x0
+          WAIT_HINT          : 0x0
+  UMDF host processes running: 1
+
+=== pre-existing HtsVsp state (should be none before the first install) ===
+  ROOT\PORTS\0000 status=OK class=Ports problem=CM_PROB_NONE
+  oem inf match: C:\Windows\INF\oem1.inf
+  oem inf match: C:\Windows\INF\oem10.inf
+  oem inf match: C:\Windows\INF\oem12.inf
+  oem inf match: C:\Windows\INF\oem12.inf
+  oem inf match: C:\Windows\INF\oem12.inf
+  oem inf match: C:\Windows\INF\oem12.inf
+  oem inf match: C:\Windows\INF\oem12.inf
+  oem inf match: C:\Windows\INF\oem12.inf
+  oem inf match: C:\Windows\INF\oem12.inf
+  oem inf match: C:\Windows\INF\oem12.inf
+  oem inf match: C:\Windows\INF\oem12.inf
+  oem inf match: C:\Windows\INF\oem12.inf
+  oem inf match: C:\Windows\INF\oem12.inf
+  oem inf match: C:\Windows\INF\oem12.inf
+  oem inf match: C:\Windows\INF\oem12.inf
+  oem inf match: C:\Windows\INF\oem12.inf
+  oem inf match: C:\Windows\INF\oem12.inf
+  oem inf match: C:\Windows\INF\oem12.inf
+  oem inf match: C:\Windows\INF\oem2.inf
+  oem inf match: C:\Windows\INF\oem3.inf
+  oem inf match: C:\Windows\INF\oem4.inf
+  Published Name:     oem8.inf
+  Provider Name:      Microsoft
+  Class Name:         System
+  Driver Version:     06/21/2006 10.0.22621.2428
+  Published Name:     oem7.inf
+  Provider Name:      Microsoft
+  Class Name:         System
+  Driver Version:     06/21/2006 10.0.22621.2428
+  Published Name:     oem12.inf
+  Provider Name:      Hollis Technology Solutions
+  Class Name:         Ports
+  Driver Version:     07/31/2026 14.37.31.176
+  Published Name:     oem5.inf
+  Provider Name:      Microsoft Corporation
+  Class Name:         System
+  Driver Version:     04/09/2021 6.1.0.0
+  Published Name:     oem6.inf
+  Provider Name:      Microsoft Corporation
+  Class Name:         System
+  Driver Version:     04/09/2021 6.1.0.0
+
+=== code-signing trust baseline (R-10 pre-state) ===
+  Root: CN="WDKTestCert markr,132566029814813837" thumb=F44B423E1019CC0D5B4A4391AE47EE4AA1C29CDA notafter=1/30/2031 7:00:00 PM
+  TrustedPublisher: CN="WDKTestCert markr,132566029814813837" thumb=F44B423E1019CC0D5B4A4391AE47EE4AA1C29CDA notafter=1/30/2031 7:00:00 PM
+
+=== boot / debug configuration detail ===
+  key                     1718vu9vygdx1.cmr8flluvnc4.bsd4aqh0sppf.axbdjevv5ann
+  debugtype               NET
+  hostip                  192.168.1.47
+  port                    50054
+  dhcp                    Yes
+  The operation completed successfully.
+  
+  Windows Boot Manager
+  --------------------
+  identifier              {bootmgr}
+  device                  partition=\Device\HarddiskVolume1
+  path                    \EFI\Microsoft\Boot\bootmgfw.efi
+  description             Windows Boot Manager
+  locale                  en-US
+  inherit                 {globalsettings}
+  default                 {current}
+  resumeobject            {030be5fd-7c22-11ee-9fa0-00155d013504}
+  displayorder            {current}
+  toolsdisplayorder       {memdiag}
+  timeout                 30
+
+=== measurement-relevant state (R-24) ===
+  Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)
+  Defender RealTimeProtectionEnabled=True AntivirusEnabled=True AMServiceEnabled=True
+  service wuauserv = Stopped (Manual)
+  service WinDefend = Running (Automatic)
+  service BITS = Stopped (Manual)
+  service TrustedInstaller = Stopped (Manual)
+  processor: Intel(R) Core(TM) i7-8809G CPU @ 3.10GHz / 2c/4t
+  RAM total GB: 2.7
+  hypervisor present (guest view): True
+  device guard: VBS=0 running=0
+
+=== installed software of interest (uninstall registry, name only) ===
+  Git  [2.42.0.2]
+  Microsoft Visual Studio 2022 Performance Collection Tools  [17.0.33414]
+  Microsoft Visual Studio 2022 Remote Debugger  [17.0.33414]
+  Microsoft Visual Studio 2022 Remote Debugger  [17.0.33414]
+  Microsoft Visual Studio 2022 VsGraphics Remote Dependencies  [17.0.33413]
+  Windows Software Development Kit DirectX x64 Remote  [8.100.25984]
+  Visual Studio Graphics Analyzer (x64)  [17.0.33414]
+  Windows Software Development Kit for Windows Store Apps DirectX x64 Remote  [8.100.25984]
+  Microsoft Visual Studio 2022 Diagnostic Tools - amd64  [17.0.33413]
+  Microsoft Visual Studio 2022 VsGraphics Remote Dependencies- ENU  [17.0.33414]
+  Microsoft Visual Studio 2022 Performance Collection Tools - ENU  [17.0.33414]
+  Windows Software Development Kit for Windows Store Apps DirectX x86 Remote  [8.100.25984]
+  Windows Software Development Kit DirectX x86 Remote  [8.100.25984]
+  Remote Tools for Visual Studio 2022  [17.0.33414.496]
+
+done

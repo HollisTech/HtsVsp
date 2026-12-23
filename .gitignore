@@ -16,3 +16,12 @@ ComPort/installDriver.ps1
 ComPort/removeDriver.ps1
 sympath.json
 signing.json
+
+# DUT harness service wrapper: build output of onboard/build-onboard.cmd
+# (source is hermes-onboard.cs; the built binary is staged at run time)
+scripts/dut-smoke/onboard/hermes-onboard.exe
+scripts/dut-smoke/onboard/onboard.log
+scripts/dut-smoke/onboard/onboard.exit
+
+# Deterministic in-box build of the .ps1 host (source is pshost.cs)
+scripts/dut-smoke/pshost/pshost.exe

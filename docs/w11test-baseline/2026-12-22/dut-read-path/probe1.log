@@ -1,0 +1,247 @@
+DIAG START 2026-12-22T20:54:59.1610693-05:00  host=W11TEST  user=NT AUTHORITY\SYSTEM
+
+########## T0-pre  identity: driver version, device state, COM port, probe binary
+device     : OK / HTS Virtual Serial Port (COM3) / inf=oem16.inf / driverver=1.0.0.86
+wudfhost   : pid=5452 ver=1.0.0.86-c3f52aa
+serialcomm : \Device\00000012=>COM3
+probe exe  : exists=True sha256=d0312f2f548ff8c5dd2f26cfb1625e25a9bfdd037f9bd9396d53405e679c66da
+report     : found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     17 | bytes read:        19 | interval events:   0 | total tm events:   0 | total sock events: 1 | read sock events:  1 | recv data success: 1 | read queue events: 1 | read de-queues:    1 | wait timeouts:     0 | wait units:        3 | trace level:       0
+[T0-pre] ok  1s
+
+########## T1-C-first-run  C client, fresh device: automated reads over a live TCP peer
+  pnputil /restart-device :: Microsoft PnP Utility
+  WARNING: device did not come back to OK/COM3 within 20s
+  report after restart: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     17 | bytes read:        19 | interval events:   0 | total tm events:   0 | total sock events: 1 | read sock events:  1 | recv data success: 1 | read queue events: 1 | read de-queues:    1 | wait timeouts:     0 | wait units:        3 | trace level:       0
+  running C:\ProgramData\hermes-smoke\probe-read.exe '\\.\COM3' 7402
+probe-read: com=\\.\COM3 port=7402
+listening on 127.0.0.1:7402
+opened \\.\COM3 handle=0000000000000100
+SetupComm ret=1 err=0
+SetCommState ret=1 err=0
+SetCommTimeouts(zero) ret=1 err=87
+driver configured as client -> 127.0.0.1:7402
+accepted driver connection
+WriteFile failed err=87 (overlapped handle: expected 997)
+REPORT after-write: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+--- SCEN A-exact-len: ask=19 wait=5000ms peer=yes ---
+REPORT before: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN A-exact-len: ReadFile ret=0 err=997
+  peer sent 19 bytes
+SCEN A-exact-len: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN A-exact-len: buffer=''
+REPORT after: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN A-exact-len: FAIL (got 0, expected 19)
+SCEN A-exact-len: cancelling the stuck request
+SCEN A-exact-len: after cancel goResult=0 got=0 err=995
+--- SCEN B-exact-len-again: ask=12 wait=5000ms peer=yes ---
+REPORT before: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN B-exact-len-again: ReadFile ret=0 err=997
+  peer sent 12 bytes
+SCEN B-exact-len-again: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN B-exact-len-again: buffer=''
+REPORT after: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN B-exact-len-again: FAIL (got 0, expected 12)
+SCEN B-exact-len-again: cancelling the stuck request
+SCEN B-exact-len-again: after cancel goResult=0 got=0 err=995
+SetCommTimeouts(whats-present) ret=1 err=995
+--- SCEN C-whats-present: ask=64 wait=5000ms peer=yes ---
+REPORT before: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN C-whats-present: ReadFile ret=0 err=997
+  peer sent 5 bytes
+SCEN C-whats-present: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN C-whats-present: buffer=''
+REPORT after: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN C-whats-present: FAIL (got 0, expected 5)
+SCEN C-whats-present: cancelling the stuck request
+SCEN C-whats-present: after cancel goResult=0 got=0 err=995
+SetCommTimeouts(total-timer) ret=1 err=995
+--- SCEN D-total-timer: ask=64 wait=4000ms peer=no ---
+REPORT before: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN D-total-timer: ReadFile ret=0 err=997
+SCEN D-total-timer: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN D-total-timer: buffer=''
+REPORT after: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN D-total-timer: FAIL (got 0, expected 0)
+SCEN D-total-timer: cancelling the stuck request
+SCEN D-total-timer: after cancel goResult=0 got=0 err=995
+SCEN D: zero-byte completion is the expected outcome
+SetCommTimeouts(interval) ret=1 err=995
+--- SCEN E-interval: ask=64 wait=5000ms peer=yes ---
+REPORT before: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN E-interval: ReadFile ret=0 err=997
+  peer sent 1 bytes
+SCEN E-interval: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN E-interval: buffer=''
+REPORT after: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN E-interval: FAIL (got 0, expected 1)
+SCEN E-interval: cancelling the stuck request
+SCEN E-interval: after cancel goResult=0 got=0 err=995
+REPORT final: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+probe-read: scenarios run=5 failures=4
+  probe exit=4
+  report after probe : found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     17 | bytes read:        19 | interval events:   0 | total tm events:   0 | total sock events: 1 | read sock events:  1 | recv data success: 1 | read queue events: 1 | read de-queues:    1 | wait timeouts:     0 | wait units:        3 | trace level:       0
+EXCEPTION: probe reported 4 failed scenario(s)
+[T1-C-first-run] FAILED  51.9s
+
+########## T2-C-second-run  C client again after another device restart: reproducible?
+  pnputil /restart-device :: Microsoft PnP Utility
+  WARNING: device did not come back to OK/COM3 within 20s
+  report after restart: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     17 | bytes read:        19 | interval events:   0 | total tm events:   0 | total sock events: 1 | read sock events:  1 | recv data success: 1 | read queue events: 1 | read de-queues:    1 | wait timeouts:     0 | wait units:        3 | trace level:       0
+  running C:\ProgramData\hermes-smoke\probe-read.exe '\\.\COM3' 7402
+probe-read: com=\\.\COM3 port=7402
+listening on 127.0.0.1:7402
+opened \\.\COM3 handle=00000000000000EC
+SetupComm ret=1 err=0
+SetCommState ret=1 err=0
+SetCommTimeouts(zero) ret=1 err=87
+driver configured as client -> 127.0.0.1:7402
+accepted driver connection
+WriteFile failed err=87 (overlapped handle: expected 997)
+REPORT after-write: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+--- SCEN A-exact-len: ask=19 wait=5000ms peer=yes ---
+REPORT before: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN A-exact-len: ReadFile ret=0 err=997
+  peer sent 19 bytes
+SCEN A-exact-len: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN A-exact-len: buffer=''
+REPORT after: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN A-exact-len: FAIL (got 0, expected 19)
+SCEN A-exact-len: cancelling the stuck request
+SCEN A-exact-len: after cancel goResult=0 got=0 err=995
+--- SCEN B-exact-len-again: ask=12 wait=5000ms peer=yes ---
+REPORT before: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN B-exact-len-again: ReadFile ret=0 err=997
+  peer sent 12 bytes
+SCEN B-exact-len-again: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN B-exact-len-again: buffer=''
+REPORT after: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN B-exact-len-again: FAIL (got 0, expected 12)
+SCEN B-exact-len-again: cancelling the stuck request
+SCEN B-exact-len-again: after cancel goResult=0 got=0 err=995
+SetCommTimeouts(whats-present) ret=1 err=995
+--- SCEN C-whats-present: ask=64 wait=5000ms peer=yes ---
+REPORT before: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN C-whats-present: ReadFile ret=0 err=997
+  peer sent 5 bytes
+SCEN C-whats-present: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN C-whats-present: buffer=''
+REPORT after: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN C-whats-present: FAIL (got 0, expected 5)
+SCEN C-whats-present: cancelling the stuck request
+SCEN C-whats-present: after cancel goResult=0 got=0 err=995
+SetCommTimeouts(total-timer) ret=1 err=995
+--- SCEN D-total-timer: ask=64 wait=4000ms peer=no ---
+REPORT before: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN D-total-timer: ReadFile ret=0 err=997
+SCEN D-total-timer: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN D-total-timer: buffer=''
+REPORT after: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN D-total-timer: FAIL (got 0, expected 0)
+SCEN D-total-timer: cancelling the stuck request
+SCEN D-total-timer: after cancel goResult=0 got=0 err=995
+SCEN D: zero-byte completion is the expected outcome
+SetCommTimeouts(interval) ret=1 err=995
+--- SCEN E-interval: ask=64 wait=5000ms peer=yes ---
+REPORT before: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN E-interval: ReadFile ret=0 err=997
+  peer sent 1 bytes
+SCEN E-interval: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN E-interval: buffer=''
+REPORT after: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN E-interval: FAIL (got 0, expected 1)
+SCEN E-interval: cancelling the stuck request
+SCEN E-interval: after cancel goResult=0 got=0 err=995
+REPORT final: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+probe-read: scenarios run=5 failures=4
+  probe exit=4
+  report after probe : found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     17 | bytes read:        19 | interval events:   0 | total tm events:   0 | total sock events: 1 | read sock events:  1 | recv data success: 1 | read queue events: 1 | read de-queues:    1 | wait timeouts:     0 | wait units:        3 | trace level:       0
+EXCEPTION: probe reported 4 failed scenario(s)
+[T2-C-second-run] FAILED  51.5s
+
+########## T3-reconfigure-no-restart  same driver instance, configure twice: does the 2nd configure still serve reads?
+  running C:\ProgramData\hermes-smoke\probe-read.exe '\\.\COM3' 7402
+probe-read: com=\\.\COM3 port=7402
+listening on 127.0.0.1:7402
+opened \\.\COM3 handle=00000000000000E8
+SetupComm ret=1 err=0
+SetCommState ret=1 err=0
+SetCommTimeouts(zero) ret=1 err=87
+driver configured as client -> 127.0.0.1:7402
+accepted driver connection
+WriteFile failed err=87 (overlapped handle: expected 997)
+REPORT after-write: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+--- SCEN A-exact-len: ask=19 wait=5000ms peer=yes ---
+REPORT before: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN A-exact-len: ReadFile ret=0 err=997
+  peer sent 19 bytes
+SCEN A-exact-len: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN A-exact-len: buffer=''
+REPORT after: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN A-exact-len: FAIL (got 0, expected 19)
+SCEN A-exact-len: cancelling the stuck request
+SCEN A-exact-len: after cancel goResult=0 got=0 err=995
+--- SCEN B-exact-len-again: ask=12 wait=5000ms peer=yes ---
+REPORT before: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN B-exact-len-again: ReadFile ret=0 err=997
+  peer sent 12 bytes
+SCEN B-exact-len-again: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN B-exact-len-again: buffer=''
+REPORT after: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN B-exact-len-again: FAIL (got 0, expected 12)
+SCEN B-exact-len-again: cancelling the stuck request
+SCEN B-exact-len-again: after cancel goResult=0 got=0 err=995
+SetCommTimeouts(whats-present) ret=1 err=995
+--- SCEN C-whats-present: ask=64 wait=5000ms peer=yes ---
+REPORT before: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN C-whats-present: ReadFile ret=0 err=997
+  peer sent 5 bytes
+SCEN C-whats-present: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN C-whats-present: buffer=''
+REPORT after: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN C-whats-present: FAIL (got 0, expected 5)
+SCEN C-whats-present: cancelling the stuck request
+SCEN C-whats-present: after cancel goResult=0 got=0 err=995
+SetCommTimeouts(total-timer) ret=1 err=995
+--- SCEN D-total-timer: ask=64 wait=4000ms peer=no ---
+REPORT before: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN D-total-timer: ReadFile ret=0 err=997
+SCEN D-total-timer: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN D-total-timer: buffer=''
+REPORT after: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN D-total-timer: FAIL (got 0, expected 0)
+SCEN D-total-timer: cancelling the stuck request
+SCEN D-total-timer: after cancel goResult=0 got=0 err=995
+SCEN D: zero-byte completion is the expected outcome
+SetCommTimeouts(interval) ret=1 err=995
+--- SCEN E-interval: ask=64 wait=5000ms peer=yes ---
+REPORT before: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN E-interval: ReadFile ret=0 err=997
+  peer sent 1 bytes
+SCEN E-interval: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN E-interval: buffer=''
+REPORT after: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN E-interval: FAIL (got 0, expected 1)
+SCEN E-interval: cancelling the stuck request
+SCEN E-interval: after cancel goResult=0 got=0 err=995
+REPORT final: wr=17 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+probe-read: scenarios run=5 failures=4
+  probe exit=4
+  report after probe : found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     17 | bytes read:        19 | interval events:   0 | total tm events:   0 | total sock events: 1 | read sock events:  1 | recv data success: 1 | read queue events: 1 | read de-queues:    1 | wait timeouts:     0 | wait units:        3 | trace level:       0
+second-configure probe exit=4 (0 = still serves reads, non-zero = configure killed it)
+[T3-reconfigure-no-restart] ok  25.4s
+
+########## T4-PS-unmanaged-overlapped  PowerShell probe with native OVERLAPPED+buffer (no marshalled struct)
+  pnputil /restart-device :: Microsoft PnP Utility
+  WARNING: device did not come back to OK/COM3 within 20s
+  report after restart: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     17 | bytes read:        19 | interval events:   0 | total tm events:   0 | total sock events: 1 | read sock events:  1 | recv data success: 1 | read queue events: 1 | read de-queues:    1 | wait timeouts:     0 | wait units:        3 | trace level:       0
+EXCEPTION: CONFIGURE failed 31
+[T4-PS-unmanaged-overlapped] FAILED  26.6s
+
+================ SUMMARY ================
+id                          pass seconds
+--                          ---- -------
+T0-pre                      True       1
+T1-C-first-run             False    51.9
+T2-C-second-run            False    51.5
+T3-reconfigure-no-restart   True    25.4
+T4-PS-unmanaged-overlapped False    26.6

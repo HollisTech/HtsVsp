@@ -1,0 +1,162 @@
+[
+    {
+        "setting":  "uac.EnableLUA",
+        "before":  "1",
+        "after":  "0"
+    },
+    {
+        "setting":  "uac.ConsentPromptBehaviorAdmin",
+        "before":  "5",
+        "after":  "0"
+    },
+    {
+        "setting":  "uac.PromptOnSecureDesktop",
+        "before":  "1",
+        "after":  "0"
+    },
+    {
+        "setting":  "uac.FilterAdministratorToken",
+        "before":  "",
+        "after":  "0"
+    },
+    {
+        "setting":  "uac.DisableLockWorkstation",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "uac.InactivityTimeoutSecs",
+        "before":  "",
+        "after":  "0"
+    },
+    {
+        "setting":  "autologon.AutoAdminLogon",
+        "before":  "0",
+        "after":  "1"
+    },
+    {
+        "setting":  "autologon.DefaultUserName",
+        "before":  "markr",
+        "after":  "dut"
+    },
+    {
+        "setting":  "autologon.DefaultDomainName",
+        "before":  "",
+        "after":  "W11TEST"
+    },
+    {
+        "setting":  "autologon.EnableFirstLogonAnimation",
+        "before":  "1",
+        "after":  "0"
+    },
+    {
+        "setting":  "autologon.DefaultPasswordSet",
+        "before":  "False",
+        "after":  "True"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Microsoft/Windows/CurrentVersion/OOBE/SkipMachineOOBE",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Microsoft/Windows/CurrentVersion/OOBE/SkipUserOOBE",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Microsoft/Windows/CurrentVersion/OOBE/UnattendCreatedUser",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Microsoft/Windows/CurrentVersion/OOBE/HideOnlineAccountScreens",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Microsoft/Windows/CurrentVersion/OOBE/PrivacyConsentStatus",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Policies/Microsoft/Windows/OOBE/DisablePrivacyExperience",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Policies/Microsoft/Windows/CloudContent/DisableWindowsConsumerFeatures",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Policies/Microsoft/Windows/CloudContent/DisableSoftLanding",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Policies/Microsoft/Windows/CloudContent/DisableCloudOptimizedContent",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Policies/Microsoft/Windows/CloudContent/DisableConsumerAccountStateContent",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Microsoft/Windows/CurrentVersion/UserProfileEngagement/ScoobeSystemSettingEnabled",
+        "before":  "",
+        "after":  "0"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Microsoft/Windows Defender Security Center/Notifications/DisableNotifications",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Policies/Microsoft/Windows Defender Security Center/Notifications/DisableNotifications",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Policies/Microsoft/Edge/HideFirstRunExperience",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Policies/Microsoft/Windows/OneDrive/DisableFileSyncNGSC",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Policies/Microsoft/Windows/Personalization/NoLockScreen",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "nags.SOFTWARE/Policies/Microsoft/Windows/WindowsUpdate/AU/NoAutoRebootWithLoggedOnUsers",
+        "before":  "",
+        "after":  "1"
+    },
+    {
+        "setting":  "testUser.dut.exists",
+        "before":  "False",
+        "after":  "True"
+    },
+    {
+        "setting":  "testUser.dut.enabled",
+        "before":  "",
+        "after":  "True"
+    },
+    {
+        "setting":  "testUser.dut.passwordNeverExpires",
+        "before":  "",
+        "after":  "False"
+    },
+    {
+        "setting":  "testUser.dut.isAdmin",
+        "before":  "",
+        "after":  "False"
+    }
+]

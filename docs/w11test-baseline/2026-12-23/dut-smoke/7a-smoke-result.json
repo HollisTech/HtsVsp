@@ -1,0 +1,161 @@
+﻿{
+    "started":  "2026-12-23T00:15:43.2900846-05:00",
+    "finished":  "2026-12-23T00:16:12.1259746-05:00",
+    "totalSeconds":  28.9,
+    "checks":  13,
+    "passed":  13,
+    "failed":  0,
+    "verdict":  "PASS",
+    "device":  "ROOT\\PORTS\\0000",
+    "comPort":  "COM3",
+    "driverInf":  "oem22.inf",
+    "driverVersion":  "1.0.0.97",
+    "storeEntries":  [
+                         {
+                             "Published":  "oem21.inf",
+                             "Version":  "1.0.0.93",
+                             "Date":  "12/22/2026"
+                         },
+                         {
+                             "Published":  "oem16.inf",
+                             "Version":  "1.0.0.86",
+                             "Date":  "12/22/2026"
+                         },
+                         {
+                             "Published":  "oem20.inf",
+                             "Version":  "1.0.0.92",
+                             "Date":  "12/22/2026"
+                         },
+                         {
+                             "Published":  "oem15.inf",
+                             "Version":  "1.0.0.85",
+                             "Date":  "12/22/2026"
+                         },
+                         {
+                             "Published":  "oem22.inf",
+                             "Version":  "1.0.0.97",
+                             "Date":  "12/22/2026"
+                         },
+                         {
+                             "Published":  "oem12.inf",
+                             "Version":  "14.37.31.176",
+                             "Date":  "07/31/2026"
+                         },
+                         {
+                             "Published":  "oem14.inf",
+                             "Version":  "1.0.0.84",
+                             "Date":  "12/22/2026"
+                         },
+                         {
+                             "Published":  "oem19.inf",
+                             "Version":  "1.0.0.90",
+                             "Date":  "12/22/2026"
+                         },
+                         {
+                             "Published":  "oem18.inf",
+                             "Version":  "1.0.0.89",
+                             "Date":  "12/22/2026"
+                         },
+                         {
+                             "Published":  "oem17.inf",
+                             "Version":  "1.0.0.88",
+                             "Date":  "12/22/2026"
+                         }
+                     ],
+    "preDeviceState":  "ROOT\\PORTS\\0000/OK",
+    "preSerialComm":  "\\Device\\00000012 : COM3",
+    "readProbe":  "PASS: \u0027SMOKE-DOWN-acb120ee\u0027 round-tripped back through the COM side",
+    "results":  [
+                    {
+                        "id":  "DUT-01",
+                        "what":  "host runs as SYSTEM in session 0 with an unfiltered admin token",
+                        "pass":  true,
+                        "seconds":  0.05,
+                        "detail":  "whoami=NT AUTHORITY\\SYSTEM session=0 admin=True"
+                    },
+                    {
+                        "id":  "DUT-02",
+                        "what":  "staged package present and hashable on the DUT",
+                        "pass":  true,
+                        "seconds":  0.13,
+                        "detail":  "HtsVsp.dll         145304 bytes  sha256=e1ac92d7765ee2089dbc79120e2ae5358d8608624b92a3cec24d20c0f07a3c78\r\nhtsvsp.inf           6274 bytes  sha256=3ad5c34100c5abf55c58e7f4b8f7dea316e17a1c49ce4d46d656340fe81b1da2\r\nhtsvsp.cat           2547 bytes  sha256=73cf0b725b9b31677224abf06b604507ab1ddb9853a7ed4bbbc9e14a66765b60\r\nvspControl.exe     475136 bytes  sha256=3fd6602c59bc57469d380d97624d540f2282102506632fe5d644607781d25af3"
+                    },
+                    {
+                        "id":  "DUT-03",
+                        "what":  "pnputil /add-driver htsvsp.inf /install succeeds (259 = same package already staged)",
+                        "pass":  true,
+                        "seconds":  0,
+                        "detail":  "Microsoft PnP Utility\r\n\r\nAdding driver package:  htsvsp.inf\r\nDriver package added successfully. (Already exists in the system)\r\nPublished Name:         oem22.inf\r\nDriver package is up-to-date on device: ROOT\\PORTS\\0000\r\n\r\nTotal driver packages:  1\r\nAdded driver packages:  0\r\nnote: exit 259 -- this exact package is already in the store (re-run is idempotent)"
+                    },
+                    {
+                        "id":  "DUT-04",
+                        "what":  "the package is in the driver store under an oemNN.inf at the staged version",
+                        "pass":  true,
+                        "seconds":  0.01,
+                        "detail":  "Published Version      Date      \r\n--------- -------      ----      \r\noem21.inf 1.0.0.93     12/22/2026\r\noem16.inf 1.0.0.86     12/22/2026\r\noem20.inf 1.0.0.92     12/22/2026\r\noem15.inf 1.0.0.85     12/22/2026\r\noem22.inf 1.0.0.97     12/22/2026\r\noem12.inf 14.37.31.176 07/31/2026\r\noem14.inf 1.0.0.84     12/22/2026\r\noem19.inf 1.0.0.90     12/22/2026\r\noem18.inf 1.0.0.89     12/22/2026\r\noem17.inf 1.0.0.88     12/22/2026"
+                    },
+                    {
+                        "id":  "DUT-05",
+                        "what":  "a HtsVsp device is present, Started, problem code 0",
+                        "pass":  true,
+                        "seconds":  0.01,
+                        "detail":  "InstanceId      Status      Problem FriendlyName                  \r\n----------      ------      ------- ------------                  \r\nROOT\\PORTS\\0000 OK     CM_PROB_NONE HTS Virtual Serial Port (COM3)"
+                    },
+                    {
+                        "id":  "DUT-06",
+                        "what":  "the device is running the package just installed",
+                        "pass":  true,
+                        "seconds":  0,
+                        "detail":  "inf=oem22.inf version=1.0.0.97 date=12/21/2026 19:00:00 (expected 1.0.0.97)"
+                    },
+                    {
+                        "id":  "DUT-07",
+                        "what":  "a COM port is assigned and registered in HARDWARE\\DEVICEMAP\\SERIALCOMM",
+                        "pass":  true,
+                        "seconds":  0,
+                        "detail":  "\\Device\\00000012 : COM3"
+                    },
+                    {
+                        "id":  "DUT-08",
+                        "what":  "HtsVsp.dll is loaded inside a WUDFHost.exe at the staged version",
+                        "pass":  true,
+                        "seconds":  0.01,
+                        "detail":  "Pid Module     Path                                                                                        FileVersion\r\n --- ------     ----                                                                                        -----------\r\n5328 htsvsp.dll c:\\windows\\system32\\driverstore\\filerepository\\htsvsp.inf_amd64_5f0308770986c2e5\\htsvsp.dll 1.0.0.97..."
+                    },
+                    {
+                        "id":  "DUT-09",
+                        "what":  "device enumeration through vspControl works",
+                        "pass":  true,
+                        "seconds":  0,
+                        "detail":  "COM3"
+                    },
+                    {
+                        "id":  "DUT-10",
+                        "what":  "IOCTL_HTSVSP_REPORT round-trip returns the driver\u0027s counters",
+                        "pass":  true,
+                        "seconds":  0.07,
+                        "detail":  "found htsvsp at \\\\.\\COM3\r\nfound htsvsp at \\\\.\\COM3\r\nbytes written:     0\r\nbytes read:        346030080\r\ninterval events:   0\r\ntotal tm events:   0\r\ntotal sock events: 84530\r\nread sock events:  84530\r\nrecv data success: 84480\r\nread queue events: 84470\r\nread de-queues:    84480\r\nwait timeouts:     0\r\npeer disconnects:  0\r\nreconnects:        0\r\nreconnect givups:  0\r\nreads no transport:0\r\nqueue drains:      0\r\nfile cleanups:     11\r\ntransport state:   2\r\nwait units:        3\r\ntrace level:       0"
+                    },
+                    {
+                        "id":  "DUT-11",
+                        "what":  "bytes round-trip COM \u003c-\u003e TCP loopback through the driver",
+                        "pass":  true,
+                        "seconds":  0.48,
+                        "detail":  ""
+                    },
+                    {
+                        "id":  "DUT-12",
+                        "what":  "driver counters show the traffic that went through the driver",
+                        "pass":  true,
+                        "seconds":  0,
+                        "detail":  "found htsvsp at \\\\.\\COM3\r\nfound htsvsp at \\\\.\\COM3\r\nbytes written:     17\r\nbytes read:        346030099\r\ninterval events:   0\r\ntotal tm events:   0\r\ntotal sock events: 84531\r\nread sock events:  84531\r\nrecv data success: 84481\r\nread queue events: 84471\r\nread de-queues:    84481\r\nwait timeouts:     0\r\npeer disconnects:  0\r\nreconnects:        0\r\nreconnect givups:  0\r\nreads no transport:0\r\nqueue drains:      0\r\nfile cleanups:     17\r\ntransport state:   2\r\nwait units:        3\r\ntrace level:       0\r\nbytesWritten=17 bytesRead=346030099  (read probe: PASS: \u0027SMOKE-DOWN-acb120ee\u0027 round-tripped back through the COM side)"
+                    },
+                    {
+                        "id":  "DUT-13",
+                        "what":  "the event log records this driver load",
+                        "pass":  true,
+                        "seconds":  0.01,
+                        "detail":  "TimeCreated               Id ProviderName                                Msg                                           \r\n-----------               -- ------------                                ---                                           \r\n12/22/2026 11:31:56 PM 10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                \r\n                                                                         {00000000-0000-0000-0000-000000000000}) was   \r\n                                                                         upgraded.  It requires framework version      \r\n                                                                         2.33.0 or higher.                             \r\n12/22/2026 11:09:24 PM  7045 Service Control Manager                     A service was installed in the system.        \r\n12/22/2026 11:05:43 PM  7045 Service Control Manager                     A service was installed in the system.        \r\n12/22/2026 11:00:51 PM  7045 Service Control Manager                     A service was installed in the system.        \r\n12/22/2026 10:58:20 PM 10118 Microsoft-Windows-DriverFrameworks-UserMode UMDF reflector is unable to connect to        \r\n                                                                         service control manager (SCM). This is        \r\n                                                                         expected during boot, when SCM has not        \r\n                                                                         started yet. Will retry when it starts.       \r\n12/22/2026 10:53:37 PM 10118 Microsoft-Windows-DriverFrameworks-UserMode UMDF reflector is unable to connect to        \r\n                                                                         service control manager (SCM). This is        \r\n                                                                         expected during boot, when SCM has not        \r\n                                                                         started yet. Will retry when it starts.       \r\n12/22/2026 10:45:22 PM 10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                \r\n                                                                         {00000000-0000-0000-0000-000000000000}) was   \r\n                                                                         upgraded.  It requires framework version      \r\n                                                                         2.33.0 or higher.                             \r\n12/22/2026 10:23:23 PM 10118 Microsoft-Windows-DriverFrameworks-UserMode UMDF reflector is unable to connect to        \r\n                                                                         service control manager (SCM). This is        \r\n                                                                         expected during boot, when SCM has not        \r\n                                                                         started yet. Will retry when it starts.       \r\n12/22/2026 9:42:48 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                \r\n                                                                         {00000000-0000-0000-0000-000000000000}) was   \r\n                                                                         upgraded.  It requires framework version      \r\n                                                                         2.33.0 or higher.                             \r\n12/22/2026 9:42:41 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                \r\n                                                                         {00000000-0000-0000-0000-000000000000}) was   \r\n                                                                         upgraded.  It requires framework version      \r\n                                                                         2.33.0 or higher.                             \r\n12/22/2026 9:31:51 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                \r\n                                                                         {00000000-0000-0000-0000-000000000000}) was   \r\n                                                                         upgraded.  It requires framework version      \r\n                                                                         2.33.0 or higher.                             \r\n12/22/2026 9:16:04 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                \r\n                                                                         {00000000-0000-0000-0000-000000000000}) was   \r\n                                                                         upgraded.  It requires framework version      \r\n                                                                         2.33.0 or higher.                             \r\n12/22/2026 9:10:52 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                \r\n                                                                         {00000000-0000-0000-0000-000000000000}) was   \r\n                                                                         upgraded.  It requires framework version      \r\n                                                                         2.33.0 or higher.                             \r\n12/22/2026 9:05:24 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                \r\n                                                                         {00000000-0000-0000-0000-000000000000}) was   \r\n                                                                         upgraded.  It requires framework version      \r\n                                                                         2.33.0 or higher.                             \r\n12/22/2026 8:53:11 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                \r\n                                                                         {00000000-0000-0000-0000-000000000000}) was   \r\n                                                                         upgraded.  It requires framework version      \r\n                                                                         2.33.0 or higher.                             \r\n12/22/2026 8:41:43 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                \r\n                                                                         {00000000-0000-0000-0000-000000000000}) was   \r\n                                                                         upgraded.  It requires framework version      \r\n                                                                         2.33.0 or higher.                             \r\n12/22/2026 7:58:02 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                \r\n                                                                         {00000000-0000-0000-0000-000000000000}) was   \r\n                                                                         upgraded.  It requires framework version      \r\n                                                                         2.33.0 or higher.                             \r\n12/22/2026 6:27:22 PM  10118 Microsoft-Windows-DriverFrameworks-UserMode UMDF reflector is unable to connect to        \r\n                                                                         service control manager (SCM). This is        \r\n                                                                         expected during boot, when SCM has not        \r\n                                                                         started yet. Will retry when it starts."
+                    }
+                ]
+}

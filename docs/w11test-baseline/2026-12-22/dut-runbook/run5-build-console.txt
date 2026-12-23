@@ -1,0 +1,88 @@
+'vswhere.exe' is not recognized as an internal or external command,
+operable program or batch file.
+
+  Building 'htsVsp' with toolset 'WindowsUserModeDriver10.0' and the 'Desktop' target platform.
+  12.22:20:50:09: build string c3f52aa
+  12.22:20:50:09: include file directory is C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc
+  12.22:20:50:09: created mutex C-Users-markr-localdocs-git-gitHub-VirtualSerial-inc
+  12.22:20:50:09: creating C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc\ntverp.h current: 3064 new: 3064
+  12.22:20:50:09: New C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc\ntverp.h length  3064
+  12.22:20:50:09: updating C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc\buildnumber.props
+  12.22:20:50:09: mutex released.
+  Stamping x64\Release\htsvsp.inf
+  Stamping [Version] section with DriverVer=12/22/2026,1.0.0.86
+  device.cpp
+  driver.cpp
+  network.cpp
+  queue.cpp
+  ringbuffer.cpp
+  Generating Code...
+     Creating library C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/HtsVsp.lib and object C:\Users\markr\localdocs\git\gitHub\VirtualSerial/bin/Release/x64/HtsVsp.exp
+  htsvsp.vcxproj -> C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\HtsVsp.dll
+  Done Adding Additional Store
+  Successfully signed: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\HtsVsp.dll
+  
+  ........................
+  Signability test complete.
+  
+  Errors:
+  None
+  
+  Warnings:
+  None
+  
+  Catalog generation complete.
+  C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsVsp\htsvsp.cat
+  Set catalog attribute.
+  WdkVersion: 10.0.28000.0
+  Set catalog attribute.
+  WdkAssemblyVersion: 10.0.28000.2526
+  Done Adding Additional Store
+  Successfully signed: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsVsp\htsvsp.cat
+  
+  Finding ID...  0000001029
+  
+  SYMSTORE: Number of files stored = 7
+  SYMSTORE: Number of errors = 0
+  SYMSTORE: Number of files ignored = 6
+  12.22:20:50:18: build string c3f52aa
+  12.22:20:50:18: include file directory is C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc
+  12.22:20:50:18: created mutex C-Users-markr-localdocs-git-gitHub-VirtualSerial-inc
+  12.22:20:50:18: mutex released.
+  devapi.cpp
+  DeviceManager.cpp
+  PortDeviceManager.cpp
+  vspControl.cpp
+  Generating code
+  Previous IPDB not found, fall back to full compilation.
+  All 3594 functions were compiled because no usable IPDB/IOBJ from previous compilation was found.
+  Finished generating code
+  vspControl.vcxproj -> C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\vspControl.exe
+  Finding ID...  0000001030
+  
+  SYMSTORE: Number of files stored = 7
+  SYMSTORE: Number of errors = 0
+  SYMSTORE: Number of files ignored = 6
+  DeviceManager.cpp
+  deviceManagerTest.cpp
+  Generating Code...
+  gtest-all.cc
+  gmock-all.cc
+  Generating Code...
+  unitTest.vcxproj -> C:\Users\markr\localdocs\git\gitHub\VirtualSerial\App\unitTest\x64\Release\unitTest.exe
+  12.22:20:51:06: build string c3f52aa
+  12.22:20:51:06: include file directory is C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc
+  12.22:20:51:06: created mutex C-Users-markr-localdocs-git-gitHub-VirtualSerial-inc
+  12.22:20:51:06: mutex released.
+  FileTransfer.cpp
+  Generating code
+  Previous IPDB not found, fall back to full compilation.
+  All 4965 functions were compiled because no usable IPDB/IOBJ from previous compilation was found.
+  Finished generating code
+  FileTransfer.vcxproj -> C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\FileTransfer.exe
+  Finding ID...  0000001031
+  
+  SYMSTORE: Number of files stored = 7
+  SYMSTORE: Number of errors = 0
+  SYMSTORE: Number of files ignored = 6
+MSBUILD_EXIT=0

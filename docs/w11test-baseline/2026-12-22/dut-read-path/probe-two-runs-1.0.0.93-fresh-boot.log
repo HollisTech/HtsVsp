@@ -1,0 +1,168 @@
+F8-VERIFY START 2026-12-22T23:06:17.6659460-05:00
+host=W11TEST user=NT AUTHORITY\SYSTEM session=0
+
+## state before run 1
+  device: status=OK problem=CM_PROB_NONE inf=oem21.inf version=1.0.0.93
+  SERIALCOMM: \Device\00000012 -> COM3
+  loaded: wudfPid=7100 ver=1.0.0.93-98f0bcc sha256=64d1f7a02a712ab61f3d86b5288858b5ea1342ee3b9354659f9087c773e032f7
+  module: c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_0384a049a5373106\htsvsp.dll
+  wudfhost pids: 7100
+  report: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written: 0 | bytes read: 0 | interval events: 0 | total tm events: 0 | total sock events: 0 | read sock events: 0 | recv data success: 0 | read queue events: 0 | read de-queues: 0 | wait timeouts: 0 | peer disconnects: 0 | reconnects: 0 | reconnect givups: 0 | reads no transport:0 | queue drains: 0 | file cleanups: 16 | transport state: 0 | wait units: 3 | trace level: 0 |
+
+########## PROBE RUN 1  (port 7420)
+  P| probe-read: com=\\.\COM3 port=7420
+  P| listening on 127.0.0.1:7420
+  P| opened \\.\COM3 handle=00000000000000E8
+  P| SetupComm ret=1 err=0
+  P| SetCommState ret=1 err=0
+  P| SetCommTimeouts(zero) ret=1 err=87
+  P| driver configured as client -> 127.0.0.1:7420
+  P| accepted driver connection
+  P| WriteFile ret=0 err=997 (997 = pending, expected on an overlapped handle)
+  P| WriteFile completed transferred=19
+  P| REPORT after-write: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=0 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| --- SCEN A-exact-len: ask=19 wait=5000ms peer=yes ---
+  P| REPORT before: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=0 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN A-exact-len: ReadFile ret=0 err=997
+  P|   peer sent 19 bytes
+  P| SCEN A-exact-len: waitEvent=258 goResult=0 got=0 goErr=996
+  P| SCEN A-exact-len: buffer=''
+  P| REPORT after: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN A-exact-len: FAIL (request never completed: never dequeued or never serviced)
+  P| SCEN A-exact-len: cancelling the stuck request
+  P| SCEN A-exact-len: after cancel goResult=0 got=0 err=995
+  P| --- SCEN B-exact-len-again: ask=12 wait=5000ms peer=yes ---
+  P| REPORT before: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN B-exact-len-again: ReadFile ret=0 err=997
+  P|   peer sent 12 bytes
+  P| SCEN B-exact-len-again: waitEvent=258 goResult=0 got=0 goErr=996
+  P| SCEN B-exact-len-again: buffer=''
+  P| REPORT after: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN B-exact-len-again: FAIL (request never completed: never dequeued or never serviced)
+  P| SCEN B-exact-len-again: cancelling the stuck request
+  P| SCEN B-exact-len-again: after cancel goResult=0 got=0 err=995
+  P| SetCommTimeouts(whats-present) ret=1 err=995
+  P| --- SCEN C-whats-present: ask=64 wait=5000ms peer=yes ---
+  P| REPORT before: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN C-whats-present: ReadFile ret=0 err=997
+  P|   peer sent 5 bytes
+  P| SCEN C-whats-present: waitEvent=258 goResult=0 got=0 goErr=996
+  P| SCEN C-whats-present: buffer=''
+  P| REPORT after: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=3 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN C-whats-present: FAIL (request never completed: never dequeued or never serviced)
+  P| SCEN C-whats-present: cancelling the stuck request
+  P| SCEN C-whats-present: after cancel goResult=0 got=0 err=995
+  P| SetCommTimeouts(total-timer) ret=1 err=995
+  P| --- SCEN D-total-timer: ask=64 wait=4000ms peer=no ---
+  P| REPORT before: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=3 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN D-total-timer: ReadFile ret=0 err=997
+  P| SCEN D-total-timer: waitEvent=258 goResult=0 got=0 goErr=996
+  P| SCEN D-total-timer: buffer=''
+  P| REPORT after: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=4 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN D-total-timer: FAIL (request never completed: never dequeued or never serviced)
+  P| SCEN D-total-timer: cancelling the stuck request
+  P| SCEN D-total-timer: after cancel goResult=0 got=0 err=995
+  P| SetCommTimeouts(interval) ret=1 err=995
+  P| --- SCEN E-interval: ask=64 wait=5000ms peer=yes ---
+  P| REPORT before: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=4 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN E-interval: ReadFile ret=0 err=997
+  P|   peer sent 1 bytes
+  P| SCEN E-interval: waitEvent=258 goResult=0 got=0 goErr=996
+  P| SCEN E-interval: buffer=''
+  P| REPORT after: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=5 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN E-interval: FAIL (request never completed: never dequeued or never serviced)
+  P| SCEN E-interval: cancelling the stuck request
+  P| SCEN E-interval: after cancel goResult=0 got=0 err=995
+  P| REPORT final: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=5 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| probe-read: scenarios run=5 failures=5
+  RUN 1 EXIT=5 seconds=25.9
+
+## state after run 1
+  device: status=OK problem=CM_PROB_NONE inf=oem21.inf version=1.0.0.93
+  SERIALCOMM: \Device\00000012 -> COM3
+  loaded: wudfPid=7100 ver=1.0.0.93-98f0bcc sha256=64d1f7a02a712ab61f3d86b5288858b5ea1342ee3b9354659f9087c773e032f7
+  module: c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_0384a049a5373106\htsvsp.dll
+  wudfhost pids: 7100
+  report: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written: 19 | bytes read: 0 | interval events: 0 | total tm events: 0 | total sock events: 0 | read sock events: 0 | recv data success: 0 | read queue events: 0 | read de-queues: 5 | wait timeouts: 0 | peer disconnects: 0 | reconnects: 0 | reconnect givups: 0 | reads no transport:0 | queue drains: 0 | file cleanups: 20 | transport state: 2 | wait units: 3 | trace level: 0 |
+
+########## PROBE RUN 2  (port 7421)
+  P| probe-read: com=\\.\COM3 port=7421
+  P| listening on 127.0.0.1:7421
+  P| opened \\.\COM3 handle=00000000000000E8
+  P| SetupComm ret=1 err=0
+  P| SetCommState ret=1 err=0
+  P| SetCommTimeouts(zero) ret=1 err=87
+  P| driver configured as client -> 127.0.0.1:7421
+  P| accepted driver connection
+  P| WriteFile ret=0 err=997 (997 = pending, expected on an overlapped handle)
+  P| WriteFile completed transferred=19
+  P| REPORT after-write: wr=38 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=5 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| --- SCEN A-exact-len: ask=19 wait=5000ms peer=yes ---
+  P| REPORT before: wr=38 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=5 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN A-exact-len: ReadFile ret=0 err=997
+  P|   peer sent 19 bytes
+  P| SCEN A-exact-len: waitEvent=258 goResult=0 got=0 goErr=996
+  P| SCEN A-exact-len: buffer=''
+  P| REPORT after: wr=38 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=6 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN A-exact-len: FAIL (request never completed: never dequeued or never serviced)
+  P| SCEN A-exact-len: cancelling the stuck request
+  P| SCEN A-exact-len: after cancel goResult=0 got=0 err=995
+  P| --- SCEN B-exact-len-again: ask=12 wait=5000ms peer=yes ---
+  P| REPORT before: wr=38 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=6 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN B-exact-len-again: ReadFile ret=0 err=997
+  P|   peer sent 12 bytes
+  P| SCEN B-exact-len-again: waitEvent=258 goResult=0 got=0 goErr=996
+  P| SCEN B-exact-len-again: buffer=''
+  P| REPORT after: wr=38 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=7 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN B-exact-len-again: FAIL (request never completed: never dequeued or never serviced)
+  P| SCEN B-exact-len-again: cancelling the stuck request
+  P| SCEN B-exact-len-again: after cancel goResult=0 got=0 err=995
+  P| SetCommTimeouts(whats-present) ret=1 err=995
+  P| --- SCEN C-whats-present: ask=64 wait=5000ms peer=yes ---
+  P| REPORT before: wr=38 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=7 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN C-whats-present: ReadFile ret=0 err=997
+  P|   peer sent 5 bytes
+  P| SCEN C-whats-present: waitEvent=258 goResult=0 got=0 goErr=996
+  P| SCEN C-whats-present: buffer=''
+  P| REPORT after: wr=38 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=8 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN C-whats-present: FAIL (request never completed: never dequeued or never serviced)
+  P| SCEN C-whats-present: cancelling the stuck request
+  P| SCEN C-whats-present: after cancel goResult=0 got=0 err=995
+  P| SetCommTimeouts(total-timer) ret=1 err=995
+  P| --- SCEN D-total-timer: ask=64 wait=4000ms peer=no ---
+  P| REPORT before: wr=38 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=8 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN D-total-timer: ReadFile ret=0 err=997
+  P| SCEN D-total-timer: waitEvent=258 goResult=0 got=0 goErr=996
+  P| SCEN D-total-timer: buffer=''
+  P| REPORT after: wr=38 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=9 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN D-total-timer: FAIL (request never completed: never dequeued or never serviced)
+  P| SCEN D-total-timer: cancelling the stuck request
+  P| SCEN D-total-timer: after cancel goResult=0 got=0 err=995
+  P| SetCommTimeouts(interval) ret=1 err=995
+  P| --- SCEN E-interval: ask=64 wait=5000ms peer=yes ---
+  P| REPORT before: wr=38 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=9 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN E-interval: ReadFile ret=0 err=997
+  P|   peer sent 1 bytes
+  P| SCEN E-interval: waitEvent=258 goResult=0 got=0 goErr=996
+  P| SCEN E-interval: buffer=''
+  P| REPORT after: wr=38 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=10 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| SCEN E-interval: FAIL (request never completed: never dequeued or never serviced)
+  P| SCEN E-interval: cancelling the stuck request
+  P| SCEN E-interval: after cancel goResult=0 got=0 err=995
+  P| REPORT final: wr=38 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=10 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+  P| probe-read: scenarios run=5 failures=5
+  RUN 2 EXIT=5 seconds=25.4
+
+## state after run 2
+  device: status=OK problem=CM_PROB_NONE inf=oem21.inf version=1.0.0.93
+  SERIALCOMM: \Device\00000012 -> COM3
+  loaded: wudfPid=7100 ver=1.0.0.93-98f0bcc sha256=64d1f7a02a712ab61f3d86b5288858b5ea1342ee3b9354659f9087c773e032f7
+  module: c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_0384a049a5373106\htsvsp.dll
+  wudfhost pids: 7100
+  report: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written: 38 | bytes read: 0 | interval events: 0 | total tm events: 0 | total sock events: 0 | read sock events: 0 | recv data success: 0 | read queue events: 0 | read de-queues: 10 | wait timeouts: 0 | peer disconnects: 0 | reconnects: 0 | reconnect givups: 0 | reads no transport:0 | queue drains: 0 | file cleanups: 24 | transport state: 2 | wait units: 3 | trace level: 0 |
+
+########## RESULT
+  run 1 (port 7420): exit=5 in 25.9s
+  run 2 (port 7421): exit=5 in 25.4s
+  F8 VERDICT: FAIL -- 2 run(s) non-zero: run 1 exit=5, run 2 exit=5
+F8-VERIFY END 2026-12-22T23:07:20.4678362-05:00

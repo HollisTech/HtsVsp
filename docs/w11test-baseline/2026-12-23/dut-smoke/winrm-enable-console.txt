@@ -1,0 +1,31 @@
+onboard: staged from /c/Users/markr/localdocs/git/gitHub/VirtualSerial/scripts/dut-smoke/onboard/hermes-onboard.exe
+onboard: sha256 e36f1c231a33e59265dadc2294f8e9217697a03506d8d2c1b23fe53bf4bce6f3
+onboard: sha256 in share \e36f1c231a33e59265dadc2294f8e9217697a03506d8d2c1b23fe53bf4bce6f3
+create: [SC] CreateService SUCCESS 
+start:   SERVICE_NAME: hermes-smoke          TYPE               : 10  WIN32_OWN_PROCESS           STATE              : 2  START_PENDING                                  (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)         WIN32_EXIT_CODE    : 0  (0x0)         SERVICE_EXIT_CODE  : 0  (0x0)         CHECKPOINT         : 0x0         WAIT_HINT          : 0x2710         PID                : 3344         FLAGS              :  
+delete: [SC] DeleteService SUCCESS 
+--- smb transport: 43s stage, 19s payload, 0s wrapper exit, 22s teardown ---
+guest exit marker: ExitCode=0 
+guest start mark:  started Wed 12/23/2026  1:08:31.59 
+--- onboard.exit (wrapper) ---
+ExitCode=0
+Reason=payload-exit
+ElapsedSeconds=18.6
+ChildPid=7752
+--- guest log: \\192.168.1.33\\C$/ProgramData/hermes-smoke/winrm1.log ---
+WINRM-ENABLE start 2026-12-23T01:08:31.9553568-05:00  host=W11TEST  whoami=NT AUTHORITY\SYSTEM
+WinRM has been updated to receive requests.
+WinRM service type changed successfully. 
+WinRM service started. 
+
+WinRM has been updated for remote management.
+WinRM firewall exception enabled. 
+
+Enable-PSRemoting: ok
+LocalAccountTokenFilterPolicy: was absent now 1
+service WinRM: Running/Automatic
+listener: Listener |     Address = * |     Transport = HTTP |     Port = 5985 |     Hostname |     Enabled = true |     URLPrefix = wsman |     CertificateThumbprint |     ListeningOn = 127.0.0.1, 192.168.1.33, ::1, fe80::6587:9c47:5d62:b96b%3
+firewall: Rule Name:                            Windows Remote Management (HTTP-In); Enabled:                              Yes; Direction:                            In; Profiles:                             Domain,Private; LocalPort:                            5985; Rule Name:                            Windows Remote Management (HTTP-In); Enabled:                              Yes; Direction:                            In; Profiles:                             Public; LocalPort:                            5985
+credential: wrote C:\ProgramData\hermes-smoke\dut.pw for user dut (24 chars) -- copy it off the share and delete it
+tcp 127.0.0.1:5985 = True
+WINRM-ENABLE done

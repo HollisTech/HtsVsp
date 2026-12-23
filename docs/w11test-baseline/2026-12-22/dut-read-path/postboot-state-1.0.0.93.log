@@ -1,0 +1,66 @@
+CAPTURE START 2026-12-22T23:01:34.0255852-05:00
+host=W11TEST user=NT AUTHORITY\SYSTEM session=0 elevated=True
+
+## 0. how the guest got here (shutdown / boot attribution)
+  [System id=1074] 2026-12-22T22:56:11.2306962-05:00 :: The process C:\Windows\system32\svchost.exe (W11TEST) has initiated the shutdown of computer W11TEST on behalf of user W11TEST\dut for the following reason: Other (Planned) Reason Code: 0x80000000 Shutdown Type: shutdown
+  [System id=1074] 2026-12-22T22:51:22.1461129-05:00 :: The process C:\Windows\system32\svchost.exe (W11TEST) has initiated the shutdown of computer W11TEST on behalf of user W11TEST\dut for the following reason: Other (Planned) Reason Code: 0x80000000 Shutdown Type: shutdown
+  [System id=1074] 2026-12-22T22:16:04.6546622-05:00 :: The process C:\Windows\system32\svchost.exe (W11TEST) has initiated the shutdown of computer W11TEST on behalf of user W11TEST\dut for the following reason: Other (Planned) Reason Code: 0x80000000 Shutdown Type: shutdown
+  [System id=6006] 2026-12-22T22:56:48.0638114-05:00 :: The Event log service was stopped.
+  [System id=6006] 2026-12-22T22:51:55.0747708-05:00 :: The Event log service was stopped.
+  [System id=6006] 2026-12-22T22:16:38.1374659-05:00 :: The Event log service was stopped.
+  [System id=6005] 2026-12-22T22:58:45.0616153-05:00 :: The Event log service was started.
+  [System id=6005] 2026-12-22T22:54:00.8906200-05:00 :: The Event log service was started.
+  [System id=6005] 2026-12-22T22:24:02.5832909-05:00 :: The Event log service was started.
+
+## 0b. SMB server / shares (all guest access used to ride on C$)
+  LanmanServer = Running
+  AutoShareWks =    AutoShareServer = 
+  share: ADMIN$ -> C:\Windows special=True
+  share: C$ -> C:\ special=True
+  share: IPC$ ->  special=True
+  share: network -> C:\network special=False
+
+## 1. boot / uptime
+System(pid 4) start   = 2026-12-22T22:58:03.9782305-05:00
+Win32_OS.LastBootUp   = 12/22/2026 22:57:57
+OS build              = 22631.7711
+LastBootUpTime event  = 12/22/2026 22:58:45
+
+## 2. pending-reboot indicators (F10)
+HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending         exists=False
+HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired        exists=False
+HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\PendingFileRenameOperations              exists=False
+PendingFileRenameOperations entries = 0
+
+## 3. device state
+Status        = OK  Problem=CM_PROB_NONE  Class=Ports  Friendly=HTS Virtual Serial Port (COM3)
+DEVPKEY_Device_DriverVersion       = 1.0.0.93
+DEVPKEY_Device_DriverInfPath       = oem21.inf
+DEVPKEY_Device_DriverDate          = 12/21/2026 7:00:00 PM
+DEVPKEY_Device_DriverProvider      = Hollis Technology Solutions
+
+## 4. SERIALCOMM
+  \Device\00000012 -> COM3
+
+## 5. loaded module (version AND hash -- a version alone can lie, F10)
+  pid=7100 path=c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_0384a049a5373106\htsvsp.dll
+    FileVersion=1.0.0.93-98f0bcc  ProductVersion=1.0.0.93
+    sha256=64d1f7a02a712ab61f3d86b5288858b5ea1342ee3b9354659f9087c773e032f7
+  WUDFHost pid=7100 start=2026-12-22T23:03:20.5175642-05:00
+
+## 6. driver store packages for htsvsp
+  Published Name:     oem21.inf | Original Name:      htsvsp.inf | Provider Name:      Hollis Technology Solutions | Class Name:         Ports | Class GUID:         {4d36e978-e325-11ce-bfc1-08002be10318} | Driver Version:     12/22/2026 1.0.0.93 | Signer Name:        WDKTestCert markr,132566029814813837
+  Published Name:     oem16.inf | Original Name:      htsvsp.inf | Provider Name:      Hollis Technology Solutions | Class Name:         Ports | Class GUID:         {4d36e978-e325-11ce-bfc1-08002be10318} | Driver Version:     12/22/2026 1.0.0.86 | Signer Name:        WDKTestCert markr,132566029814813837
+  Published Name:     oem20.inf | Original Name:      htsvsp.inf | Provider Name:      Hollis Technology Solutions | Class Name:         Ports | Class GUID:         {4d36e978-e325-11ce-bfc1-08002be10318} | Driver Version:     12/22/2026 1.0.0.92 | Signer Name:        WDKTestCert markr,132566029814813837
+  Published Name:     oem15.inf | Original Name:      htsvsp.inf | Provider Name:      Hollis Technology Solutions | Class Name:         Ports | Class GUID:         {4d36e978-e325-11ce-bfc1-08002be10318} | Driver Version:     12/22/2026 1.0.0.85 | Signer Name:        WDKTestCert markr,132566029814813837
+  Published Name:     oem12.inf | Original Name:      htsvsp.inf | Provider Name:      Hollis Technology Solutions | Class Name:         Ports | Class GUID:         {4d36e978-e325-11ce-bfc1-08002be10318} | Driver Version:     07/31/2026 14.37.31.176 | Signer Name:        WDKTestCert markr,132566029814813837
+  Published Name:     oem14.inf | Original Name:      htsvsp.inf | Provider Name:      Hollis Technology Solutions | Class Name:         Ports | Class GUID:         {4d36e978-e325-11ce-bfc1-08002be10318} | Driver Version:     12/22/2026 1.0.0.84 | Signer Name:        WDKTestCert markr,132566029814813837
+  Published Name:     oem19.inf | Original Name:      htsvsp.inf | Provider Name:      Hollis Technology Solutions | Class Name:         Ports | Class GUID:         {4d36e978-e325-11ce-bfc1-08002be10318} | Driver Version:     12/22/2026 1.0.0.90 | Signer Name:        WDKTestCert markr,132566029814813837
+  Published Name:     oem18.inf | Original Name:      htsvsp.inf | Provider Name:      Hollis Technology Solutions | Class Name:         Ports | Class GUID:         {4d36e978-e325-11ce-bfc1-08002be10318} | Driver Version:     12/22/2026 1.0.0.89 | Signer Name:        WDKTestCert markr,132566029814813837
+  Published Name:     oem17.inf | Original Name:      htsvsp.inf | Provider Name:      Hollis Technology Solutions | Class Name:         Ports | Class GUID:         {4d36e978-e325-11ce-bfc1-08002be10318} | Driver Version:     12/22/2026 1.0.0.88 | Signer Name:        WDKTestCert markr,132566029814813837
+
+## 7. vspControl --listDevices / --report
+  listDevices: COM3
+  report     : found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | DeviceIoControl IOCTL_HTSVSP_REPORT failed error 1784
+
+CAPTURE END 2026-12-22T23:03:27.0709832-05:00

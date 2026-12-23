@@ -1,0 +1,125 @@
+--- create ---
+[SC] CreateService SUCCESS
+--- start ---
+
+SERVICE_NAME: hermes-smoke 
+        TYPE               : 10  WIN32_OWN_PROCESS  
+        STATE              : 2  START_PENDING 
+                                (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)
+        WIN32_EXIT_CODE    : 0  (0x0)
+        SERVICE_EXIT_CODE  : 0  (0x0)
+        CHECKPOINT         : 0x0
+        WAIT_HINT          : 0x0
+        PID                : 8188
+        FLAGS              : 
+--- guest wall clock: 398s ---
+exit marker: ExitCode=0 
+--- guest log ---
+DIAG4 START 2026-12-22T21:31:50.4490668-05:00  user=NT AUTHORITY\SYSTEM
+
+########## T1-install-91  install 1.0.0.91 (fix + trace) and prove it is loaded
+  pnputil: Microsoft PnP Utility |  | Adding driver package:  htsvsp.inf | Driver package added successfully. | Published Name:         oem20.inf | System reboot is needed to complete install operations! |  | Total driver packages:  1 | Added driver packages:  1 | System reboot is needed to complete install operations!
+  pnputil /restart-device :: Microsoft PnP Utility |  | Failed to restart device:  ROOT\PORTS\0000 | Device is pending system reboot to complete a previous operation. |  | This command is not supported on this OS product.
+  device OK + COM3 after 0.5s
+  active version=1.0.0.91
+  loaded pid=5612 ver=1.0.0.90-14f7ecb
+
+[T1-install-91] ok  8s
+
+########## T2-smoke-pattern  configure via vspControl.exe (separate process), then native overlapped read
+  pnputil /restart-device :: Microsoft PnP Utility |  | Failed to restart device:  ROOT\PORTS\0000 | Device is pending system reboot to complete a previous operation. |  | This command is not supported on this OS product.
+  device OK + COM3 after 0.5s
+  trace: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | trace log level set to 3
+  report before: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     34 | bytes read:        0 | interval events:   0 | total tm events:   0 | total sock events: 0 | read sock events:  0 | recv data success: 0 | read queue events: 0 | read de-queues:    1 | wait timeouts:     0 | wait units:        3 | trace level:       3
+  COM3 handle=2776
+  vspControl --client exit=0 :: found htsvsp at \\.\COM3 | htsvsp at \\.\COM3 configured
+  accepted 127.0.0.1:52164
+  WriteFile ret=False err=997
+  ==== after-write : diag log at 0 lines ====
+  ReadFile ret=False err=997
+  waitEvent=258 goResult=False got=0 err=996
+EXCEPTION: read never completed with the vspControl configure pattern
+[T2-smoke-pattern] FAILED  7.2s
+
+########## T3-c-probe-pattern  configure in-process (probe-read.exe), same read
+probe-read: com=\\.\COM3 port=7406
+listening on 127.0.0.1:7406
+opened \\.\COM3 handle=00000000000000E8
+SetupComm ret=1 err=0
+SetCommState ret=1 err=0
+SetCommTimeouts(zero) ret=1 err=87
+driver configured as client -> 127.0.0.1:7406
+accepted driver connection
+WriteFile ret=0 err=997 (997 = pending, expected on an overlapped handle)
+WriteFile completed transferred=19
+REPORT after-write: wr=70 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+--- SCEN A-exact-len: ask=19 wait=5000ms peer=yes ---
+SCEN A-exact-len: ReadFile ret=0 err=997
+  peer sent 19 bytes
+SCEN A-exact-len: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN A-exact-len: buffer=''
+REPORT after: wr=70 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=3 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN A-exact-len: FAIL (request never completed: never dequeued or never serviced)
+SCEN A-exact-len: cancelling the stuck request
+SCEN A-exact-len: after cancel goResult=0 got=0 err=995
+--- SCEN B-exact-len-again: ask=12 wait=5000ms peer=yes ---
+SCEN B-exact-len-again: ReadFile ret=0 err=997
+  peer sent 12 bytes
+SCEN B-exact-len-again: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN B-exact-len-again: buffer=''
+REPORT after: wr=70 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=4 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN B-exact-len-again: FAIL (request never completed: never dequeued or never serviced)
+SCEN B-exact-len-again: cancelling the stuck request
+SCEN B-exact-len-again: after cancel goResult=0 got=0 err=995
+SetCommTimeouts(whats-present) ret=1 err=995
+--- SCEN C-whats-present: ask=64 wait=5000ms peer=yes ---
+SCEN C-whats-present: ReadFile ret=0 err=997
+  peer sent 5 bytes
+SCEN C-whats-present: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN C-whats-present: buffer=''
+REPORT after: wr=70 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=5 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN C-whats-present: FAIL (request never completed: never dequeued or never serviced)
+SCEN C-whats-present: cancelling the stuck request
+SCEN C-whats-present: after cancel goResult=0 got=0 err=995
+SetCommTimeouts(total-timer) ret=1 err=995
+--- SCEN D-total-timer: ask=64 wait=4000ms peer=no ---
+SCEN D-total-timer: ReadFile ret=0 err=997
+SCEN D-total-timer: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN D-total-timer: buffer=''
+REPORT after: wr=70 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=6 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN D-total-timer: FAIL (request never completed: never dequeued or never serviced)
+SCEN D-total-timer: cancelling the stuck request
+SCEN D-total-timer: after cancel goResult=0 got=0 err=995
+SetCommTimeouts(interval) ret=1 err=995
+--- SCEN E-interval: ask=64 wait=5000ms peer=yes ---
+SCEN E-interval: ReadFile ret=0 err=997
+  peer sent 1 bytes
+SCEN E-interval: waitEvent=258 goResult=0 got=0 goErr=996
+SCEN E-interval: buffer=''
+REPORT after: wr=70 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=7 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+SCEN E-interval: FAIL (request never completed: never dequeued or never serviced)
+SCEN E-interval: cancelling the stuck request
+SCEN E-interval: after cancel goResult=0 got=0 err=995
+REPORT final: wr=70 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=7 waitTo=0 intEv=0 totEv=0 units=3 trace=3
+probe-read: scenarios run=5 failures=5
+  probe exit=5
+  report after: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     70 | bytes read:        0 | interval events:   0 | total tm events:   0 | total sock events: 0 | read sock events:  0 | recv data success: 0 | read queue events: 0 | read de-queues:    7 | wait timeouts:     0 | wait units:        3 | trace level:       3
+  (no diag log)
+EXCEPTION: probe-read exit 5
+[T3-c-probe-pattern] FAILED  25.4s
+
+########## T4-teardown  trace 0, archive the log
+  trace: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | trace log level set to 0
+  final report: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     70 | bytes read:        0 | interval events:   0 | total tm events:   0 | total sock events: 0 | read sock events:  0 | recv data success: 0 | read queue events: 0 | read de-queues:    7 | wait timeouts:     0 | wait units:        3 | trace level:       0
+
+[T4-teardown] ok  0.1s
+
+================ SUMMARY ================
+id                  pass
+--                  ----
+T1-install-91       True
+T2-smoke-pattern   False
+T3-c-probe-pattern False
+T4-teardown         True
+--- teardown ---
+done

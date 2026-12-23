@@ -1,0 +1,165 @@
+﻿{
+    "tag":  "p0-p1",
+    "collectedAt":  "2026-12-22T23:54:35.1745596-05:00",
+    "deviceReset":  {
+                        "status":  "ok",
+                        "restartDevice":  "Microsoft PnP Utility /  / Restarting device:         ROOT\\PORTS\\0000 / Device restarted successfully.",
+                        "ready":  true
+                    },
+    "dut":  {
+                "comPort":  "COM3",
+                "comNumber":  3,
+                "deviceInstance":  "ROOT\\PORTS\\0000",
+                "deviceStatus":  "OK",
+                "wudfHostPid":  7148,
+                "modulePath":  "c:\\windows\\system32\\driverstore\\filerepository\\htsvsp.inf_amd64_5f0308770986c2e5\\htsvsp.dll",
+                "moduleFileVersion":  "1.0.0.97-2af6569",
+                "moduleSha256":  "E1AC92D7765EE2089DBC79120E2AE5358D8608624B92A3CEC24D20C0F07A3C78",
+                "powerPlan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+                "osBuild":  "22631",
+                "osUBR":  7711,
+                "reportBefore":  "found htsvsp at \\\\.\\COM3 | found htsvsp at \\\\.\\COM3 | bytes written:     0 | bytes read:        0 | interval events:   0 | total tm events:   0 | total sock events: 0 | read sock events:  0 | recv data success: 0 | read queue events: 0 | read de-queues:    0 | wait timeouts:     0 | peer disconnects:  0 | reconnects:        0 | reconnect givups:  0 | reads no transport:0 | queue drains:      0 | file cleanups:     2 | transport state:   0 | wait units:        3 | trace level:       0"
+            },
+    "phase":  {
+                  "ttfb4k":  [
+                                 {
+                                     "rep":  1,
+                                     "bytes":  4096,
+                                     "ttfbMs":  0.045,
+                                     "socketWriteMs":  0.132,
+                                     "identical":  true
+                                 },
+                                 {
+                                     "rep":  2,
+                                     "bytes":  4096,
+                                     "ttfbMs":  0.028,
+                                     "socketWriteMs":  0.148,
+                                     "identical":  true
+                                 },
+                                 {
+                                     "rep":  3,
+                                     "bytes":  4096,
+                                     "ttfbMs":  0.045,
+                                     "socketWriteMs":  0.132,
+                                     "identical":  true
+                                 },
+                                 {
+                                     "rep":  4,
+                                     "bytes":  4096,
+                                     "ttfbMs":  0.026,
+                                     "socketWriteMs":  0.139,
+                                     "identical":  true
+                                 },
+                                 {
+                                     "rep":  5,
+                                     "bytes":  4096,
+                                     "ttfbMs":  0.034,
+                                     "socketWriteMs":  0.136,
+                                     "identical":  true
+                                 },
+                                 {
+                                     "rep":  6,
+                                     "bytes":  4096,
+                                     "ttfbMs":  0.028,
+                                     "socketWriteMs":  0.118,
+                                     "identical":  true
+                                 },
+                                 {
+                                     "rep":  7,
+                                     "bytes":  4096,
+                                     "ttfbMs":  0.042,
+                                     "socketWriteMs":  0.171,
+                                     "identical":  true
+                                 },
+                                 {
+                                     "rep":  8,
+                                     "bytes":  4096,
+                                     "ttfbMs":  0.025,
+                                     "socketWriteMs":  0.125,
+                                     "identical":  true
+                                 },
+                                 {
+                                     "rep":  9,
+                                     "bytes":  4096,
+                                     "ttfbMs":  0.028,
+                                     "socketWriteMs":  0.122,
+                                     "identical":  true
+                                 },
+                                 {
+                                     "rep":  10,
+                                     "bytes":  4096,
+                                     "ttfbMs":  0.053,
+                                     "socketWriteMs":  0.13,
+                                     "identical":  true
+                                 }
+                             ],
+                  "idleCpu":  {
+                                  "label":  "idle-transport-up-no-read-pending",
+                                  "windowSec":  30.003,
+                                  "cpuSec":  0,
+                                  "percentOfOneCore":  0
+                              },
+                  "pendingReadCpu":  {
+                                         "label":  "one-read-pending",
+                                         "windowSec":  30.001,
+                                         "cpuSec":  0,
+                                         "percentOfOneCore":  0
+                                     },
+                  "status":  "ok",
+                  "events":  [
+
+                             ],
+                  "configure":  "found htsvsp at \\\\.\\COM3\r\nhtsvsp at \\\\.\\COM3 configured",
+                  "peer":  "127.0.0.1:49736",
+                  "warmup":  {
+                                 "bytes":  4096,
+                                 "ms":  15.499
+                             },
+                  "pendingReadCompleted":  {
+                                               "completed":  true,
+                                               "bytes":  0,
+                                               "ms":  0.047
+                                           }
+              },
+    "reportAfter":  "found htsvsp at \\\\.\\COM3 | found htsvsp at \\\\.\\COM3 | bytes written:     17 | bytes read:        45075 | interval events:   0 | total tm events:   0 | total sock events: 12 | read sock events:  12 | recv data success: 12 | read queue events: 13 | read de-queues:    13 | wait timeouts:     1 | peer disconnects:  0 | reconnects:        0 | reconnect givups:  0 | reads no transport:0 | queue drains:      0 | file cleanups:     19 | transport state:   0 | wait units:        3 | trace level:       0",
+    "summary":  {
+                    "ttfb4k":  {
+                                   "n":  10,
+                                   "values":  [
+                                                  0.025,
+                                                  0.026,
+                                                  0.028,
+                                                  0.028,
+                                                  0.028,
+                                                  0.034,
+                                                  0.042,
+                                                  0.045,
+                                                  0.045,
+                                                  0.053
+                                              ],
+                                   "min":  0.025,
+                                   "max":  0.053,
+                                   "median":  0.031,
+                                   "spread":  0.028,
+                                   "spreadPctOfMedian":  90.32,
+                                   "mean":  0.0354,
+                                   "p50":  0.028,
+                                   "p95":  0.053,
+                                   "p99":  0.053
+                               },
+                    "ttfb4kAllIdentical":  true,
+                    "idleCpu":  {
+                                    "label":  "idle-transport-up-no-read-pending",
+                                    "windowSec":  30.003,
+                                    "cpuSec":  0,
+                                    "percentOfOneCore":  0
+                                },
+                    "pendingReadCpu":  {
+                                           "label":  "one-read-pending",
+                                           "windowSec":  30.001,
+                                           "cpuSec":  0,
+                                           "percentOfOneCore":  0
+                                       },
+                    "status":  "ok"
+                }
+}

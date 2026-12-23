@@ -1,0 +1,420 @@
+BUILD93 START 2026-12-22T22:45:16.6936258-05:00
+host=W11TEST user=NT AUTHORITY\SYSTEM session=0
+
+## pre-install
+  devnode: status=OK problem=CM_PROB_NONE inf=oem20.inf version=1.0.0.92
+  loaded: pid=5272 ver=1.0.0.92-14f7ecb sha256=9117f232235f8e79c7a438515254695d2799faad43e8260f11e671346b5649ca
+  module: c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_2ca4463e0ce44c4e\htsvsp.dll
+  SERIALCOMM: \Device\00000012 -> COM3
+
+## staged package in C:\ProgramData\hermes-t8ec\package
+  HtsVsp.dll         143184 bytes sha256=64d1f7a02a712ab61f3d86b5288858b5ea1342ee3b9354659f9087c773e032f7
+  htsvsp.inf           6274 bytes sha256=ed9750003f3719b49beafb2fc7189a27a446ac89197d217639466c488c4a9311
+  htsvsp.cat           2547 bytes sha256=6f7e8e92740ee2a19fa295dc45390e4ead94e5d7fd00e7e63cfbd95de40d28c7
+  vspControl.exe     475136 bytes sha256=239ced271e23c53445361d0f7bac3f1289c23117ec9f5a4f6229053cddafb128
+
+## install: pnputil /add-driver htsvsp.inf /install
+  pnputil exit=0
+  pn| Microsoft PnP Utility
+  pn| Adding driver package:  htsvsp.inf
+  pn| Driver package added successfully.
+  pn| Published Name:         oem21.inf
+  pn| Driver package installed on device: ROOT\PORTS\0000
+  pn| Total driver packages:  1
+  pn| Added driver packages:  1
+  install verdict: GENUINE INSTALL (exit 0)
+
+## post-install
+  devnode: status=OK problem=CM_PROB_NONE inf=oem21.inf version=1.0.0.93
+  loaded: pid=7788 ver=1.0.0.93-98f0bcc sha256=64d1f7a02a712ab61f3d86b5288858b5ea1342ee3b9354659f9087c773e032f7
+  module: c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_0384a049a5373106\htsvsp.dll
+  SERIALCOMM: \Device\00000012 -> COM3
+  LOADED-MATCH: yes -- the running module is 1.0.0.93 (sha256 64d1f7a02a712ab61f3d86b5288858b5ea1342ee3b9354659f9087c773e032f7)
+
+## smoke payload (13 checks, DUT-11 gates the TCP->COM read)
+  smoke exit=0 seconds=29.7
+  S| SMOKE START 2026-12-22T22:45:25.8089657-05:00  host=W11TEST  user=NT AUTHORITY\SYSTEM
+  S| PkgDir=C:\ProgramData\hermes-t8ec\package  Port=7401
+  S| 
+  S| ===== STAGE 0-pre-state  (0 s since previous stage) =====
+  S| --- pre: store blocks mentioning htsvsp / this provider ---
+  S| Published Name:     oem8.inf
+  S| Published Name:     oem7.inf
+  S| Published Name:     oem21.inf
+  S| Original Name:      htsvsp.inf
+  S| Provider Name:      Hollis Technology Solutions
+  S| Published Name:     oem16.inf
+  S| Original Name:      htsvsp.inf
+  S| Provider Name:      Hollis Technology Solutions
+  S| Published Name:     oem20.inf
+  S| Original Name:      htsvsp.inf
+  S| Provider Name:      Hollis Technology Solutions
+  S| Published Name:     oem15.inf
+  S| Original Name:      htsvsp.inf
+  S| Provider Name:      Hollis Technology Solutions
+  S| Published Name:     oem12.inf
+  S| Original Name:      htsvsp.inf
+  S| Provider Name:      Hollis Technology Solutions
+  S| Published Name:     oem14.inf
+  S| Original Name:      htsvsp.inf
+  S| Provider Name:      Hollis Technology Solutions
+  S| Published Name:     oem19.inf
+  S| Original Name:      htsvsp.inf
+  S| Provider Name:      Hollis Technology Solutions
+  S| Published Name:     oem18.inf
+  S| Original Name:      htsvsp.inf
+  S| Provider Name:      Hollis Technology Solutions
+  S| Published Name:     oem17.inf
+  S| Original Name:      htsvsp.inf
+  S| Provider Name:      Hollis Technology Solutions
+  S| Published Name:     oem5.inf
+  S| Published Name:     oem6.inf
+  S| Published Name:     oem9.inf
+  S| Published Name:     oem13.inf
+  S| Published Name:     oem1.inf
+  S| Provider Name:      Hollis Technology Solutions
+  S| Published Name:     oem3.inf
+  S| Provider Name:      Hollis Technology Solutions
+  S| Published Name:     oem2.inf
+  S| Provider Name:      Hollis Technology Solutions
+  S| Published Name:     oem4.inf
+  S| Provider Name:      Hollis Technology Solutions
+  S| Published Name:     oem10.inf
+  S| Provider Name:      Hollis Technology Solutions
+  S| Published Name:     oem11.inf
+  S| Published Name:     oem0.inf
+  S| --- pre: HtsVsp devices ---
+  S| InstanceId      Status      Problem Class FriendlyName                  
+  S| ----------      ------      ------- ----- ------------                  
+  S| ROOT\PORTS\0000 OK     CM_PROB_NONE Ports HTS Virtual Serial Port (COM3)
+  S| --- pre: SERIALCOMM ---
+  S| \Device\00000012 : COM3
+  S| --- pre: WUDFHost pids: 7788 ---
+  S| --- pre: store entries total: 22 ---
+  S| [PASS] DUT-01  host runs as SYSTEM in session 0 with an unfiltered admin token
+  S|        whoami=NT AUTHORITY\SYSTEM session=0 admin=True
+  S| [PASS] DUT-02  staged package present and hashable on the DUT
+  S|        HtsVsp.dll         143184 bytes  sha256=64d1f7a02a712ab61f3d86b5288858b5ea1342ee3b9354659f9087c773e032f7
+  S|        htsvsp.inf           6274 bytes  sha256=ed9750003f3719b49beafb2fc7189a27a446ac89197d217639466c488c4a9311
+  S|        htsvsp.cat           2547 bytes  sha256=6f7e8e92740ee2a19fa295dc45390e4ead94e5d7fd00e7e63cfbd95de40d28c7
+  S|        vspControl.exe     475136 bytes  sha256=239ced271e23c53445361d0f7bac3f1289c23117ec9f5a4f6229053cddafb128
+  S| 
+  S| ===== STAGE 1-install  (11.6 s since previous stage) =====
+  S| expected driver version from the staged INF: 1.0.0.93
+  S| pnputil /add-driver ... /install  exit=259
+  S| Microsoft PnP Utility
+  S| 
+  S| Adding driver package:  htsvsp.inf
+  S| Driver package added successfully. (Already exists in the system)
+  S| Published Name:         oem21.inf
+  S| Driver package is up-to-date on device: ROOT\PORTS\0000
+  S| 
+  S| Total driver packages:  1
+  S| Added driver packages:  0
+  S| [PASS] DUT-03  pnputil /add-driver htsvsp.inf /install succeeds (259 = same package already staged)
+  S|        Microsoft PnP Utility
+  S|        
+  S|        Adding driver package:  htsvsp.inf
+  S|        Driver package added successfully. (Already exists in the system)
+  S|        Published Name:         oem21.inf
+  S|        Driver package is up-to-date on device: ROOT\PORTS\0000
+  S|        
+  S|        Total driver packages:  1
+  S|        Added driver packages:  0
+  S|        note: exit 259 -- this exact package is already in the store (re-run is idempotent)
+  S| --- store entries for htsvsp.inf ---
+  S| Published Version      Date      
+  S| --------- -------      ----      
+  S| oem21.inf 1.0.0.93     12/22/2026
+  S| oem16.inf 1.0.0.86     12/22/2026
+  S| oem20.inf 1.0.0.92     12/22/2026
+  S| oem15.inf 1.0.0.85     12/22/2026
+  S| oem12.inf 14.37.31.176 07/31/2026
+  S| oem14.inf 1.0.0.84     12/22/2026
+  S| oem19.inf 1.0.0.90     12/22/2026
+  S| oem18.inf 1.0.0.89     12/22/2026
+  S| oem17.inf 1.0.0.88     12/22/2026
+  S| [PASS] DUT-04  the package is in the driver store under an oemNN.inf at the staged version
+  S|        Published Version      Date      
+  S|        --------- -------      ----      
+  S|        oem21.inf 1.0.0.93     12/22/2026
+  S|        oem16.inf 1.0.0.86     12/22/2026
+  S|        oem20.inf 1.0.0.92     12/22/2026
+  S|        oem15.inf 1.0.0.85     12/22/2026
+  S|        oem12.inf 14.37.31.176 07/31/2026
+  S|        oem14.inf 1.0.0.84     12/22/2026
+  S|        oem19.inf 1.0.0.90     12/22/2026
+  S|        oem18.inf 1.0.0.89     12/22/2026
+  S|        oem17.inf 1.0.0.88     12/22/2026
+  S| 
+  S| ===== STAGE 2-load-verify  (0.6 s since previous stage) =====
+  S| --- devices (hardware id UMDF\HtsVsp) ---
+  S| InstanceId      Status      Problem Class FriendlyName                  
+  S| ----------      ------      ------- ----- ------------                  
+  S| ROOT\PORTS\0000 OK     CM_PROB_NONE Ports HTS Virtual Serial Port (COM3)
+  S| picked instance: ROOT\PORTS\0000
+  S| [PASS] DUT-05  a HtsVsp device is present, Started, problem code 0
+  S|        InstanceId      Status      Problem FriendlyName                  
+  S|        ----------      ------      ------- ------------                  
+  S|        ROOT\PORTS\0000 OK     CM_PROB_NONE HTS Virtual Serial Port (COM3)
+  S| active driver: inf=oem21.inf version=1.0.0.93 date=12/21/2026 19:00:00
+  S| [PASS] DUT-06  the device is running the package just installed
+  S|        inf=oem21.inf version=1.0.0.93 date=12/21/2026 19:00:00 (expected 1.0.0.93)
+  S| --- SERIALCOMM after install ---
+  S| \Device\00000012 : COM3
+  S| COM port assigned: COM3 (number 3)
+  S| [PASS] DUT-07  a COM port is assigned and registered in HARDWARE\DEVICEMAP\SERIALCOMM
+  S|        \Device\00000012 : COM3
+  S| --- WUDFHost processes ---
+  S| Id ProcessName HandleCount
+  S|   -- ----------- -----------
+  S| 7788 WUDFHost            252
+  S| --- HtsVsp.dll loaded in ---
+  S| Pid Module     Path                                                                                        FileVersion
+  S|  --- ------     ----                                                                                        -----------
+  S| 7788 htsvsp.dll c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_0384a049a5373106\htsvsp.dll 1.0.0.93...
+  S| [PASS] DUT-08  HtsVsp.dll is loaded inside a WUDFHost.exe at the staged version
+  S|        Pid Module     Path                                                                                        FileVersion
+  S|         --- ------     ----                                                                                        -----------
+  S|        7788 htsvsp.dll c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_0384a049a5373106\htsvsp.dll 1.0.0.93...
+  S| 
+  S| ===== STAGE 3-exercise  (10.7 s since previous stage) =====
+  S| vspControl --listDevices (exit=0)
+  S| COM3
+  S| [PASS] DUT-09  device enumeration through vspControl works
+  S|        COM3
+  S| vspControl --report #1 (exit=0)
+  S| found htsvsp at \\.\COM3
+  S| found htsvsp at \\.\COM3
+  S| bytes written:     0
+  S| bytes read:        0
+  S| interval events:   0
+  S| total tm events:   0
+  S| total sock events: 0
+  S| read sock events:  0
+  S| recv data success: 0
+  S| read queue events: 0
+  S| read de-queues:    0
+  S| wait timeouts:     0
+  S| peer disconnects:  0
+  S| reconnects:        0
+  S| reconnect givups:  0
+  S| reads no transport:0
+  S| queue drains:      0
+  S| file cleanups:     2
+  S| transport state:   0
+  S| wait units:        3
+  S| trace level:       0
+  S| [PASS] DUT-10  IOCTL_HTSVSP_REPORT round-trip returns the driver's counters
+  S|        found htsvsp at \\.\COM3
+  S|        found htsvsp at \\.\COM3
+  S|        bytes written:     0
+  S|        bytes read:        0
+  S|        interval events:   0
+  S|        total tm events:   0
+  S|        total sock events: 0
+  S|        read sock events:  0
+  S|        recv data success: 0
+  S|        read queue events: 0
+  S|        read de-queues:    0
+  S|        wait timeouts:     0
+  S|        peer disconnects:  0
+  S|        reconnects:        0
+  S|        reconnect givups:  0
+  S|        reads no transport:0
+  S|        queue drains:      0
+  S|        file cleanups:     2
+  S|        transport state:   0
+  S|        wait units:        3
+  S|        trace level:       0
+  S|   [11.1] binding loopback listener on 127.0.0.1:7401
+  S|   [11.2] opened \\.\COM3 overlapped (handle 2852)
+  S|   [11.3] vspControl --client --port 7401 --ipaddress 127.0.0.1 --selectPort 3
+  S|   [11.3] configure exit=0 :: found htsvsp at \\.\COM3 / htsvsp at \\.\COM3 configured
+  S|   [11.4] accepted driver connection from 127.0.0.1:53220
+  S|   [11.5] WriteFile returned=False err=997 for 17 bytes
+  S|   [11.5] WriteFile completed asynchronously, transferred=17
+  S|   [11.5] COM->TCP : sent 'SMOKE-UP-c6248458' received 'SMOKE-UP-c6248458' (n=17)
+  S|   [11.6] ReadFile issued for 19 bytes (returned=False err=997)
+  S|   [11.6] TCP->COM : sent 'SMOKE-DOWN-92349c5f' received 'SMOKE-DOWN-92349c5f' (m=19)
+  S|   [11.7] TCP->COM read probe: PASS: 'SMOKE-DOWN-92349c5f' round-tripped back through the COM side
+  S| [PASS] DUT-11  bytes round-trip COM <-> TCP loopback through the driver
+  S| vspControl --report #2 (exit=0)
+  S| found htsvsp at \\.\COM3
+  S| found htsvsp at \\.\COM3
+  S| bytes written:     17
+  S| bytes read:        19
+  S| interval events:   0
+  S| total tm events:   0
+  S| total sock events: 1
+  S| read sock events:  1
+  S| recv data success: 1
+  S| read queue events: 1
+  S| read de-queues:    1
+  S| wait timeouts:     0
+  S| peer disconnects:  0
+  S| reconnects:        0
+  S| reconnect givups:  0
+  S| reads no transport:0
+  S| queue drains:      0
+  S| file cleanups:     8
+  S| transport state:   2
+  S| wait units:        3
+  S| trace level:       0
+  S| [PASS] DUT-12  driver counters show the traffic that went through the driver
+  S|        found htsvsp at \\.\COM3
+  S|        found htsvsp at \\.\COM3
+  S|        bytes written:     17
+  S|        bytes read:        19
+  S|        interval events:   0
+  S|        total tm events:   0
+  S|        total sock events: 1
+  S|        read sock events:  1
+  S|        recv data success: 1
+  S|        read queue events: 1
+  S|        read de-queues:    1
+  S|        wait timeouts:     0
+  S|        peer disconnects:  0
+  S|        reconnects:        0
+  S|        reconnect givups:  0
+  S|        reads no transport:0
+  S|        queue drains:      0
+  S|        file cleanups:     8
+  S|        transport state:   2
+  S|        wait units:        3
+  S|        trace level:       0
+  S|        bytesWritten=17 bytesRead=19  (read probe: PASS: 'SMOKE-DOWN-92349c5f' round-tripped back through the COM side)
+  S| vspControl --stop (exit=0)
+  S| found htsvsp at \\.\COM3
+  S| connections closed
+  S| 
+  S| ===== STAGE 4-eventlog  (1.4 s since previous stage) =====
+  S| eventlog Microsoft-Windows-DriverFrameworks-UserMode/Operational : No events were found that match the specified selection criteria.
+  S| --- driver-related events since 22:45:25 ---
+  S| TimeCreated               Id ProviderName                                Msg                                           
+  S| -----------               -- ------------                                ---                                           
+  S| 12/22/2026 10:45:22 PM 10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                          {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                          upgraded.  It requires framework version      
+  S|                                                                          2.33.0 or higher.                             
+  S| 12/22/2026 10:23:23 PM 10118 Microsoft-Windows-DriverFrameworks-UserMode UMDF reflector is unable to connect to        
+  S|                                                                          service control manager (SCM). This is        
+  S|                                                                          expected during boot, when SCM has not        
+  S|                                                                          started yet. Will retry when it starts.       
+  S| 12/22/2026 9:42:48 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                          {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                          upgraded.  It requires framework version      
+  S|                                                                          2.33.0 or higher.                             
+  S| 12/22/2026 9:42:41 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                          {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                          upgraded.  It requires framework version      
+  S|                                                                          2.33.0 or higher.                             
+  S| 12/22/2026 9:31:51 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                          {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                          upgraded.  It requires framework version      
+  S|                                                                          2.33.0 or higher.                             
+  S| 12/22/2026 9:16:04 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                          {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                          upgraded.  It requires framework version      
+  S|                                                                          2.33.0 or higher.                             
+  S| 12/22/2026 9:10:52 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                          {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                          upgraded.  It requires framework version      
+  S|                                                                          2.33.0 or higher.                             
+  S| 12/22/2026 9:05:24 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                          {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                          upgraded.  It requires framework version      
+  S|                                                                          2.33.0 or higher.                             
+  S| 12/22/2026 8:53:11 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                          {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                          upgraded.  It requires framework version      
+  S|                                                                          2.33.0 or higher.                             
+  S| 12/22/2026 8:41:43 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                          {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                          upgraded.  It requires framework version      
+  S|                                                                          2.33.0 or higher.                             
+  S| 12/22/2026 7:58:02 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                          {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                          upgraded.  It requires framework version      
+  S|                                                                          2.33.0 or higher.                             
+  S| 12/22/2026 6:27:22 PM  10118 Microsoft-Windows-DriverFrameworks-UserMode UMDF reflector is unable to connect to        
+  S|                                                                          service control manager (SCM). This is        
+  S|                                                                          expected during boot, when SCM has not        
+  S|                                                                          started yet. Will retry when it starts.
+  S| [PASS] DUT-13  the event log records this driver load
+  S|        TimeCreated               Id ProviderName                                Msg                                           
+  S|        -----------               -- ------------                                ---                                           
+  S|        12/22/2026 10:45:22 PM 10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                                 {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                                 upgraded.  It requires framework version      
+  S|                                                                                 2.33.0 or higher.                             
+  S|        12/22/2026 10:23:23 PM 10118 Microsoft-Windows-DriverFrameworks-UserMode UMDF reflector is unable to connect to        
+  S|                                                                                 service control manager (SCM). This is        
+  S|                                                                                 expected during boot, when SCM has not        
+  S|                                                                                 started yet. Will retry when it starts.       
+  S|        12/22/2026 9:42:48 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                                 {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                                 upgraded.  It requires framework version      
+  S|                                                                                 2.33.0 or higher.                             
+  S|        12/22/2026 9:42:41 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                                 {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                                 upgraded.  It requires framework version      
+  S|                                                                                 2.33.0 or higher.                             
+  S|        12/22/2026 9:31:51 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                                 {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                                 upgraded.  It requires framework version      
+  S|                                                                                 2.33.0 or higher.                             
+  S|        12/22/2026 9:16:04 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                                 {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                                 upgraded.  It requires framework version      
+  S|                                                                                 2.33.0 or higher.                             
+  S|        12/22/2026 9:10:52 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                                 {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                                 upgraded.  It requires framework version      
+  S|                                                                                 2.33.0 or higher.                             
+  S|        12/22/2026 9:05:24 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                                 {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                                 upgraded.  It requires framework version      
+  S|                                                                                 2.33.0 or higher.                             
+  S|        12/22/2026 8:53:11 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                                 {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                                 upgraded.  It requires framework version      
+  S|                                                                                 2.33.0 or higher.                             
+  S|        12/22/2026 8:41:43 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                                 {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                                 upgraded.  It requires framework version      
+  S|                                                                                 2.33.0 or higher.                             
+  S|        12/22/2026 7:58:02 PM  10002 Microsoft-Windows-DriverFrameworks-UserMode The UMDF service HtsVsp (CLSID                
+  S|                                                                                 {00000000-0000-0000-0000-000000000000}) was   
+  S|                                                                                 upgraded.  It requires framework version      
+  S|                                                                                 2.33.0 or higher.                             
+  S|        12/22/2026 6:27:22 PM  10118 Microsoft-Windows-DriverFrameworks-UserMode UMDF reflector is unable to connect to        
+  S|                                                                                 service control manager (SCM). This is        
+  S|                                                                                 expected during boot, when SCM has not        
+  S|                                                                                 started yet. Will retry when it starts.
+  S| 
+  S| ===== STAGE 5-summary  (3.6 s since previous stage) =====
+  S| 
+  S| ================ SUMMARY ================
+  S| id     what                                                                                 pass seconds
+  S| --     ----                                                                                 ---- -------
+  S| DUT-01 host runs as SYSTEM in session 0 with an unfiltered admin token                      True    0.05
+  S| DUT-02 staged package present and hashable on the DUT                                       True    0.08
+  S| DUT-03 pnputil /add-driver htsvsp.inf /install succeeds (259 = same package already staged) True    0.02
+  S| DUT-04 the package is in the driver store under an oemNN.inf at the staged version          True    0.03
+  S| DUT-05 a HtsVsp device is present, Started, problem code 0                                  True    0.03
+  S| DUT-06 the device is running the package just installed                                     True    0.01
+  S| DUT-07 a COM port is assigned and registered in HARDWARE\DEVICEMAP\SERIALCOMM               True    0.01
+  S| DUT-08 HtsVsp.dll is loaded inside a WUDFHost.exe at the staged version                     True    0.02
+  S| DUT-09 device enumeration through vspControl works                                          True    0.01
+  S| DUT-10 IOCTL_HTSVSP_REPORT round-trip returns the driver's counters                         True    0.01
+  S| DUT-11 bytes round-trip COM <-> TCP loopback through the driver                             True    1.11
+  S| DUT-12 driver counters show the traffic that went through the driver                        True    0.01
+  S| DUT-13 the event log records this driver load                                               True    0.02
+  S| VERDICT=PASS  passed=13/13  wallclock=27.9s
+  S| json=C:\ProgramData\hermes-t8ec\smoke-result.json
+
+## post-run counters (--report: bytes read must be > 0)
+  found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written: 17 | bytes read: 19 | interval events: 0 | total tm events: 0 | total sock events: 1 | read sock events: 1 | recv data success: 1 | read queue events: 1 | read de-queues: 1 | wait timeouts: 0 | peer disconnects: 0 | reconnects: 0 | reconnect givups: 0 | reads no transport:0 | queue drains: 0 | file cleanups: 13 | transport state: 0 | wait units: 3 | trace level: 0 |
+
+BUILD93 END 2026-12-22T22:45:53.9200783-05:00

@@ -1,0 +1,26 @@
+state:  [SC] EnumQueryServicesStatus:OpenService FAILED 1060:  
+create: [SC] CreateService SUCCESS 
+start:   SERVICE_NAME: hermes-smoke          TYPE               : 10  WIN32_OWN_PROCESS           STATE              : 2  START_PENDING                                  (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)         WIN32_EXIT_CODE    : 0  (0x0)         SERVICE_EXIT_CODE  : 0  (0x0)         CHECKPOINT         : 0x0         WAIT_HINT          : 0x0         PID                : 7936         FLAGS              :  
+--- guest payload wall clock: 75s (from sc start to exit marker) ---
+guest exit marker: ExitCode=2 
+guest start mark:  started Tue 12/22/2026 22:49:09.85 
+--- guest log: \\192.168.1.33\\C$/ProgramData/hermes-smoke/p0-perf2.log ---
+IDENTITY com=COM3 instance=ROOT\PORTS\0000 status=OK wudfPid=5096 module=1.0.0.93-98f0bcc sha256=64D1F7A02A712AB61F3D86B5288858B5EA1342EE3B9354659F9087C773E032F7
+IDENTITY modulePath=c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_0384a049a5373106\htsvsp.dll
+POWER Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)
+REPORT before: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | DeviceIoControl IOCTL_HTSVSP_REPORT failed error 1784
+P1 configure exit=0 :: found htsvsp at \\.\COM3 / htsvsp at \\.\COM3 configured
+P1 accepted driver connection from 127.0.0.1:53242
+P1 FAILED: the pending read did not complete within 15000 ms
+RESET pnputil /restart-device: Microsoft PnP Utility /  / Restarting device:         ROOT\PORTS\0000 / System reboot is needed to complete configuration operations!
+RESET disable: Disable-PnpDevice : Generic failure  / At C:\ProgramData\hermes-smoke\p0-perf2.ps1:272 char:24 / + ... disable = ((& Disable-PnpDevice -InstanceId 'ROOT\PORTS\0000' -Confir ... / +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ /     + CategoryInfo          : NotSpecified: (Win32_PnPEntity...OT\PORTS\0000"):ROOT\cimv2\Win32_PnPEntity) [Disable-Pn  /    pDevice], CimException /     + FullyQualifiedErrorId : HRESULT 0x80041001,Disable-PnpDevice enable: 
+RESET after: status=OK com=COM3 (unchanged=True) wudfPid=5096
+P2 starting: C:\ProgramData\hermes-smoke\package\FileTransfer.exe -p 7402 -d C:\ProgramData\hermes-smoke\perf\watch -a C:\ProgramData\hermes-smoke\perf\archive -s 4096 -i 1 -l C:\ProgramData\hermes-smoke\perf\filetransfer.log
+P2 configure exit=0 :: found htsvsp at \\.\COM3 / htsvsp at \\.\COM3 configured
+P2 FileTransfer saw connection: False
+P2 FAILED: the driver did not connect to FileTransfer.exe after CONFIGURE
+P2 FileTransfer.exe killed
+REPORT after: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | DeviceIoControl IOCTL_HTSVSP_REPORT failed error 1784
+WROTE: C:\ProgramData\hermes-smoke\p0-perf2.json
+SUMMARY {"ttfb4kDevice":null,"ttfb4kEndToEnd":null,"transfer_10MB":{"ms":null,"MBps":null,"perReadMs":null,"allHashOk":true},"transfer_100MB":{"ms":null,"MBps":null,"perReadMs":null,"allHashOk":true}}
+--- teardown: sc stop + sc delete issued ---

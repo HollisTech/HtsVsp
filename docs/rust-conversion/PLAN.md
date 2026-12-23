@@ -286,16 +286,66 @@ Ordering rule: **risk first, parity before polish, and no milestone is bigger th
 | **M7** | Tracing, tests, CI, packaging parity, ARM64 build gate | all | R8b, R20 |
 | **M8** | Parity sign-off; C++ driver retired | all | R18 |
 
-### P0 — prerequisite runbook: capture the golden transcript (needs a DUT + elevation)
+### P0 — prerequisite runbook: capture the golden transcript
 
-Not a milestone (it produces no driver code), but it gates M3–M8 and it must happen **while the C++ driver is still the shipping artifact**. Done when all four artefacts exist and the two probe runs are identical:
+**Status 2026-12-22: the DUT precondition (P0.0) is satisfied; P0 as a whole is not.** The machine is
+named, proven end to end and documented in **[`docs/dut-runbook.md`](../dut-runbook.md)** — one doc
+covering how to get the VM, reset it to `pre-automation-baseline`, re-apply `scripts/Prepare-Dut.ps1`,
+run the smoke test and what is still broken. Anyone picking this project up should read that first, not
+this section.
 
-1. Build the C++ driver at `1ae1077` (`03` §3.2), install on the DUT (`03` §6.2).
-2. Run `htsvsp-probe` (built at M2) against it: all 34 IOCTL cases (30 implemented + 4 must-fail) plus the 8 behavioural cases in §7.3, twice, and assert the two runs are identical.
-3. Commit as `docs/rust-conversion/parity/baseline-ioctl.json` + the DUT/OS/driver-version header.
-4. Record throughput and idle CPU (§7.4) in `docs/rust-conversion/parity/baseline-perf.json`.
+| Item | Status | Evidence |
+|---|---|---|
+| **P0.0** A DUT is named and available, elevation available without a prompt | **SATISFIED** (residual gaps below) | `w11test` on `tryst`; 13/13-check smoke run under `NT AUTHORITY\SYSTEM` in session 0, 5× including `1.0.0.86`/`oem16.inf`; `Prepare-Dut.ps1 -Mode Verify` PASS with 0 `consent.exe` and 0 UAC events. Runbook §6 has the requirement-by-requirement status |
+| **P0.1a** Build the C++ driver at `1ae1077` (`03` §3.2) | **DONE** | Release\|x64, 0 errors, ~70 s; the driver sources are **unchanged** since `1ae1077` (`git diff --stat 1ae1077..HEAD -- ComPort inc App BuildTools htsvsp.sln` is empty), so the current package *is* the `1ae1077` driver. Latest: `DriverVer = 12/22/2026,1.0.0.86`, DLL SHA-256 `4cc00525…00b3f` |
+| **P0.1b** Install that package on the DUT (`03` §6.2) | **DONE** | `pnputil /add-driver htsvsp.inf /install` exit 0 → `oem16.inf`; `ROOT\PORTS\0000` Started, `CM_PROB_NONE`, **COM3**; `htsvsp.dll` 1.0.0.86 mapped in `WUDFHost.exe`; store copy hash-identical to the build output. Install is an **in-place update** — the device pre-exists (§1.4 of the runbook), which is why R-12 is still open |
+| **P0.2a** 34 IOCTL cases | **PENDING** | needs `htsvsp-probe` (an **M2** artefact). `vspControl` has exercised a subset only (`REPORT`, `CONFIGURE`, `listDevices`) |
+| **P0.2b** 8 behavioural cases | **PENDING, and additionally gated** | B2/B3 require the read direction, which does not complete today (finding F1 / `t_cc824765`) |
+| **P0.2c** Two identical probe runs | **PENDING** | needs P0.2a |
+| **P0.3** `parity/baseline-ioctl.json` + DUT/OS/driver-version header | **DONE (header + serial baseline); IOCTL body still M2's** | `parity/dut-serial-baseline.json` carries a fully **measured** header (VM `82F38CD5…` on `tryst`, guest 22631.7711, 4 vCPU / 4096-1024-4096 dynamic MB, `oem22.inf` = `12/22/2026,1.0.0.97`, store `htsvsp.dll` sha256 `E1AC92D7…`, `ROOT\PORTS\0000` on **COM3**, `\Device\00000012`, quiet state, checkpoint `p0-baseline-cpp` = `8E453847-…`) plus the **R-11 serial baseline** (`COM3` frozen; in-place-only; no `delete-driver`; bump `-BuildNumber`; compare the loaded module hash, not the devnode version). The IOCTL body of `baseline-ioctl.json` is **explicitly pending** — it comes from the M2 `htsvsp-probe` and is not fabricated here |
+| **P0.4** `parity/baseline-perf.json` (throughput + idle CPU) | **DONE, with four named gaps** | Captured on `1.0.0.97`/`oem22.inf` (dll `E1AC92D7…`): 4 KB **TTFB median 0.031 ms** (n=10, 0.025-0.053, spread 0.028; warm-up 15.5 ms); `WUDFHost.exe` **0.000 s CPU over 30 s idle and 0.000 s with a read pending**; `FileTransfer.exe` **10 MB 3.957/6.658/7.876 MB/s (median 6.658, spread 58.9 %)** and **100 MB 8.993/9.022/9.344 MB/s (median 9.022, spread 3.9 %)**, SHA-256 equal 6/6; `REPORT` cross-check exact (346 030 080 bytes = 330 MB, 4096 B per completed read, 0 disconnects). **Gaps**: only 4 KB reads complete on this driver (64 KB never completes) so throughput is a 4 KB-reader floor; `placeToFirstByte` is FileTransfer's 500 ms watch poll, not the driver; BITS was running (not quiet); no older build captured |
+| **P0.5** Same DUT for the C++ baseline and the Rust re-measurement | **precondition met** | it is one machine, `w11test`, with a revertible baseline |
 
-If no DUT is available, M3+ cannot be signed off — say so rather than substitute a desktop with test-signing disabled.
+**Residual gaps inside P0.0** — the DUT is usable, but these are not yet true (detail and status
+vocabulary in the runbook's §6 table): R-02 is `PARTIAL` (no WinRM/SSH; SMB + SCM is the unattended
+channel, and it needs a staging dance after every reboot); R-11 (serial baseline frozen as a file) is
+`PENDING` and the `COM3` baseline is already consumed by the pre-existing install; R-12 (device-node
+creation from scratch) is unproven; R-16/R-17 (clean uninstall, 10 cycles) are deliberately unexercised
+because a delete/reinstall renumbers the port; R-24 (quiet measurement state) is not yet set; R-26 (a
+debugger attach) is unattempted; R-27 (guest COM to a hypervisor pty) needs the hypervisor.
+
+#### The P0 work items this unblocks — ready to be decomposed as their own cards
+
+1. **P0.4 — capture the performance fixture.** On the DUT: set and *record* the power plan (High
+   performance), assert quiet state, then `FileTransfer.exe` 10 MB and 100 MB with SHA-256 equality,
+   time-to-first-byte for a 4 KB read, and `WUDFHost.exe` CPU time sampled idle-with-a-pending-read and
+   during transfer. Write `docs/rust-conversion/parity/baseline-perf.json` with the topology string
+   (§7.4). No probe needed; the harness in the runbook §2.1 is enough. **Do this while the C++ driver is
+   still the shipping artifact.**
+2. **P0.3 header + R-11 serial baseline.** Freeze `parity/dut-serial-baseline.json` from a fresh revert
+   (record `HARDWARE\DEVICEMAP\SERIALCOMM` and `Win32_SerialPort`), decide explicitly that in-place
+   updates — not uninstall/reinstall — are the only supported path (F4), and write the
+   DUT/OS/driver-version header (VM UUID, hypervisor, snapshot id, build 22631.7711, driver
+   `1.0.0.86` + store-file hash) so it can be prepended to `baseline-ioctl.json`.
+3. **Characterise and fix the read path (F1, `t_cc824765`).** Turn on the driver's trace
+   (`vspControl --trace 3`), capture the WDF/WPP trace, and re-issue the same overlapped read from a
+   minimal C client that matches WinDbg's open/`SetCommState`/read sequence. Decide whether this is a
+   defect in this build or an application-pattern requirement, and record the verdict against P0.2c.
+   **This gates P0.2b, and reads are the direction WinDbg uses — so it also gates M8.**
+4. **P0.2a/P0.2c are downstream of M2**, not of the DUT: they need `htsvsp-probe` (§2.1, §7.3) and
+   cannot be started before it exists. Do not schedule them as "P0 work" in parallel with M0/M1.
+5. **DUT housekeeping, optional but cheap:** one-time `Enable-PSRemoting -Force` to replace the SCM
+   dance (~115 s/run, F3), and a source-built replacement for `hermes-onboard.exe` so the harness stops
+   depending on a sourceless 4 KB binary that only exists on the VM (runbook §2.1).
+
+P0 is "done when all four artefacts exist and the two probe runs are identical": the C++
+package installed and exercised (P0.1), the two identical 34+8 probe runs (P0.2), `baseline-ioctl.json`
+**with** its DUT/OS/driver-version header (P0.3), and `baseline-perf.json` (P0.4). The last two are the
+only files committed; the first two are evidence.
+
+If the DUT ever becomes unavailable, M3+ cannot be signed off — say so rather than substitute a desktop
+with test-signing disabled. That risk is now retired for `w11test` as long as
+`pre-automation-baseline` (`b92c2280-d660-45c5-bb54-2b3221bcbfae`) restores.
 
 ### M0 — BuildTools cargo support (M0a), then the workspace and a skeleton built through it (M0b)
 
@@ -533,7 +583,7 @@ What that changes here: D7 (front-end), D8 (crates.io + 2.33), R4 retired, R11 r
 | **G5** | `htsvsp-probe` diff against the golden transcript: zero unexplained deltas | M4 |
 | **G6** | Throughput ≥ 95 % of baseline and no idle-CPU regression | M5 |
 
-G2–G6 all require a machine with the WDK and a DUT; G1/G3 do not (G3 needs the generated `inc/ntverp.h`, hence "after a framework build"). M0a needs neither a WDK nor a DUT — its fixture is a plain crate — which is exactly why it can be reviewed and merged on BuildTools' own CI before this project's build proves the packaging half. The plan assumes a DUT is available from M0 onward — if not, M0 can be signed off on build+package alone and G4/G5 slide to the right, but **M8 cannot**.
+G2–G6 all require a machine with the WDK and a DUT; G1/G3 do not (G3 needs the generated `inc/ntverp.h`, hence "after a framework build"). M0a needs neither a WDK nor a DUT — its fixture is a plain crate — which is exactly why it can be reviewed and merged on BuildTools' own CI before this project's build proves the packaging half. **The DUT is available**: `w11test` is proven for G4 (install, load, 13-check smoke test, five runs, zero interactive steps) and documented in [`docs/dut-runbook.md`](../dut-runbook.md), so M0 onward is not blocked on hardware. G5 additionally needs the M2 probe and is gated by the read-path defect F1 (`t_cc824765`); M8's WinDbg session still needs the hypervisor pty (R27).
 
 ### 7.2 How parity is demonstrated
 
@@ -574,7 +624,7 @@ Each has my proposed answer; a silent approval accepts the proposal.
 
 | # | Question | Proposed answer |
 |---|---|---|
-| **Q1** | Is test-signing on the DUT acceptable for the whole project (D10)? Is a DUT actually available, or do M0–M8 sign-offs stall at G4/G5? | Yes to test-signing. Name the DUT before M0, because P0 needs it and cannot be re-created later once the C++ driver is retired. |
+| **Q1** | Is test-signing on the DUT acceptable for the whole project (D10)? Is a DUT actually available, or do M0–M8 sign-offs stall at G4/G5? | Yes to test-signing. Name the DUT before M0, because P0 needs it and cannot be re-created later once the C++ driver is retired. **Answered 2026-12-22:** test-signing is accepted (the DUT had it on already), the DUT is **`w11test`** on `tryst`, and it is proven for G4 — install, load, IOCTL, COM→TCP write path, 13/13 checks, five unattended runs. [`docs/dut-runbook.md`](../dut-runbook.md) is the operating manual and §3 P0 above is the status. |
 | **Q2** | Do you want the three "clearly wrong but visible" quirks fixed **during** the port rather than after (§5 #3 `GET_TIMEOUTS`, #4 `WAIT_ON_MASK`, #7 silent write discard)? | Preserve now, fix after parity — each gets its own card so the fix is reviewed against a green baseline. |
 | **Q3** | Confirm dropping `ringbuffer.cpp` + the AT-command state machine (D2, §5 #6) — nothing calls them, but deleting code from a product is your call. | Drop. |
 | **Q4** | Should the C++ driver be **deleted** at M8 or **archived** (e.g. `legacy/ComPort`)? | Delete; git history at `1ae1077` is the archive. |

@@ -1,0 +1,84 @@
+19:24:43 [INFO ] Prepare-Dut.ps1 starting: Mode=Verify host=W11TEST user=NT AUTHORITY\SYSTEM
+19:24:43 [INFO ] baseline snapshot for revert: pre-automation-baseline = b92c2280-d660-45c5-bb54-2b3221bcbfae
+19:24:43 [INFO ]   state: uac at 298 ms
+19:24:43 [INFO ]   state: nags at 443 ms
+19:24:43 [INFO ]   state: boot at 652 ms
+19:24:44 [INFO ]   state: cert at 772 ms
+19:24:46 [INFO ]   state: testUser at 3234 ms
+19:24:47 [INFO ]   state: device at 4317 ms
+19:24:49 [INFO ]   state: done at 5908 ms
+19:24:49 [INFO ] state written: C:\ProgramData\hermes-dut\state-verify-20261222-192443.json
+19:24:49 [INFO ] 
+19:24:49 [INFO ] === preflight assertions ========================================
+19:24:49 [INFO ] EnableLUA=0  autologon=1/dut  sessions=dut@1:Active
+19:24:49 [INFO ] testsigning=Yes  secureBoot=False  certRoot=True  certTrustedPublisher=True
+19:24:49 [INFO ] 
+19:24:49 [INFO ] === acceptance proof (interactive session, RunLevel Limited) ====
+19:24:49 [INFO ] proof INF: C:\ProgramData\hermes-dut\proof-pkg\htsvsp.inf
+19:24:50 [INFO ] icacls C:\ProgramData\hermes-dut\proof-run /grant W11TEST\dut:(OI)(CI)M -> processed file: C:\ProgramData\hermes-dut\proof-run Successfully processed 1 files; Failed processing 0 files
+19:24:50 [INFO ] proof harness written: C:\ProgramData\hermes-dut\Invoke-DutUacProof.ps1
+19:24:50 [INFO ] registered \Hermes\DUT-UAC-Proof as W11TEST\dut / Interactive / Limited
+19:24:50 [INFO ] proof task started - sampling for consent.exe every 250 ms
+19:25:35 [INFO ] polling done: samples=113 consent.exe sightings=0 UAC-Operational events=0 leftRunning=False
+19:25:36 [INFO ] task state=Ready lastResult=0 lastRun=12/22/2026 19:24:24
+19:25:36 [INFO ] proof output found in the test user profile: C:\Users\dut\AppData\Local\Temp\uac-proof.txt
+19:25:37 [INFO ] 
+19:25:37 [INFO ] --- uac-proof.txt ---
+  +  0s PROOF_START 2026-12-22T19:25:07.2647377-05:00
+  +  0s USER=W11TEST\dut
+  +  1s SESSION_ID=1
+  +  1s IS_ADMIN=True
+  +  3s TOKEN has-Administrators-SID=True
+  +  3s TOKEN group-count=12
+  +  3s UAC EnableLUA=0 ConsentPromptBehaviorAdmin=0 PromptOnSecureDesktop=0
+  +  3s CONSENT_PROC_AT_START=0
+  +  3s
+  +  5s OP registry-write exit=0
+  +  5s     The operation completed successfully.
+  +  5s
+  +  7s OP service-create exit=0
+  +  7s     [SC] CreateService SUCCESS
+  +  7s
+  +  8s OP service-delete exit=0
+  +  8s     [SC] DeleteService SUCCESS
+  +  8s
+  +  9s STORE_BEFORE count=14
+  + 17s OP add-driver-install exit=0
+  + 18s     Microsoft PnP Utility
+  + 18s     Adding driver package:  htsvsp.inf
+  + 18s     Driver package added successfully.
+  + 18s     Published Name:         oem14.inf
+  + 18s     Total driver packages:  1
+  + 18s     Added driver packages:  1
+  + 18s
+  + 18s STORE_AFTER count=15 added=oem14.inf
+  + 18s CHECK driver package added to the store
+  + 18s
+  + 25s DEVICE ROOT\PORTS\0000 status=OK problem=CM_PROB_NONE
+  + 25s DEVICE serialcomm=\Device\00000012=COM3
+  + 25s
+  + 26s OP delete-driver oem14.inf exit=0
+  + 26s     Microsoft PnP Utility
+  + 26s     Driver package deleted successfully.
+  + 26s
+  + 26s STORE_FINAL count=14 :: oem8.inf,oem7.inf,oem12.inf,oem5.inf,oem6.inf,oem9.inf,oem13.inf,oem1.inf,oem3.inf,oem2.inf,oem4.inf,oem10.inf,oem11.inf,oem0.inf
+  + 26s CONSENT_PROC_AT_END=0
+  + 26s RESULT failures=0
+  + 26s PROOF_END 2026-12-22T19:25:33.4811110-05:00
+  
+19:25:37 [INFO ] --- end uac-proof.txt ---
+19:25:37 [INFO ] 
+19:25:37 [INFO ] === proof evaluation ===
+19:25:37 [INFO ]   PASS  proof ran as dut
+19:25:37 [INFO ]   PASS  proof ran in an interactive session (id > 0)
+19:25:37 [INFO ]   PASS  admin rights in that session (no filtered token)
+19:25:37 [INFO ]   PASS  token carries the Administrators SID
+19:25:37 [INFO ]   PASS  no consent.exe during the run
+19:25:37 [INFO ]   PASS  no UAC/Operational elevation events
+19:25:37 [INFO ]   PASS  every privileged operation exited 0 (5 ops)
+19:25:37 [INFO ]   PASS  pnputil /add-driver ... /install added a package
+19:25:37 [INFO ]   PASS  DUT device untouched (ROOT\\PORTS\\0000 OK)
+19:25:37 [INFO ]   PASS  driver store returned to its starting size
+19:25:37 [INFO ] verification summary: C:\ProgramData\hermes-dut\verify-20261222-192443.json
+19:25:37 [INFO ] 
+19:25:37 [INFO ] exit code=0  log=C:\ProgramData\hermes-dut\logs\prepare-dut-20261222-192443.log

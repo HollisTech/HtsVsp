@@ -1,0 +1,287 @@
+diff --git a/ComPort/network.cpp b/ComPort/network.cpp
+index e62016d..eaedb7d 100644
+--- a/ComPort/network.cpp
++++ b/ComPort/network.cpp
+@@ -1,6 +1,56 @@
+ #include "internal.h"
+ #include <iostream>
+ #include <string>
++#include <stdarg.h>
++
++//
++// t_cc824765 diagnostic: append one timestamped line to the diag log when the
++// driver's trace level is >= 1. Opened/closed per write so the file is always
++// readable from the host without log rotation games.
++//
++void DiagLog(_In_ PCSTR Format, ...)
++{
++    if (Globals.TraceLevel < 1) {
++        return;
++    }
++
++    char    line[600];
++    int     used = 0;
++    SYSTEMTIME st;
++    va_list args;
++    HANDLE  file;
++    DWORD   written = 0;
++    PCSTR   path = "C:\\ProgramData\\HtsVsp-diag.log";
++    CHAR    envPath[260];
++    DWORD   envLen;
++
++    GetLocalTime(&st);
++    used = sprintf_s(line, sizeof(line), "%02d:%02d:%02d.%03d tid=%5lu ",
++        st.wHour, st.wMinute, st.wSecond, st.wMilliseconds,
++        (unsigned long)GetCurrentThreadId());
++    if (used < 0) {
++        return;
++    }
++
++    va_start(args, Format);
++    vsprintf_s(line + used, sizeof(line) - (size_t)used, Format, args);
++    va_end(args);
++
++    strcat_s(line, "\r\n");
++
++    envLen = GetEnvironmentVariableA("HTSVSP_DIAG_LOG", envPath, (DWORD)sizeof(envPath));
++    if (envLen > 0 && envLen < sizeof(envPath)) {
++        path = envPath;
++    }
++
++    file = CreateFileA(path, FILE_APPEND_DATA,
++        FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_ALWAYS,
++        FILE_ATTRIBUTE_NORMAL, NULL);
++    if (file != INVALID_HANDLE_VALUE) {
++        WriteFile(file, line, (DWORD)strlen(line), &written, NULL);
++        CloseHandle(file);
++    }
++}
+ 
+ _Success_(return == NO_ERROR)
+ UINT32 WinSockInitialize()
+@@ -64,6 +114,8 @@ void CleanupNetwork(PDEVICE_CONTEXT deviceContext)
+     if (deviceContext->ThreadHandle != NULL) {
+         DWORD result = WAIT_FAILED;
+         deviceContext->TerminateThread = true;
++        DiagLog("CleanupNetwork: terminate flag SET thread=%p threadEvent=%p",
++            deviceContext->ThreadHandle, deviceContext->ThreadEvent);
+         if (deviceContext->ThreadEvent != NULL) {
+             SetEvent(deviceContext->ThreadEvent);
+             result = WaitForSingleObject(deviceContext->ThreadHandle, 5000);
+@@ -263,6 +315,11 @@ void processRequest(PDEVICE_CONTEXT deviceContext,
+     int result = recv(deviceContext->ClientSocket, 
+         (char*)requestContext->Buffer + requestContext->Information,
+         (int)requestContext->Length - requestContext->Information, 0);
++    int wsaError = (result < 0) ? WSAGetLastError() : 0;
++    DiagLog("processRequest: req=%p len=%u info=%d recv=%d wsaErr=%d needed=%u",
++        readRequest, requestContext->Length, (int)requestContext->Information,
++        result, wsaError,
++        deviceContext->NumberNeededForRead);
+     if (result > 0) { 
+         // if result is less than length, this request
+         // should respect the read timers and wait for more
+@@ -291,7 +348,15 @@ void processRequest(PDEVICE_CONTEXT deviceContext,
+             Trace(TRACE_LEVEL_VERBOSE, "complete req %p info %d",
+                 readRequest,
+                 requestContext->Information);
++            DiagLog("processRequest: COMPLETE req=%p STATUS_SUCCESS info=%d",
++                readRequest, (int)requestContext->Information);
+             WdfRequestCompleteWithInformation(readRequest, STATUS_SUCCESS, requestContext->Information);
++            DiagLog("processRequest: COMPLETE returned req=%p", readRequest);
++        }
++        else {
++            DiagLog("processRequest: HOLD req=%p info=%d needed=%u (no completion condition met)",
++                readRequest, (int)requestContext->Information,
++                deviceContext->NumberNeededForRead);
+         }
+         return;
+     }
+@@ -304,7 +369,8 @@ void processRequest(PDEVICE_CONTEXT deviceContext,
+     // error returned from recv.
+     // EWOULDBLOCK is expected
+     // any other error is a damaged connection
+-    int wsaError = WSAGetLastError();
++    // NOTE (t_cc824765): wsaError was captured immediately after recv() above;
++    // any Win32 call in between (including the diagnostic log) clobbers it.
+     if (wsaError == WSAEWOULDBLOCK) {
+         if (FD_READ & networkEvents->lNetworkEvents) {
+ 
+@@ -345,6 +411,12 @@ DWORD ClientThread(PVOID context)
+     WSANETWORKEVENTS networkEvents = { 0 };
+     BOOL waitTimeout = false;
+ 
++    DiagLog("ClientThread ENTER ctx=%p dev=%p tid-first-iter terminate=%d sock=%lld "
++            "readQ=%p rqEvent=%p threadEvent=%p",
++            queueContext, deviceContext, (int)deviceContext->TerminateThread,
++            (long long)deviceContext->ClientSocket, queueContext->ReadQueue,
++            deviceContext->ReadQueueEvent, deviceContext->ThreadEvent);
++
+     while (!deviceContext->TerminateThread)
+     {
+         NTSTATUS status;
+@@ -352,6 +424,7 @@ DWORD ClientThread(PVOID context)
+ 
+         if (deviceContext->ClientSocket == INVALID_SOCKET)
+         {
++            DiagLog("ClientThread: client socket closed -> break");
+             Trace(TRACE_LEVEL_ERROR, "client socket closed");
+             break;
+         }
+@@ -361,7 +434,16 @@ DWORD ClientThread(PVOID context)
+             if (NT_SUCCESS(status)) {
+                 deviceContext->CurrentRequest = readRequest;
+                 deviceContext->Stats.readDequeue++;
++                DiagLog("ClientThread: DEQUEUED req=%p len=%u info=%d",
++                    readRequest, GetRequestContext(readRequest)->Length,
++                    (int)GetRequestContext(readRequest)->Information);
+                 calculateReadTimers(deviceContext);
++                DiagLog("ClientThread: timers needed=%u useInt=%d useTot=%d whatsPresent=%d os2ss=%d",
++                    deviceContext->NumberNeededForRead,
++                    (int)deviceContext->UseIntervalTimer,
++                    (int)deviceContext->UseTotalTimer,
++                    (int)deviceContext->returnWithWhatsPresent,
++                    (int)deviceContext->os2ssreturn);
+             }
+         }
+ 
+@@ -373,6 +455,8 @@ DWORD ClientThread(PVOID context)
+                 waitTimeout = false;
+             }
+             processRequest(deviceContext, &networkEvents);
++            DiagLog("ClientThread: post-processRequest cur=%p",
++                deviceContext->CurrentRequest);
+ 		}
+ 		// either consumes CurrentRequest by completing it
+ 		// or the CurrentRequest needs to wait for more data.
+@@ -383,6 +467,8 @@ DWORD ClientThread(PVOID context)
+             //
+             status = WdfRequestMarkCancelableEx(deviceContext->CurrentRequest, EvtReadRequestCancel);
+             if (!NT_SUCCESS(status)) {
++                DiagLog("ClientThread: MarkCancelableEx FAILED %#x req=%p -> complete",
++                    status, deviceContext->CurrentRequest);
+                 WdfRequestComplete(deviceContext->CurrentRequest, status);
+                 deviceContext->CurrentRequest = NULL;
+                 continue;
+@@ -411,9 +497,14 @@ DWORD ClientThread(PVOID context)
+             !deviceContext->UseTotalTimer) {
+             timeout = 500;
+         }
++        DiagLog("ClientThread: WAIT cur=%p timeout=%lu netEvents=%#x waitTimeout=%d",
++            deviceContext->CurrentRequest, (unsigned long)timeout,
++            (unsigned long)networkEvents.lNetworkEvents, (int)waitTimeout);
+         DWORD eventIndex = WSAWaitForMultipleEvents(nEvents, eventArray, false, 
+             timeout,
+             true);
++        DiagLog("ClientThread: WAKE eventIndex=%lu cur=%p",
++            (unsigned long)eventIndex, deviceContext->CurrentRequest);
+         if (deviceContext->CurrentRequest) {
+             WdfRequestUnmarkCancelable(deviceContext->CurrentRequest);
+         }
+@@ -457,6 +548,9 @@ DWORD ClientThread(PVOID context)
+ 				Trace(TRACE_LEVEL_VERBOSE, "socket event request %p",
+ 					deviceContext->CurrentRequest);
+ 				deviceContext->Stats.sockReadEvents++;
++                DiagLog("ClientThread: socket FD_READ got data events=%#x cur=%p",
++                    (unsigned long)networkEvents.lNetworkEvents,
++                    deviceContext->CurrentRequest);
+                 /// TBD: read all available data into the read ringbuffer.
+ 			}
+             else if (0 == networkEvents.lNetworkEvents) {
+@@ -530,9 +624,14 @@ DWORD ClientThread(PVOID context)
+             break;
+ 
+         default: // wtf event.
++            DiagLog("ClientThread: unexpected wait result %lu (WSA_WAIT_FAILED=%lu)",
++                (unsigned long)eventIndex, (unsigned long)WSA_WAIT_FAILED);
+             break;
+         }
+     }
++    DiagLog("ClientThread EXIT terminate=%d cur=%p sock=%lld",
++        (int)deviceContext->TerminateThread, deviceContext->CurrentRequest,
++        (long long)deviceContext->ClientSocket);
+     return 0;
+ }DWORD ServiceThread(PVOID context)
+ {
+@@ -706,6 +805,9 @@ ConfigureClient(PHTS_VSP_CONFIG vspConfig, PQUEUE_CONTEXT queueContext)
+ 
+         }
+         deviceContext->ThreadHandle = CreateThread(NULL, 0, ClientThread, queueContext, 0, NULL);
++        DiagLog("ConfigureClient: connected thread=%p err=%lu terminateFlag=%d",
++            deviceContext->ThreadHandle, GetLastError(),
++            (int)deviceContext->TerminateThread);
+         if (deviceContext->ThreadHandle == NULL) {
+             result = GetLastError();
+             Trace(TRACE_LEVEL_ERROR, "CreateThread error: %#x",
+diff --git a/ComPort/network.h b/ComPort/network.h
+index 8c02467..34ea15c 100644
+--- a/ComPort/network.h
++++ b/ComPort/network.h
+@@ -23,4 +23,13 @@ UINT32
+ ConfigureService(PHTS_VSP_CONFIG vspConfig, PQUEUE_CONTEXT queueContext);
+ 
+ UINT32
+-ConfigureClient(PHTS_VSP_CONFIG vspConfig, PQUEUE_CONTEXT queueContext);
+\ No newline at end of file
++ConfigureClient(PHTS_VSP_CONFIG vspConfig, PQUEUE_CONTEXT queueContext);
++
++//
++// Diagnostic trace to a file. Temporary instrumentation for t_cc824765: the
++// driver's own Trace() macro goes to DbgPrintEx, which needs a kernel debugger
++// attached to read, so this writes plain lines to the file named by
++// HTSVSP_DIAG_LOG (default C:\ProgramData\HtsVsp-diag.log) whenever
++// Globals.TraceLevel >= 1. Silent by default.
++//
++void DiagLog(_In_ PCSTR Format, ...);
+\ No newline at end of file
+diff --git a/ComPort/queue.cpp b/ComPort/queue.cpp
+index 3aef3a9..b2db46e 100644
+--- a/ComPort/queue.cpp
++++ b/ComPort/queue.cpp
+@@ -35,7 +35,10 @@ void EvtReadQueueReady(
+ {
+     UNREFERENCED_PARAMETER(queue);
+     PQUEUE_CONTEXT queueContext = (PQUEUE_CONTEXT)Context;
+-    SetEvent(queueContext->DeviceContext->ReadQueueEvent);
++    BOOL signaled = SetEvent(queueContext->DeviceContext->ReadQueueEvent);
++    DiagLog("EvtReadQueueReady: queue=%p event=%p SetEvent=%d err=%lu",
++        queue, queueContext->DeviceContext->ReadQueueEvent, (int)signaled,
++        signaled ? 0UL : GetLastError());
+ }
+ 
+ void EvtIntervalTimer(
+@@ -134,6 +137,9 @@ QueueCreate(
+         EvtReadQueueReady,
+         queueContext);
+ 
++    DiagLog("QueueCreate: ReadQueue=%p readyNotify status=%#x event=%p",
++        queue, status, DeviceContext->ReadQueueEvent);
++
+     if (!NT_SUCCESS(status)) {
+         Trace(TRACE_LEVEL_ERROR,
+             "Error: WdfIoQueueReadyNotify failed 0x%x", status);
+@@ -665,6 +671,7 @@ EvtIoRead(
+ 
+     Trace(TRACE_LEVEL_VERBOSE,
+             " request:0x%p length: %d", Request, (int) Length);
++    DiagLog("EvtIoRead ENTER req=%p len=%u queue=%p", Request, (unsigned)Length, Queue);
+     // setup the request context
+     WDF_REQUEST_PARAMETERS_INIT(&requestContext->Params);
+     WdfRequestGetParameters(
+@@ -678,6 +685,8 @@ EvtIoRead(
+     size_t bufLen;
+     status = WdfRequestRetrieveOutputBuffer(Request, Length,
+         &requestContext->Buffer, &bufLen);
++    DiagLog("EvtIoRead retrieve status=%#x buf=%p bufLen=%u",
++        status, requestContext->Buffer, (unsigned)bufLen);
+     if( !NT_SUCCESS(status) ) {
+         Trace(TRACE_LEVEL_ERROR,
+             "Error: WdfRequestRetrieveOutputBuffer failed 0x%x", status);
+@@ -687,6 +696,8 @@ EvtIoRead(
+ 
+     status = WdfRequestForwardToIoQueue(Request,
+                         queueContext->ReadQueue);
++    DiagLog("EvtIoRead forward req=%p to ReadQueue=%p status=%#x",
++        Request, queueContext->ReadQueue, status);
+     if( !NT_SUCCESS(status) ) {
+         Trace(TRACE_LEVEL_ERROR,
+             "Error: WdfRequestForwardToIoQueue failed 0x%x", status);

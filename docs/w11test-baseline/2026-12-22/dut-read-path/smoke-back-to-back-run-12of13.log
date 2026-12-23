@@ -1,0 +1,38 @@
+SMOKE2 START 2026-12-22T22:49:16.3239536-05:00 user=NT AUTHORITY\SYSTEM
+  smoke exit=1 seconds=34.5
+  S| [PASS] DUT-01  host runs as SYSTEM in session 0 with an unfiltered admin token
+  S| [PASS] DUT-02  staged package present and hashable on the DUT
+  S| [PASS] DUT-03  pnputil /add-driver htsvsp.inf /install succeeds (259 = same package already staged)
+  S| [PASS] DUT-04  the package is in the driver store under an oemNN.inf at the staged version
+  S| [PASS] DUT-05  a HtsVsp device is present, Started, problem code 0
+  S| [PASS] DUT-06  the device is running the package just installed
+  S| [PASS] DUT-07  a COM port is assigned and registered in HARDWARE\DEVICEMAP\SERIALCOMM
+  S| [PASS] DUT-08  HtsVsp.dll is loaded inside a WUDFHost.exe at the staged version
+  S| [PASS] DUT-09  device enumeration through vspControl works
+  S| [PASS] DUT-10  IOCTL_HTSVSP_REPORT round-trip returns the driver's counters
+  S| [11.4] accepted driver connection from 127.0.0.1:53246
+  S| [11.5] WriteFile returned=False err=997 for 17 bytes
+  S| [11.5] WriteFile completed asynchronously, transferred=17
+  S| [11.5] COM->TCP : sent 'SMOKE-UP-93d4232e' received 'SMOKE-UP-93d4232e' (n=17)
+  S| [11.6] ReadFile issued for 19 bytes (returned=False err=997)
+  S| [11.6] TCP->COM : sent 'SMOKE-DOWN-d6d52a94' received '' (m=0)
+  S| [11.7] TCP->COM read probe: FAIL: the pending ReadFile was never completed (driver never dequeued it)
+  S| [FAIL] DUT-11  bytes round-trip COM <-> TCP loopback through the driver
+  S| [PASS] DUT-12  driver counters show the traffic that went through the driver
+  S| bytesWritten=55 bytesRead=37  (read probe: FAIL: the pending ReadFile was never completed (driver never dequeued it))
+  S| [PASS] DUT-13  the event log records this driver load
+  S| DUT-01 host runs as SYSTEM in session 0 with an unfiltered admin token                       True    0.03
+  S| DUT-02 staged package present and hashable on the DUT                                        True    0.08
+  S| DUT-03 pnputil /add-driver htsvsp.inf /install succeeds (259 = same package already staged)  True    0.01
+  S| DUT-04 the package is in the driver store under an oemNN.inf at the staged version           True    0.01
+  S| DUT-05 a HtsVsp device is present, Started, problem code 0                                   True    0.01
+  S| DUT-06 the device is running the package just installed                                      True       0
+  S| DUT-07 a COM port is assigned and registered in HARDWARE\DEVICEMAP\SERIALCOMM                True       0
+  S| DUT-08 HtsVsp.dll is loaded inside a WUDFHost.exe at the staged version                      True    0.01
+  S| DUT-09 device enumeration through vspControl works                                           True       0
+  S| DUT-10 IOCTL_HTSVSP_REPORT round-trip returns the driver's counters                          True       0
+  S| DUT-11 bytes round-trip COM <-> TCP loopback through the driver                             False   10.44
+  S| DUT-12 driver counters show the traffic that went through the driver                         True       0
+  S| DUT-13 the event log records this driver load                                                True    0.01
+  S| VERDICT=FAIL  passed=12/13  wallclock=33.7s
+SMOKE2 END 2026-12-22T22:49:50.9542144-05:00

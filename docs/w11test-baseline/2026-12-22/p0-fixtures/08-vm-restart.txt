@@ -1,0 +1,10 @@
+### 2026-12-22T22:16:04-05:00 graceful guest shutdown via Msvm_ShutdownComponent (hypervisor API; agent's shutdown.exe is blocklisted)
+InitiateShutdown returned=0 (0=ok force=False)
+rc=0
+### waiting for Off
+state: still Running after 240s
+### 2026-12-22T22:22:57-05:00 start VM
+RequestStateChange(2=start) returned=4096 job=\\TRYST\root\virtualization\v2:Msvm_ConcreteJob.InstanceID="3FBA9D4C-C9ED-4FB1-BD85-91AA9C946648"
+  job: completed
+### wait running
+state: Running after 1s

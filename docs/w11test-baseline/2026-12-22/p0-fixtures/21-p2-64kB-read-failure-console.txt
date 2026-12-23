@@ -1,0 +1,30 @@
+state:  [SC] EnumQueryServicesStatus:OpenService FAILED 1060:  
+create: [SC] CreateService SUCCESS 
+start:   SERVICE_NAME: hermes-smoke          TYPE               : 10  WIN32_OWN_PROCESS           STATE              : 2  START_PENDING                                  (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)         WIN32_EXIT_CODE    : 0  (0x0)         SERVICE_EXIT_CODE  : 0  (0x0)         CHECKPOINT         : 0x0         WAIT_HINT          : 0x0         PID                : 6092         FLAGS              :  
+--- guest payload wall clock: 1097s (from sc start to exit marker) ---
+guest exit marker: ExitCode=0 
+guest start mark:  started Wed 12/23/2026  0:00:11.48 
+--- guest log: \\192.168.1.33\\C$/ProgramData/hermes-smoke/p0-p2.log ---
+RESET pnputil /restart-device: Microsoft PnP Utility /  / Restarting device:         ROOT\PORTS\0000 / Device restarted successfully.
+RESET ready=True
+IDENTITY com=COM3 instance=ROOT\PORTS\0000 status=OK wudfPid=5328 module=1.0.0.97-2af6569 sha256=E1AC92D7765EE2089DBC79120E2AE5358D8608624B92A3CEC24D20C0F07A3C78
+REPORT before: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     0 | bytes read:        0 | interval events:   0 | total tm events:   0 | total sock events: 0 | read sock events:  0 | recv data success: 0 | read queue events: 0 | read de-queues:    0 | wait timeouts:     0 | peer disconnects:  0 | reconnects:        0 | reconnect givups:  0 | reads no transport:0 | queue drains:      0 | file cleanups:     2 | transport state:   0 | wait units:        3 | trace level:       0
+START FileTransfer: C:\ProgramData\hermes-smoke\package\FileTransfer.exe -p 7412 -d C:\ProgramData\hermes-smoke\perf2\watch -a C:\ProgramData\hermes-smoke\perf2\archive -s 4096 -i 1 -l C:\ProgramData\hermes-smoke\perf2\filetransfer.log
+CONFIGURE exit=0 :: found htsvsp at \\.\COM3 / htsvsp at \\.\COM3 configured
+CONNECTED True :: TCP    0.0.0.0:7412           0.0.0.0:0              LISTENING       3316 ; TCP    127.0.0.1:7412         127.0.0.1:49741        ESTABLISHED     3316 ; TCP    127.0.0.1:49741        127.0.0.1:7412         ESTABLISHED     5328
+SOURCE 10MB bytes=10485760 sha256=FABE503C395BD4E9473E3969A449208E18A86A14204138846E221FC63A7E6A89
+SOURCE 100MB bytes=104857600 sha256=B3957C8CCE25EFB6FE0A3762C7B310B292CC779AE81FE9A10EBE87049C4ACCD9
+TRANSFER 10MB rep1 bytes=10485760 sha=True placeToLast=3163.869ms firstToLast=2527.447ms firstByte=636.421ms MBps(dev)=3.957 reads=2560 wudfCpu=0.359s
+TRANSFER 10MB rep2 bytes=10485760 sha=True placeToLast=2029.213ms firstToLast=1502.021ms firstByte=527.191ms MBps(dev)=6.658 reads=2560 wudfCpu=0.359s
+TRANSFER 10MB rep3 bytes=10485760 sha=True placeToLast=1849.791ms firstToLast=1269.654ms firstByte=580.137ms MBps(dev)=7.876 reads=2560 wudfCpu=0.422s
+TRANSFER 100MB rep1 bytes=104857600 sha=True placeToLast=11597.751ms firstToLast=11120.188ms firstByte=477.563ms MBps(dev)=8.993 reads=25600 wudfCpu=3.953s
+TRANSFER 100MB rep2 bytes=104857600 sha=True placeToLast=11182.767ms firstToLast=10702.021ms firstByte=480.746ms MBps(dev)=9.344 reads=25600 wudfCpu=4.5s
+TRANSFER 100MB rep3 bytes=104857600 sha=True placeToLast=11563.997ms firstToLast=11084.22ms firstByte=479.777ms MBps(dev)=9.022 reads=25600 wudfCpu=3.188s
+FileTransfer.exe killed
+REPORT after: found htsvsp at \\.\COM3 | found htsvsp at \\.\COM3 | bytes written:     0 | bytes read:        346030080 | interval events:   0 | total tm events:   0 | total sock events: 84530 | read sock events:  84530 | recv data success: 84480 | read queue events: 84470 | read de-queues:    84480 | wait timeouts:     0 | peer disconnects:  0 | reconnects:        0 | reconnect givups:  0 | reads no transport:0 | queue drains:      0 | file cleanups:     8 | transport state:   2 | wait units:        3 | trace level:       0
+FTLOG sent: 4096 bytes / sent: 4096 bytes / sent: 4096 bytes / sent: 4096 bytes / sent: 4096 bytes / sent: 4096 bytes / sent: 4096 bytes / 2026-12-23_00:01:09.8074668 total sent: 104857600 file C:\ProgramData\hermes-smoke\perf2\watch\rep-100MB-3.bin moved to C:\ProgramData\hermes-smoke\perf2\archive\rep-100MB-3.bin
+SUMMARY {"status":"ok","connected":true,"transfers":6,"failed":0,"bySize":{"100":{"n":3,"MBpsFirstToLast":{"n":3,"values":[8.993,9.022,9.344],"min":8.993,"max":9.344,"median":9.022,"spread":0.351,"spreadPctOfMedian":3.89,"mean":9.1197,"p50":9.022,"p95":9.344},"placeToLastByteMs":{"n":3,"values":[11182.767,11563.997,11597.751],"min":11182.767,"max":11597.751,"median":11563.997,"spread":414.984,"spreadPctOfMedian":3.59,"mean":11448.1717,"p50":11563.997,"p95":11597.751},"placeToFirstByteMs":{"n":3,"values":[477.563,479.777,480.746],"min":477.563,"max":480.746,"median":479.777,"spread":3.183,"spreadPctOfMedian":0.66,"mean":479.362,"p50":479.777,"p95":480.746},"wudfCpuSec":{"n":3,"values":[3.188,3.953,4.5],"min":3.188,"max":4.5,"median":3.953,"spread":1.312,"spreadPctOfMedian":33.19,"mean":3.8803,"p50":3.953,"p95":4.5},"allHashesMatch":true},"10":{"n":3,"MBpsFirstToLast":{"n":3,"values":[3.957,6.658,7.876],"min":3.957,"max":7.876,"median":6.658,"spread":3.919,"spreadPctOfMedian":58.86,"mean":6.1637,"p50":6.658,"p95":7.876},"placeToLastByteMs":{"n":3,"values":[1849.791,2029.213,3163.869],"min":1849.791,"max":3163.869,"median":2029.213,"spread":1314.078,"spreadPctOfMedian":64.76,"mean":2347.6243,"p50":2029.213,"p95":3163.869},"placeToFirstByteMs":{"n":3,"values":[527.191,580.137,636.421],"min":527.191,"max":636.421,"median":580.137,"spread":109.23,"spreadPctOfMedian":18.83,"mean":581.2497,"p50":580.137,"p95":636.421},"wudfCpuSec":{"n":3,"values":[0.359,0.359,0.422],"min":0.359,"max":0.422,"median":0.359,"spread":0.063,"spreadPctOfMedian":17.55,"mean":0.38,"p50":0.359,"p95":0.422},"allHashesMatch":true}}}
+JSON-BUILD
+JSON-BUILT len=6861466
+WROTE: C:\ProgramData\hermes-smoke\p0-p2.json
+--- teardown: sc stop + sc delete issued ---

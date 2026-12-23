@@ -1,0 +1,6 @@
+2026-12-23 01:35:25.557  main entered: args=1 base=C:\ProgramData\hermes-smoke\ user=HOME\SYSTEM
+2026-12-23 01:35:25.577  service 'hermes-smoke' starting as HOME\SYSTEM session=0 base=C:\ProgramData\hermes-smoke\
+2026-12-23 01:35:25.597  payload started: cmd.exe pid 6936 -> C:\ProgramData\hermes-smoke\boot.cmd
+2026-12-23 01:35:52.461  payload finished: exit=0 reason=payload-exit
+2026-12-23 01:35:52.463  stopped
+2026-12-23 01:35:52.463  stopped

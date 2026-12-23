@@ -1,0 +1,42 @@
+diff --git a/ComPort/network.cpp b/ComPort/network.cpp
+index e62016d..f4577dd 100644
+--- a/ComPort/network.cpp
++++ b/ComPort/network.cpp
+@@ -619,6 +619,21 @@ void stopThread(PDEVICE_CONTEXT deviceContext)
+     deviceContext->ThreadHandle = 0;
+ }
+ 
++//
++// CleanupNetwork() stops the running thread by setting TerminateThread and
++// signalling the manual-reset ThreadEvent, and neither is cleared afterwards.
++// A thread created after that -- a second IOCTL_HTSVSP_CONFIGURE, or any
++// configure after the peer disconnected -- exits on its first loop test and the
++// port never serves another read (t_cc824765), so clear both before each start.
++//
++void resetThreadState(PDEVICE_CONTEXT deviceContext)
++{
++    deviceContext->TerminateThread = false;
++    if (deviceContext->ThreadEvent != NULL) {
++        ResetEvent(deviceContext->ThreadEvent);
++    }
++}
++
+ void cleanupSocket(PDEVICE_CONTEXT deviceContext)
+ {
+     WSAEventSelect(deviceContext->ClientSocket,
+@@ -705,6 +720,7 @@ ConfigureClient(PHTS_VSP_CONFIG vspConfig, PQUEUE_CONTEXT queueContext)
+             goto cleanup;
+ 
+         }
++        resetThreadState(deviceContext);
+         deviceContext->ThreadHandle = CreateThread(NULL, 0, ClientThread, queueContext, 0, NULL);
+         if (deviceContext->ThreadHandle == NULL) {
+             result = GetLastError();
+@@ -768,6 +784,7 @@ ConfigureService(PHTS_VSP_CONFIG vspConfig, PQUEUE_CONTEXT queueContext)
+         goto cleanup;
+ 
+     }
++    resetThreadState(deviceContext);
+     deviceContext->ThreadHandle = CreateThread(NULL, 0, ServiceThread, queueContext, 0, NULL);
+     if (deviceContext->ThreadHandle == NULL) {
+         result = GetLastError();

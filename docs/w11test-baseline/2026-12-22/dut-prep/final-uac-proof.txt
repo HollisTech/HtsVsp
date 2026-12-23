@@ -1,0 +1,41 @@
++  0s PROOF_START 2026-12-22T19:25:07.2647377-05:00
++  0s USER=W11TEST\dut
++  1s SESSION_ID=1
++  1s IS_ADMIN=True
++  3s TOKEN has-Administrators-SID=True
++  3s TOKEN group-count=12
++  3s UAC EnableLUA=0 ConsentPromptBehaviorAdmin=0 PromptOnSecureDesktop=0
++  3s CONSENT_PROC_AT_START=0
++  3s 
++  5s OP registry-write exit=0
++  5s     The operation completed successfully.
++  5s 
++  7s OP service-create exit=0
++  7s     [SC] CreateService SUCCESS
++  7s 
++  8s OP service-delete exit=0
++  8s     [SC] DeleteService SUCCESS
++  8s 
++  9s STORE_BEFORE count=14
++ 17s OP add-driver-install exit=0
++ 18s     Microsoft PnP Utility
++ 18s     Adding driver package:  htsvsp.inf
++ 18s     Driver package added successfully.
++ 18s     Published Name:         oem14.inf
++ 18s     Total driver packages:  1
++ 18s     Added driver packages:  1
++ 18s 
++ 18s STORE_AFTER count=15 added=oem14.inf
++ 18s CHECK driver package added to the store
++ 18s 
++ 25s DEVICE ROOT\PORTS\0000 status=OK problem=CM_PROB_NONE
++ 25s DEVICE serialcomm=\Device\00000012=COM3
++ 25s 
++ 26s OP delete-driver oem14.inf exit=0
++ 26s     Microsoft PnP Utility
++ 26s     Driver package deleted successfully.
++ 26s 
++ 26s STORE_FINAL count=14 :: oem8.inf,oem7.inf,oem12.inf,oem5.inf,oem6.inf,oem9.inf,oem13.inf,oem1.inf,oem3.inf,oem2.inf,oem4.inf,oem10.inf,oem11.inf,oem0.inf
++ 26s CONSENT_PROC_AT_END=0
++ 26s RESULT failures=0
++ 26s PROOF_END 2026-12-22T19:25:33.4811110-05:00

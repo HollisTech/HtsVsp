@@ -253,6 +253,13 @@ void reportStatistics()
             "read queue events: " << report.readQueueEvents << endl <<
             "read de-queues:    " << report.readDequeue << endl <<
             "wait timeouts:     " << report.waitTimeouts << endl <<
+            "peer disconnects:  " << report.peerDisconnects << endl <<
+            "reconnects:        " << report.reconnects << endl <<
+            "reconnect givups:  " << report.reconnectGiveUps << endl <<
+            "reads no transport:" << report.readsNoTransport << endl <<
+            "queue drains:      " << report.queueDrains << endl <<
+            "file cleanups:     " << report.fileCleanups << endl <<
+            "transport state:   " << report.transportState << endl <<
             "wait units:        " << report.waitUnits << endl <<
             "trace level:       " << report.traceLevel << endl;
         CloseHandle(h);

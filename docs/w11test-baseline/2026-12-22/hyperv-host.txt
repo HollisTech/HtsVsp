@@ -1,0 +1,79 @@
+﻿user=HOME\markr admin=True host=TRYST when=2026-12-22T16:45:20.3919774-05:00
+hostname/fqdn: TRYST / tryst.home.coneroddy.com
+os: Microsoft Windows 11 Pro build=10.0.26300
+hyperv feature: Enabled
+vmms: Running  HyperV module: Hyper-V 2.0.0.0
+
+=== all VMs ===
+lucretius | id=005f6a74-ea74-4c59-bc48-da62d5d4d22e | Running | gen=2 | ver=11.0 | cpu=4 | memStart=4GB | uptime=1.20:36:56.7460000 | path=D:\HYPER-V\Virtual Machines
+Node1 | id=790b1ae7-7f4d-4b56-b0e3-fa91e607503f | Off | gen=2 | ver=10.0 | cpu=2 | memStart=4GB | uptime=00:00:00 | path=D:\HYPER-V\Virtual Machines
+Node2 | id=50938c6f-665b-4820-9702-f182a3ea199f | Off | gen=2 | ver=10.0 | cpu=2 | memStart=2GB | uptime=00:00:00 | path=D:\HYPER-V\Virtual Machines\Node2
+Node3 | id=b1d6fed1-4ea8-465b-8d5a-203a82345fae | Off | gen=2 | ver=10.0 | cpu=2 | memStart=2GB | uptime=00:00:00 | path=D:\HYPER-V\Virtual Machines\node3
+w10HVTest | id=3f3dc88b-a267-4c6e-bc2a-dccb5f2c1ffa | Off | gen=2 | ver=10.0 | cpu=2 | memStart=4GB | uptime=00:00:00 | path=D:\HYPER-V\Virtual Machines
+W10LTSC-2019 | id=bbbb548c-462d-4d3a-894a-55a2cc53e0b7 | Off | gen=2 | ver=9.0 | cpu=2 | memStart=2GB | uptime=00:00:00 | path=D:\HYPER-V\W10LTSC-2019
+w11test | id=82f38cd5-73f7-4b62-8a9a-361a35f438f0 | Running | gen=2 | ver=10.0 | cpu=4 | memStart=4GB | uptime=1.20:36:56.3510000 | path=D:\HYPER-V\Virtual Machines
+Win1124H2 | id=bd76d300-1ef2-4ed6-9021-44ea1e7dc5f0 | Off | gen=2 | ver=11.0 | cpu=4 | memStart=4GB | uptime=00:00:00 | path=D:\HYPER-V\Virtual Machines
+win7sp1x64 | id=239b9023-d56b-42bb-9415-14f073665fcf | Off | gen=1 | ver=10.0 | cpu=2 | memStart=2GB | uptime=00:00:00 | path=D:\HYPER-V\Virtual Machines
+
+=== w11test ===
+Name = w11test
+Id = 82f38cd5-73f7-4b62-8a9a-361a35f438f0
+State = Running
+Generation = 2
+Version = 10.0
+Status = Operating normally
+Uptime = 1.20:36:59.1520000
+ProcessorCount = 4
+MemoryStartup = 4294967296
+MemoryAssigned = 2734686208
+DynamicMemoryEnabled = True
+Path = D:\HYPER-V\Virtual Machines
+SmartPagingFilePath = D:\HYPER-V\Virtual Machines
+SnapshotFileLocation = D:\HYPER-V\Virtual Machines
+CheckpointFileLocation = D:\HYPER-V\Virtual Machines
+CheckpointType = Standard
+AutomaticCheckpointsEnabled = True
+AutomaticStartAction = StartIfRunning
+AutomaticStopAction = Save
+IntegrationServicesVersion = 0.0
+StateChangedTime = 
+CreationTime = 6/29/2021 11:07:52 AM
+Notes = 
+
+=== firmware / Secure Boot ===
+SecureBoot = Off
+SecureBootTemplate = MicrosoftWindows
+SecureBootTemplateId = 1734c6e8-3154-4dda-ba5f-a874cc483422
+PreferredNetworkBootProtocol = IPv4
+BootOrder = 
+PauseAfterBootFailure = Off
+
+=== disks ===
+dvd path= ctrl=0 loc=1
+
+=== network adapters ===
+name=Network Adapter switch='VM Network' mac=00155D013504 status=Microsoft.HyperV.PowerShell.VMNetworkAdapterOperationalStatus[] ip=192.168.1.33,fe80::6587:9c47:5d62:b96b vlan=
+vswitch: Internal Test type=Internal iface=
+vswitch: VM Network type=External iface=Intel(R) Ethernet Connection (2) I219-LM
+vswitch: Default Switch type=Internal iface=
+vswitch: WSL (Hyper-V firewall) type=Internal iface=
+
+=== processor / memory ===
+vcpu=4 exposeVirt=False compatForMigration=False
+memory dynamic=True startup=4294967296 min=1073741824 max=4294967296
+
+=== checkpoints (BEFORE) ===
+w11test - (4/13/2023 - 12:40:30 PM) | id=f418cf52-4962-4f36-9f78-e30bf9613598 | parent= | Standard | 4/13/2023 12:40:44 PM | D:\HYPER-V\Virtual Machines
+w11test - (11/15/2024 - 10:53:26 AM) clean recovery point | id=2fdfd228-1340-4eec-9d26-32f70b235614 | parent=f418cf52-4962-4f36-9f78-e30bf9613598 | Standard | 11/15/2024 10:53:27 AM | D:\HYPER-V\Virtual Machines
+w11test - (8/15/2025 - 11:39:04 AM) | id=3db986ff-f5e6-40b9-b521-8ad0756122e9 | parent=2fdfd228-1340-4eec-9d26-32f70b235614 | Standard | 8/15/2025 11:39:09 AM | D:\HYPER-V\Virtual Machines
+
+=== host disk space (checkpoint store) ===
+C: size=952.2GB free=252.3GB
+D: size=931.4GB free=157.5GB
+
+=== VM files on host ===
+D:\HYPER-V\Virtual Hard Disks\w11test.vhdx  50033852416 bytes  8/10/2023 8:54:23 PM
+D:\HYPER-V\Virtual Hard Disks\w11test_A5BF719D-EF44-4547-BF19-C35946C94FE8.avhdx  37095473152 bytes  8/15/2025 12:13:37 PM
+D:\HYPER-V\Virtual Hard Disks\w11test_B371A222-72A7-486E-A46B-674723DD5DBF.avhdx  53991178240 bytes  8/15/2025 12:13:37 PM
+D:\HYPER-V\Virtual Hard Disks\w11test_B9C96DEA-E960-4EDB-879D-CF3DAC29491E.avhdx  52714012672 bytes  12/22/2026 4:45:47 PM
+done
