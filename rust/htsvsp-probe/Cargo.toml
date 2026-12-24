@@ -1,0 +1,18 @@
+[package]
+name = "htsvsp-probe"
+description = "Differential IOCTL probe for HtsVsp: runs the same case list against the C++ and the Rust driver (PLAN.md M2)"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+# Types and codes only - no WDF, no driver toolchain. That is what lets the probe
+# run against the C++ driver on the DUT before any Rust driver code exists
+# (PLAN.md 2.1, M2 DoD 3).
+[dependencies]
+htsvsp-abi = { path = "../htsvsp-abi" }
+
+[[bin]]
+name = "htsvsp-probe"
+path = "src/main.rs"

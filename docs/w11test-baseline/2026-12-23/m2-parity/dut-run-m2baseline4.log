@@ -1,0 +1,56 @@
+
+=== environment ===
+time=2026-12-23T18:29:39.7348262-05:00
+host=W11TEST user=W11TEST$
+os=Microsoft Windows 11 Enterprise build=22631
+probe=C:\ProgramData\hermes-lc\m2\htsvsp-probe.exe sha256=BA01C03C75FB58B1772E00867A5DFA1543093E03B26E03C6E25ADCEB72204560
+
+=== device ===
+devnode=OK/CM_PROB_NONE friendly=HTS Virtual Serial Port (COM3)
+serialcomm=\Device\00000012 -> COM3
+
+=== loaded driver module ===
+pid=5540 path=c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_2a7497561546f05a\htsvsp.dll
+version=1.0.0.84-35bf7c9 sha256=777957DE8FB952E9A26341CFD36CEA67485A8CF370955A73E0C486DC633D025D
+
+=== run 1 ===
+exit=0
+
+=== run 2 ===
+exit=0
+
+=== determinism ===
+run1 sha256=3EED196B83626F38E9FFF78B2A7B50484DF24530F6AF4A4783C9180A4176FF57
+run2 sha256=3EED196B83626F38E9FFF78B2A7B50484DF24530F6AF4A4783C9180A4176FF57
+BYTE-IDENTICAL=PASS
+
+=== transcript head ===
+{
+  "schema": "htsvsp.parity.ioctl/1",
+  "probe_version": "0.1.0",
+  "port": "COM3",
+  "matrix": "PLAN.md 7.3",
+  "codes_covered": 30,
+  "must_fail_codes": 4,
+  "case_count": 44,
+  "normalization": "IOCTL_HTSVSP_REPORT counters are deltas from the run-start snapshot; traceLevel and waitUnits are absolute; no timestamps, durations or absolute counters are recorded",
+  "environment": "see the matching .meta.json for the run stamp",
+  "cases": [
+    {
+      "id": "vendor.set_loglevel.startup",
+      "code": "0x001b0328",
+      "input_len": 4,
+      "output_len": 0,
+      "note": "set the trace level to ERROR (1), the non-DBG startup value",
+      "status": "0x00000000",
+      "information": 0,
+      "pending": 0,
+      "output": ""
+    },
+    {
+      "id": "vendor.get_loglevel.initial",
+
+=== verdict ===
+VERDICT=PASS
+
+=== done ===

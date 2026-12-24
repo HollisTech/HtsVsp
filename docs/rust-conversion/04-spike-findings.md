@@ -131,12 +131,20 @@ reliable transferred count — `GetOverlappedResult` is.
 * `GetOverlappedResult(…, bWait = FALSE)` can report `ERROR_IO_INCOMPLETE` (996) even with the
   event signalled; `bWait = TRUE` after a signalled event is the correct call.
 
-## 8. Handoff to the next milestone (plan M2, lane card 3)
+## 8. Handoff to the next milestone (plan M2, lane card 3) — closed at M2
 
-* `docs/rust-conversion/parity/baseline-ioctl.json` does **not** exist; PLAN §3 M2 makes it M2's
-  own output (`htsvsp-probe` against the C++ driver) while PLAN line 682 lists it as a P0
-  artifact. Settle which before starting, and do not assume a capture exists.
-* The spike's IOCTL contract (`spike-abi`) is throwaway by design — do not promote it. The real
-  ABI crate is bindgen over `inc/htsvsp.h` (D4).
+* `docs/rust-conversion/parity/baseline-ioctl.json` did **not** exist when this was written; PLAN §3
+  M2 makes it M2's own output and PLAN's P0 table now records it as such. **Done:** M2 captured it
+  from the C++ driver with `rust/htsvsp-probe` (sha256 `3eed196b…`, two consecutive runs identical).
+  Schema, determinism rule and reproduction steps are in `parity/README.md`.
+* The spike's IOCTL contract (`spike-abi`) is throwaway by design — do not promote it. **Followed:**
+  the real ABI crate is `rust/htsvsp-abi`, bindgen over `inc/htsvsp.h` + `ComPort/serial.h` (D4), and
+  the spike crate itself was deleted at M2 (retrievable at `cccf838`).
 * Bytes-returned from `DeviceIoControl` is trustworthy once the `OVERLAPPED` address is stable
-  (§5), so the probe can compare it per case as M4 requires.
+  (§5), so the probe can compare it per case as M4 requires. **Refined:** the probe does not use
+  `DeviceIoControl` at all — it calls `NtDeviceIoControlFile` with an `IO_STATUS_BLOCK`, so the
+  transcript records the driver's exact `NTSTATUS` and `Information` instead of Win32 mappings of
+  them (see `parity/README.md`, "The transcript's schema").
+* One further trap the probe had to learn: `SERIAL_LINE_CONTROL.WordLength` is the **bit count**
+  (5..8), not the two-bit LCR mask. Sending 3 for "8 bits" is rejected by
+  `QueueProcessSetLineControl` with `STATUS_INVALID_PARAMETER`; the accepted 8N1 case sends 8.

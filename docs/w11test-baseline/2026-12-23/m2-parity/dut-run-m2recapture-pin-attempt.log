@@ -1,0 +1,26 @@
+
+=== before ===
+loaded pid=5540 version=1.0.0.84-35bf7c9 sha256=777957DE8FB952E9A26341CFD36CEA67485A8CF370955A73E0C486DC633D025D path=c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_2a7497561546f05a\htsvsp.dll
+staged sha256=E1AC92D7765EE2089DBC79120E2AE5358D8608624B92A3CEC24D20C0F07A3C78
+
+=== install the P0 baseline package in place ===
+Microsoft PnP Utility
+
+Adding driver package:  htsvsp.inf
+Driver package added successfully. (Already exists in the system)
+Published Name:         oem22.inf
+Driver package is up-to-date on device: ROOT\PORTS\0000
+
+Total driver packages:  1
+Added driver packages:  0
+
+pnputil exit=259
+
+=== device ===
+devnode=OK/CM_PROB_NONE friendly=HTS Virtual Serial Port (COM3)
+serialcomm=\Device\00000012 -> COM3
+
+=== after ===
+loaded pid=5540 version=1.0.0.84-35bf7c9 sha256=777957DE8FB952E9A26341CFD36CEA67485A8CF370955A73E0C486DC633D025D path=c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_2a7497561546f05a\htsvsp.dll
+the loaded module is not the staged P0 build - not capturing
+VERDICT=FAIL
