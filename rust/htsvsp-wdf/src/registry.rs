@@ -3,13 +3,15 @@
 //! Maps the registry half of `ComPort/device.cpp`: `WdfDeviceOpenRegistryKey` for the
 //! hardware key the port number comes from (`device.cpp:239`),
 //! `WdfDeviceOpenDevicemapKey` for `HKLM\HARDWARE\DEVICEMAP\SERIALCOMM`
-//! (`device.cpp:479`, `:546`), `Query/AssignUnicodeString`, `RemoveValue`,
-//! `RemoveKey`.
+//! (`device.cpp:479`, `:546`), `Query/AssignUnicodeString` and `RemoveValue`.
 //!
 //! The C++ closes every path by hand (`WdfRegistryClose` at each `Exit:`), and
 //! `01` §3 notes that a missed close is a leak. Here the handle *is* the guard: it
-//! closes on `Drop`, so the only way to leak it is `mem::forget`. `remove_key`
-//! consumes the guard because `WdfRegistryRemoveKey` closes the handle itself.
+//! closes on `Drop`, so the only way to leak it is `mem::forget`. That `Drop` is also
+//! the whole cleanup story for the DeviceMap key: the C++ additionally asks for
+//! `WdfRegistryRemoveKey`, which MS documents as always returning
+//! `STATUS_NOT_IMPLEMENTED` for a UMDF driver (`wdfregistry.h`), so that call is not
+//! mapped and the key is closed rather than deleted (decision 2026-12-24, PLAN.md M3).
 
 use core::ptr;
 
@@ -34,30 +36,6 @@ const NAME_BUFFER: usize = 32;
 /// The access rights `WdfDeviceOpenRegistryKey`/`WdfDeviceOpenDevicemapKey` take.
 pub const KEY_QUERY_VALUE: u32 = 0x0001;
 pub const KEY_SET_VALUE: u32 = 0x0002;
-/// `DELETE`, the access bit `WdfRegistryRemoveKey` would need — kept for the record
-/// because the C++ requests the key deletion with `KEY_SET_VALUE` alone and never gets
-/// it. It is inert in this port: `WdfRegistryRemoveKey` **always** returns
-/// `STATUS_NOT_IMPLEMENTED` for a UMDF driver (`wdfregistry.h`), so the key is deleted
-/// through the Win32 API instead (`htsvsp_wdf::win32::delete_registry_key`).
-pub const KEY_DELETE: u32 = 0x0001_0000;
-
-/// The full `HARDWARE\DEVICEMAP\SERIALCOMM` path as NUL-terminated UTF-16, for the
-/// Win32 key delete.
-///
-/// 48 units is room for the 32-character path plus the NUL, with slack for a future
-/// rename; the loop refuses rather than truncating, and the tests pin the content.
-#[must_use]
-pub fn device_map_key_path() -> [u16; 48] {
-    let mut out = [0u16; 48];
-    let units = REG_PATH_DEVICEMAP
-        .encode_utf16()
-        .chain(core::iter::once(u16::from(b'\\')))
-        .chain(SERIAL_DEVICE_MAP.encode_utf16());
-    for (written, unit) in units.take(out.len() - 1).enumerate() {
-        out[written] = unit;
-    }
-    out
-}
 
 /// A framework registry-key object that closes itself.
 pub struct RegistryKey {
@@ -198,35 +176,13 @@ impl RegistryKey {
         };
         nt_success(status).then_some(()).ok_or(status)
     }
-
-    /// `WdfRegistryRemoveKey` — deletes the key and closes the handle.
-    ///
-    /// **It cannot work from a UMDF driver**: MS documents the call as always returning
-    /// `STATUS_NOT_IMPLEMENTED` there (`wdfregistry.h`), which is why the C++ driver's
-    /// `EvtDeviceCleanup` leaves an empty `SERIALCOMM` key behind. Kept because the
-    /// port maps every `Wdf*` call the C++ makes, with the failure made explicit
-    /// instead of silent; `htsvsp_wdf::win32::delete_registry_key` is the working path,
-    /// and that is what `device.rs` uses.
-    ///
-    /// # Safety
-    /// The guard must have been opened with `DELETE` access.
-    pub unsafe fn remove_key(mut self) -> Result<(), NTSTATUS> {
-        // SAFETY: live key handle, owned by `self`.
-        let status =
-            unsafe { call_unsafe_wdf_function_binding!(WdfRegistryRemoveKey, self.handle) };
-        // WDF closed it: disarm `Drop` either way, on success and on failure alike
-        // (on failure the key object is still ours, but closing it twice is a bug and
-        // the caller is told the removal failed).
-        self.handle = WDF_NO_HANDLE.cast();
-        nt_success(status).then_some(()).ok_or(status)
-    }
 }
 
 impl Drop for RegistryKey {
     fn drop(&mut self) {
         if !self.handle.is_null() {
             // SAFETY: the handle was produced by an `open_*` call and is closed once,
-            // here, because `remove_key` disarms it.
+            // here.
             unsafe {
                 call_unsafe_wdf_function_binding!(WdfRegistryClose, self.handle);
             }
@@ -252,20 +208,5 @@ mod tests {
     fn a_name_that_does_not_fit_the_name_buffer_is_refused() {
         assert!(FixedUnicodeString::<NAME_BUFFER>::try_from_str(SERIAL_DEVICE_MAP).is_ok());
         assert!(FixedUnicodeString::<NAME_BUFFER>::try_from_str(&"x".repeat(NAME_BUFFER)).is_err());
-    }
-
-    #[test]
-    fn the_key_path_is_the_full_devicemap_path_and_is_nul_terminated() {
-        let path = device_map_key_path();
-        let len = path
-            .iter()
-            .position(|unit| *unit == 0)
-            .expect("NUL terminated");
-        assert_eq!(
-            String::from_utf16(&path[..len]).expect("ASCII"),
-            "HARDWARE\\DEVICEMAP\\SERIALCOMM"
-        );
-        // The C++ builds the same path from REG_PATH_DEVICEMAP + "\\" + SERIAL_DEVICE_MAP.
-        assert_eq!(len, REG_PATH_DEVICEMAP.len() + 1 + SERIAL_DEVICE_MAP.len());
     }
 }

@@ -47,37 +47,6 @@ pub unsafe fn close_handle(handle: HANDLE) -> bool {
     unsafe { CloseHandle(handle) != 0 }
 }
 
-/// `HKEY_LOCAL_MACHINE`, the predefined root (`HKEY`)0x80000002.
-pub const HKEY_LOCAL_MACHINE: *mut core::ffi::c_void =
-    0x8000_0002u32 as usize as *mut core::ffi::c_void;
-/// `KEY_WOW64_64KEY`, so the delete lands in the 64-bit view of the hive.
-pub const KEY_WOW64_64KEY: u32 = 0x0100;
-/// `ERROR_FILE_NOT_FOUND`: already gone, which is the state the caller wants.
-pub const ERROR_FILE_NOT_FOUND: i32 = 2;
-
-/// Delete a key under `HKEY_LOCAL_MACHINE`, by full path.
-///
-/// This exists because **`WdfRegistryRemoveKey` cannot work from a UMDF driver**: MS
-/// documents that the call "always returns STATUS_NOT_IMPLEMENTED" for UMDF and that a
-/// UMDF driver must use `WdfRegistryClose` instead
-/// (`wdfregistry.h`, WdfRegistryRemoveKey remarks). That is a real defect in the
-/// shipping driver, not a port choice: its `EvtDeviceCleanup` asks WDF to delete
-/// `HARDWARE\DEVICEMAP\SERIALCOMM` and the empty key survives every uninstall
-/// (measured on w11test, 2026-12-23). A UMDF driver runs inside `WUDFHost.exe` as
-/// SYSTEM, so the Win32 registry API is available and is the supported route.
-///
-/// # Safety
-/// `path` must be a NUL-terminated UTF-16 string naming a key under `root`.
-pub unsafe fn delete_registry_key(root: *mut core::ffi::c_void, path: &[u16]) -> Result<(), i32> {
-    // SAFETY: the caller passes a live root handle and a NUL-terminated path.
-    let status = unsafe { RegDeleteKeyExW(root, path.as_ptr(), KEY_WOW64_64KEY, 0) };
-    if status == 0 || status == ERROR_FILE_NOT_FOUND {
-        Ok(())
-    } else {
-        Err(status)
-    }
-}
-
 #[link(name = "kernel32")]
 unsafe extern "system" {
     fn CreateEventW(
@@ -88,14 +57,4 @@ unsafe extern "system" {
     ) -> HANDLE;
     fn SetEvent(event: HANDLE) -> BOOL;
     fn CloseHandle(object: HANDLE) -> BOOL;
-}
-
-#[link(name = "advapi32")]
-unsafe extern "system" {
-    fn RegDeleteKeyExW(
-        key: *mut core::ffi::c_void,
-        sub_key: *const u16,
-        access: u32,
-        reserved: u32,
-    ) -> i32;
 }

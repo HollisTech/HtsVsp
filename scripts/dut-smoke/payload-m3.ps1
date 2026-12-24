@@ -19,13 +19,15 @@
 
     The definition of done, in order:
 
-      1. remove the C++ devnode and delete its package; assert SERIALCOMM is gone,
+      1. remove the C++ devnode and delete its package; assert SERIALCOMM holds no
+         values (the C++ leaves the empty key behind, as it always has),
       2. install the Rust package and prove it is the module that answers (sha256),
       3. vspControl --listports shows the port and the COM number,
       4. HKLM\HARDWARE\DEVICEMAP\SERIALCOMM holds the PDO-named value -> COMn,
          exported with reg.exe as evidence,
       5. Device Manager friendly name and class,
-      6. uninstall: the SERIALCOMM value *and the key* are gone (reg export again),
+      6. uninstall: the SERIALCOMM value is gone (the key may stay - a UMDF driver
+         cannot delete it, and neither can the C++; decision 2026-12-24),
       7. restore the C++ baseline package so the DUT is left as it was found.
 #>
 $ErrorActionPreference = 'Continue'
@@ -254,15 +256,16 @@ Start-Sleep -Seconds 3
 $post = & pnputil.exe /enum-devices /instanceid $instance 2>&1 | Out-String
 Write-Output $post
 
-Step 'verify: after uninstall the SERIALCOMM value AND the key are gone'
+Step 'verify: after uninstall no SERIALCOMM value remains (the key may stay)'
 $stillKey = Test-Path ('HKLM:\HARDWARE\DEVICEMAP\SERIALCOMM')
 Export-Comm 'after-uninstall' | Out-Null
-$postValues = Read-CommValues
+$postValues = @(Read-CommValues)
 Write-Output ('SERIALCOMM values after uninstall=' + $postValues.Count + ' [ ' + (($postValues | ForEach-Object { $_.Name + '=' + $_.Value }) -join '; ') + ' ]')
 Write-Output ('SERIALCOMM key exists after uninstall=' + $stillKey)
 $devGone = -not ($post -match '(?i)ROOT\\PORTS')
 $packageGone = @(Find-HtsvspDriverPackage | Where-Object { $_.Published -eq $published }).Count -eq 0
-Write-Output ('M3-CLEANUP ' + $(if ((-not $stillKey) -and $devGone) { 'PASS' } else { 'FAIL' }) + ' key_gone=' + (-not $stillKey) + ' devnode_gone=' + $devGone + ' package_gone=' + $packageGone)
+Write-Output ('M3-CLEANUP ' + $(if (($postValues.Count -eq 0) -and $devGone) { 'PASS' } else { 'FAIL' }) + ' values_after=' + $postValues.Count + ' devnode_gone=' + $devGone + ' package_gone=' + $packageGone)
+Write-Output ('M3-KEYNOTE ' + $(if ($stillKey) { 'the empty SERIALCOMM key remains, exactly as the C++ driver leaves it - WdfRegistryRemoveKey is STATUS_NOT_IMPLEMENTED under UMDF; not part of the contract' } else { 'the SERIALCOMM key is gone too' }))
 
 Step 'restore the C++ baseline package'
 $cppInf = Join-Path $cpp 'htsvsp.inf'

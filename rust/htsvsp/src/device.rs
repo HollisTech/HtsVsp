@@ -20,8 +20,10 @@
 //!    `WdfDeviceCreateSymbolicLink(\DosDevices\Global\COMx)` — what
 //!    `CreateFile("\\.\COMx")` and `vspControl --listports` resolve (`device.cpp:239`).
 //! 3. `HARDWARE\DEVICEMAP\SERIALCOMM`, value name = the PDO name, value = `COMx` —
-//!    the serial-port database (`device.cpp:463`), removed again *with its key* by
-//!    `EvtDeviceCleanup` (`device.cpp:542`).
+//!    the serial-port database (`device.cpp:463`). `EvtDeviceCleanup`
+//!    (`device.cpp:542`) removes the value and closes the key; the empty key itself
+//!    stays, for this port and for the C++ alike, because `WdfRegistryRemoveKey`
+//!    cannot work from a UMDF driver (decision 2026-12-24, PLAN.md M3).
 
 use core::ptr;
 
@@ -29,15 +31,11 @@ use htsvsp_wdf::nt::{
     STATUS_BUFFER_OVERFLOW, STATUS_INVALID_PARAMETER, STATUS_UNSUCCESSFUL, nt_success,
 };
 use htsvsp_wdf::property::{MAX_PDO_NAME_LENGTH, physical_device_object_name};
-use htsvsp_wdf::registry::{
-    KEY_QUERY_VALUE, KEY_SET_VALUE, RegistryKey, SERIAL_DEVICE_MAP, device_map_key_path,
-};
+use htsvsp_wdf::registry::{KEY_QUERY_VALUE, KEY_SET_VALUE, RegistryKey, SERIAL_DEVICE_MAP};
 use htsvsp_wdf::unicode::{
     COM_PORT_NAME_LENGTH, FixedUnicodeString, REG_VALUENAME_PORTNAME, symbolic_link_name,
 };
-use htsvsp_wdf::win32::{
-    HKEY_LOCAL_MACHINE, close_handle, create_event, delete_registry_key, set_event,
-};
+use htsvsp_wdf::win32::{close_handle, create_event, set_event};
 use wdk_sys::{
     HANDLE, NTSTATUS, ULONG, WDF_NO_HANDLE, WDF_OBJECT_ATTRIBUTES, WDF_TIMER_CONFIG, WDFDEVICE,
     WDFDEVICE_INIT, WDFDRIVER, WDFOBJECT, WDFTIMER, call_unsafe_wdf_function_binding,
@@ -488,12 +486,19 @@ unsafe fn signal_event(timer: WDFTIMER, event_of: impl Fn(&DeviceContext) -> HAN
     }
 }
 
-/// `EvtDeviceCleanup` (`device.cpp:512`): remove the DeviceMap value **and the key**,
-/// stop the timers, close the events.
+/// `EvtDeviceCleanup` (`device.cpp:512`): remove the DeviceMap value and close the
+/// key, stop the timers, close the events.
 ///
-/// The order follows the C++ and matters: the registry entry goes first, while the
-/// device handle is still usable, and the timers are stopped before their events are
-/// closed, so a late fire cannot signal a dead handle.
+/// The registry entry goes first, while the device handle is still usable, and the
+/// timers are stopped before their events are closed, so a late fire cannot signal a
+/// dead handle — the C++ order.
+///
+/// The key is **closed, not deleted**. `WdfRegistryRemoveKey` "always returns
+/// `STATUS_NOT_IMPLEMENTED`" for a UMDF driver (`wdfregistry.h`), so an empty
+/// `HARDWARE\DEVICEMAP\SERIALCOMM` key survives every uninstall — the shipping C++
+/// driver behaves exactly the same way, because that call is the one it makes too.
+/// Deleting the key is not part of the contract (decision 2026-12-24, PLAN.md M3);
+/// the value is, and `WdfRegistryClose` is all a UMDF driver can do with the key.
 ///
 /// # Safety
 /// Called by the framework while the device object is being deleted.
@@ -510,30 +515,21 @@ pub unsafe extern "C" fn evt_device_cleanup(object: WDFOBJECT) {
     let device: WDFDEVICE = object.cast();
 
     if context.created_legacy_device_map {
-        // The *value* is removed through WDF; the key itself cannot be: MS documents
-        // that `WdfRegistryRemoveKey` "always returns STATUS_NOT_IMPLEMENTED" for a
-        // UMDF driver (`wdfregistry.h`), which is why the shipping C++ driver leaves an
-        // empty SERIALCOMM key behind after every uninstall. M3's definition of done
-        // says the key goes too, so the guard is closed first and the Win32 registry API
-        // deletes the key - the supported route from a UMDF driver.
-        // SAFETY: the guard closes the key on every path below.
+        // SAFETY: the guard closes the key on every path below, including the error
+        // path; `context.pdo_name` is the value name written in
+        // `device_write_legacy_hardware_key`.
         match unsafe { RegistryKey::open_devicemap_key(device, SERIAL_DEVICE_MAP, KEY_SET_VALUE) } {
             Ok(key) => {
                 // SAFETY: opened for KEY_SET_VALUE and the value name is the PDO name.
                 let _value_removed = unsafe { key.remove_value(&context.pdo_name) };
-                // Close before deleting: the delete is deferred while a handle is open.
+                // `Drop` is the `WdfRegistryClose`; explicit drop marks the end of use.
                 drop(key);
             }
             Err(_) => {
                 // Already gone (another instance removed it, or the hive is read-only).
-                // The delete below is idempotent, so unloading continues either way.
+                // Unloading continues either way.
             }
         }
-
-        // SAFETY: the path is a NUL-terminated UTF-16 string built by
-        // `device_map_key_path`, and HKLM is the predefined root.
-        let _key_removed =
-            unsafe { delete_registry_key(HKEY_LOCAL_MACHINE, &device_map_key_path()) };
     }
 
     // Timers first, then their events: a fire between the two would signal a handle
