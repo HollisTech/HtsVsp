@@ -1,0 +1,23 @@
+[package]
+name = "htsvsp-wdf"
+description = "Internal safe layer over wdk-sys for the HtsVsp driver: every raw WDF call the port makes lives here, behind a safe signature (PLAN.md R2, D6)"
+version = "1.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+# No [package.metadata.wdk] here, deliberately: only `htsvsp` is a driver
+# package, and wdk-build accepts one WDK configuration per build graph (R5).
+# This crate is a plain library that talks to wdk-sys directly, so its pure
+# logic can be unit-tested on the build host.
+
+[dependencies]
+wdk-sys = "0.5.2"
+
+[dev-dependencies]
+# `test-stubs` supplies the WDF symbol table and DriverEntry the bindings
+# expect, so `cargo test -p htsvsp-wdf` links and runs on the build host
+# (wdk-sys/src/test_stubs.rs). Only tests touch the stubs; the driver build
+# never enables this feature.
+wdk-sys = { version = "0.5.2", features = ["test-stubs"] }

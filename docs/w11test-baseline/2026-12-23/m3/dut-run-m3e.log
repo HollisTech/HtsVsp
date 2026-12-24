@@ -1,0 +1,161 @@
+--- create ---
+[SC] CreateService SUCCESS
+--- start ---
+
+SERVICE_NAME: hermes-lc 
+        TYPE               : 10  WIN32_OWN_PROCESS  
+        STATE              : 2  START_PENDING 
+                                (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)
+        WIN32_EXIT_CODE    : 0  (0x0)
+        SERVICE_EXIT_CODE  : 0  (0x0)
+        CHECKPOINT         : 0x0
+        WAIT_HINT          : 0x0
+        PID                : 7548
+        FLAGS              : 
+--- guest wall clock: 18s ---
+exit marker: 
+--- guest log ---
+
+=== environment ===
+time=2026-12-23T23:18:51.6394128-05:00
+host=W11TEST identity=NT AUTHORITY\SYSTEM
+os=Microsoft Windows 11 Enterprise build=22631
+
+testsigning             Yes
+
+=== package under test ===
+htsvsp.cat                    8110 bytes  sha256=6f1bf2edd961f240f68627cffb8b451f9db215c9250fe4e63083fc1f9c9f0644
+htsvsp.dll                  238080 bytes  sha256=19868de5e054ea57f791de2c810e9ffde3e320c30b48d18f8814afd8818f892f
+htsvsp.inf                    6278 bytes  sha256=e69b88dc51ddae3e5b59c813930adca072ff9ba1a4bd1f0090b6b1a1f3436ac7
+vspControl.exe              475136 bytes  sha256=3fd6602c59bc57469d380d97624d540f2282102506632fe5d644607781d25af3
+WDRLocalTestCert.cer           809 bytes  sha256=0778aed026878d4780f80a0dcca3efd7f8157334a7d7068562ad281a82131bfc
+staged rust dll sha256=19868de5e054ea57f791de2c810e9ffde3e320c30b48d18f8814afd8818f892f
+baseline cpp dll sha256=777957de8fb952e9a26341cfd36cea67485a8cf370955a73e0c486dc633d025d
+staged inf DriverVer = 12/23/2026,1.0.0.84
+
+=== trust WDRLocalTestCert ===
+imported into LocalMachine\Root
+imported into LocalMachine\TrustedPublisher
+
+=== pre-state ===
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem12.inf
+
+
+bound driver before: oem12.inf
+--- packages carrying htsvsp.inf in the store:
+  oem12.inf  12/23/2026 1.0.0.84
+  oem20.inf  12/22/2026 1.0.0.92
+  oem15.inf  12/22/2026 1.0.0.85
+  oem22.inf  12/22/2026 1.0.0.97
+  oem14.inf  12/22/2026 1.0.0.84
+  oem19.inf  12/22/2026 1.0.0.90
+  oem18.inf  12/22/2026 1.0.0.89
+  oem17.inf  12/22/2026 1.0.0.88
+  oem24.inf  12/23/2026 1.0.0.84
+SERIALCOMM values before (C++ baseline): \Device\0000005d=COM3
+
+=== remove the C++ devnode and delete its package (the versions tie, so one must go) ===
+Microsoft PnP Utility
+
+Removing device:          ROOT\PORTS\0000
+Device removed successfully.
+
+pnputil /remove-device exit=0
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver oem12.inf exit=0
+--- device state: after removing the C++ instance and package
+Microsoft PnP Utility
+
+No devices were found on the system.
+SERIALCOMM key exists after C++ removal=True values=0
+M3-PRESTATE NOTE the C++ driver left a DeviceMap key behind (a value seen after install may be inherited)
+
+=== purge stale packages and stale WUDFHost processes ===
+store has oem20.inf (12/22/2026 1.0.0.92)
+store has oem15.inf (12/22/2026 1.0.0.85)
+store has oem22.inf (12/22/2026 1.0.0.97)
+store has oem14.inf (12/22/2026 1.0.0.84)
+store has oem19.inf (12/22/2026 1.0.0.90)
+store has oem18.inf (12/22/2026 1.0.0.89)
+store has oem17.inf (12/22/2026 1.0.0.88)
+store has oem24.inf (12/23/2026 1.0.0.84)
+stopped stale WUDFHost pid 7216
+
+=== install the rust package ===
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m3\rust\htsvsp.inf.
+Drivers installed successfully.
+
+devcon install exit=0
+published name: oem20.inf
+M3-INSTALL PASS devcon exit=0
+
+=== verify: Started, and the module that answers is the staged DLL ===
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem24.inf
+
+
+M3-STARTED PASS status Started=True
+WUDFHost pid 6404 maps c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_da956e5ee88b1493\htsvsp.dll
+  version=1.0.0.84-c8f3af3 sha256=ec7472e1a25d20de69f28f68778bd927546a305ee532c1502490a7fd6b28e3c4
+M3-HOSTLOAD FAIL loaded is the staged rust dll=False (staged 19868de5e054 loaded ec7472e1a25d)
+
+=== verify: Device Manager identity ===
+friendly=HTS Virtual Serial Port (COM3)
+class=Ports status=OK problem=CM_PROB_NONE
+M3-FRIENDLY PASS friendly=HTS Virtual Serial Port (COM3)
+M3-CLASS PASS class=Ports
+
+=== verify: vspControl --listports ===
+ComDB Ports (total: 256 Active ports: 1):
+	3
+
+vspControl --listports exit=0
+M3-LISTPORTS PASS active=1
+
+=== verify: HARDWARE\DEVICEMAP\SERIALCOMM ===
+SERIALCOMM \Device\0000005e -> COM3
+M3-SERIALCOMM PASS value(s)=1
+pdo=\Device\0000005e
+M3-PDOVALUE PASS SERIALCOMM keyed by the PDO name=True
+
+=== uninstall the rust package ===
+removing the devnode and deleting driver package oem20.inf
+ROOT\PORTS\0000                                             : Removed
+1 device(s) were removed.
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver exit=0
+Microsoft PnP Utility
+
+No devices were found on the system.
+
+
+=== verify: after uninstall the SERIALCOMM value AND the key are gone ===
+SERIALCOMM values after uninstall=0 [  ]
+SERIALCOMM key exists after uninstall=True
+M3-CLEANUP FAIL key_gone=False devnode_gone=True package_gone=True
+
+=== restore the C++ baseline package ===
+--- teardown ---
+done

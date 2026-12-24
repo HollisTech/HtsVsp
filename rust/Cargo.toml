@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["htsvsp", "htsvsp-abi", "htsvsp-probe"]
+members = ["htsvsp", "htsvsp-wdf", "htsvsp-abi", "htsvsp-probe"]
 
 # Only `htsvsp` carries [package.metadata.wdk]: wdk-build accepts one WDK
 # configuration per build graph (R5). `htsvsp-abi` and `htsvsp-probe` are plain

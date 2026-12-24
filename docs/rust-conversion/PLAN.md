@@ -437,13 +437,63 @@ so the workspace still has exactly one WDK configuration.
 
 ### M3 — Device exposure and configuration parity
 
-**Changes.** `device.rs` complete except the networking side: `WdfDeviceCreateDeviceInterface(GUID_DEVINTERFACE_COMPORT)`, read `PortName` from the hardware key, `WdfDeviceCreateSymbolicLink(\DosDevices\Global\COMx)`, write `HARDWARE\DEVICEMAP\SERIALCOMM`, the 10 register accessors, `EvtDeviceCleanup` removing the DeviceMap value **and the key**, plus the three raw WDF timers/events the device owns.
+**Changes.** `device.rs` complete except the networking side: `WdfDeviceCreateDeviceInterface(GUID_DEVINTERFACE_COMPORT)`, read `PortName` from the hardware key, `WdfDeviceCreateSymbolicLink(\DosDevices\Global\COMx)`, write `HARDWARE\DEVICEMAP\SERIALCOMM`, the 10 register accessors, `EvtDeviceCleanup` removing the DeviceMap value and closing the key (`WdfRegistryClose`), plus the three raw WDF timers/events the device owns.
 
 **Definition of done.**
 * `vspControl --listports` shows the port; the COM number matches the C++ driver's assignment for the same install order.
-* `HKLM\HARDWARE\DEVICEMAP\SERIALCOMM` contains the PDO-named value; after uninstall the value **and** the key are gone (registry export before/after committed as evidence).
+* `HKLM\HARDWARE\DEVICEMAP\SERIALCOMM` contains the PDO-named value; after uninstall the value is gone (registry export before/after committed as evidence). The empty key may remain — it does for the C++ too, because `WdfRegistryRemoveKey` cannot work from a UMDF driver (decision 2026-12-24 below).
 * Device Manager shows the device under `Ports (COM & LPT)` with the same friendly name.
 * Unit tests: name/`UNICODE_STRING` round-trip incl. the 32-wchar limit and the `STATUS_BUFFER_OVERFLOW` path (`01` hot spot 7).
+
+**Status 2026-12-24: IMPLEMENTED, gate resolved — awaiting review.** `rust/htsvsp-wdf` (the R2 raw layer:
+`context!`, `unicode`, `registry`, `property`, `win32`) and `rust/htsvsp/src/device.rs`
+now carry `DeviceCreate`/`DeviceConfigure`, the `PortName` read, the
+`\DosDevices\Global\COMx` link, the `SERIALCOMM` write, the register accessors,
+`EvtDeviceCleanup` and the two WDF timers with their events. Measured on `w11test`
+against the Release x64 package the framework built (`build.ps1 -buildSystem cargo`),
+DUT payload `scripts/dut-smoke/payload-m3.ps1`, transcript
+`docs/w11test-baseline/2026-12-23/m3/dut-run-m3f.log`: install PASS, `Started` PASS,
+the loaded module is the staged Rust DLL by sha256 PASS, friendly name
+*HTS Virtual Serial Port (COM3)* PASS, class `Ports` PASS, `vspControl --listports`
+active=1 PASS, `SERIALCOMM` value present and keyed by the PDO name (`\Device\…5c`)
+PASS, C++ baseline restored PASS.
+
+**Re-measured 2026-12-24 after the key decision**, fresh package `1.0.0.85` (`HtsVsp.dll`
+sha256 `a6a5fe45…b0fd`), transcript `docs/w11test-baseline/2026-12-24/m3/dut-run-m3g1.log`:
+`M3-INSTALL`, `M3-STARTED`, `M3-HOSTLOAD` (staged sha256 = the loaded module's),
+`M3-FRIENDLY`, `M3-CLASS`, `M3-LISTPORTS` (active=1), `M3-SERIALCOMM` (1 value),
+`M3-PDOVALUE` (keyed by `\Device\00000062`), `M3-CLEANUP` (`values_after=0`,
+devnode gone, package gone) and `M3-RESTORE` (C++ baseline back) — all PASS. `M3-KEYNOTE`
+records the empty key the uninstall leaves behind, as accepted. Framework build log
+`docs/w11test-baseline/2026-12-24/m3/cargo-build.log`: `cargo wdk build --target-arch
+amd64 --profile release` exit 0, `infverif` clean, package staged to
+`bin/Release/x64/htsvsp`; the framework run itself reported `build system: cargo`,
+build number 85, `Status 0` in 1:24.
+
+**Open gate (resolved 2026-12-24): the `SERIALCOMM` key is closed, not deleted.** The
+first run left the **key** behind after uninstall (the value was removed). Root cause,
+found here and now a recorded decision: MS documents that `WdfRegistryRemoveKey`
+"always returns `STATUS_NOT_IMPLEMENTED`" for a UMDF driver (`wdfregistry.h`), so
+`device.cpp:566` can never delete the key — every C++ uninstall leaves an empty
+`SERIALCOMM` behind (measured: key present, 0 values). The port's first cut tried the
+Win32 `RegDeleteKeyExW` fallback after closing the WDF handle; it did not remove the key
+either, most likely because the framework's own key handle is still open at cleanup time
+(runs `m3d`, `m3e`, `m3f`; not a flake). **Reviewer's decision: implement the documented
+UMDF behaviour — `EvtDeviceCleanup` removes the value and calls `WdfRegistryClose`, and
+the empty key staying behind is accepted, because that is exactly what the shipping C++
+driver leaves behind.** The Win32 delete path (`delete_registry_key`,
+`RegDeleteKeyExW`, `device_map_key_path`, `KEY_DELETE`) and the unmappable
+`WdfRegistryRemoveKey` wrapper were removed rather than left as dead code; the payload's
+cleanup gate now asserts the value is gone and reports the key as informational
+(`M3-CLEANUP ... values_after=0`, `M3-KEYNOTE`).
+
+**Two DUT facts the payload has to work around.** The Rust and C++ packages carry the
+same `DriverVer` (`1.0.0.84`), so a store holding both is a tie for the same hardware id
+and `pnputil /add-driver /install` answers "up-to-date on device" without binding
+anything — the package has to be removed first, and stale `WUDFHost` processes have to be
+killed or the identity check sees the previous build's DLL. Also `Get-PnpDevice
+-HardwareId` does not exist on this image; the devnode is enumerated by instance id.
+
 
 ### M4 — The IOCTL surface
 

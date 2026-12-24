@@ -31,3 +31,7 @@ embed-resource = "3.0.12"
 wdk = "0.5.0"
 wdk-panic = "0.5.0"
 wdk-sys = "0.5.2"
+# The ABI types the driver stores (SERIAL_TIMEOUTS) and the raw WDF layer every
+# Wdf* call goes through (PLAN.md R2/D6). Neither links a second WDK configuration.
+htsvsp-abi = { path = "../htsvsp-abi" }
+htsvsp-wdf = { path = "../htsvsp-wdf" }

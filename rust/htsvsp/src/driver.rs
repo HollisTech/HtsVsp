@@ -16,11 +16,18 @@ pub struct Globals {
     /// How many devices have been added - the cheapest evidence that `EvtDeviceAdd`
     /// ran exactly once per install, readable from a trace line.
     pub device_adds: AtomicU64,
+    /// How many of those made it through `DeviceConfigure` (interface, symbolic link,
+    /// PDO name, DeviceMap and the timers) - M3's success counter.
+    pub configured: AtomicU64,
+    /// How many went through `EvtDeviceCleanup`.
+    pub cleanups: AtomicU64,
     pub unloads: AtomicU64,
 }
 
 pub static GLOBALS: Globals = Globals {
     device_adds: AtomicU64::new(0),
+    configured: AtomicU64::new(0),
+    cleanups: AtomicU64::new(0),
     unloads: AtomicU64::new(0),
 };
 
