@@ -292,6 +292,8 @@ name = "htsvsp"
 version = "1.0.0"
 dependencies = [
  "embed-resource",
+ "htsvsp-abi",
+ "htsvsp-wdf",
  "wdk",
  "wdk-build",
  "wdk-panic",
@@ -310,6 +312,13 @@ name = "htsvsp-probe"
 version = "0.1.0"
 dependencies = [
  "htsvsp-abi",
+]
+
+[[package]]
+name = "htsvsp-wdf"
+version = "1.0.0"
+dependencies = [
+ "wdk-sys",
 ]
 
 [[package]]

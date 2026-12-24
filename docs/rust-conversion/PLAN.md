@@ -445,6 +445,36 @@ so the workspace still has exactly one WDK configuration.
 * Device Manager shows the device under `Ports (COM & LPT)` with the same friendly name.
 * Unit tests: name/`UNICODE_STRING` round-trip incl. the 32-wchar limit and the `STATUS_BUFFER_OVERFLOW` path (`01` hot spot 7).
 
+**Status 2026-12-23: IMPLEMENTED, one gate open.** `rust/htsvsp-wdf` (the R2 raw layer:
+`context!`, `unicode`, `registry`, `property`, `win32`) and `rust/htsvsp/src/device.rs`
+now carry `DeviceCreate`/`DeviceConfigure`, the `PortName` read, the
+`\DosDevices\Global\COMx` link, the `SERIALCOMM` write, the register accessors,
+`EvtDeviceCleanup` and the two WDF timers with their events. Measured on `w11test`
+against the Release x64 package the framework built (`build.ps1 -buildSystem cargo`),
+DUT payload `scripts/dut-smoke/payload-m3.ps1`, transcript
+`docs/w11test-baseline/2026-12-23/m3/dut-run-m3f.log`: install PASS, `Started` PASS,
+the loaded module is the staged Rust DLL by sha256 PASS, friendly name
+*HTS Virtual Serial Port (COM3)* PASS, class `Ports` PASS, `vspControl --listports`
+active=1 PASS, `SERIALCOMM` value present and keyed by the PDO name (`\Device\…5c`)
+PASS, C++ baseline restored PASS.
+
+**Open gate:** the `SERIALCOMM` **key** survives uninstall (the value is removed). Root
+cause for the C++, found here and worth a decision: MS documents that
+`WdfRegistryRemoveKey` "always returns `STATUS_NOT_IMPLEMENTED`" for a UMDF driver
+(`wdfregistry.h`), so `device.cpp:566` can never delete the key — every C++ uninstall
+leaves an empty `SERIALCOMM` behind (measured: key present, 0 values). The port removes
+the value through WDF and then deletes the key with `RegDeleteKeyExW`; that call still
+leaves the key in place, most likely because the framework's own key handle is still
+open at cleanup time. Reproduced on runs `m3d`, `m3e`, `m3f`; not a flake.
+
+**Two DUT facts the payload has to work around.** The Rust and C++ packages carry the
+same `DriverVer` (`1.0.0.84`), so a store holding both is a tie for the same hardware id
+and `pnputil /add-driver /install` answers "up-to-date on device" without binding
+anything — the package has to be removed first, and stale `WUDFHost` processes have to be
+killed or the identity check sees the previous build's DLL. Also `Get-PnpDevice
+-HardwareId` does not exist on this image; the devnode is enumerated by instance id.
+
+
 ### M4 — The IOCTL surface
 
 **Changes.** `ioctl/vendor.rs` (7) + `ioctl/serial.rs` (23 incl. the 11 success-only no-ops) + the dispatch default. `calculateReadTimers` validation for `SET_TIMEOUTS` (all-`MAXULONG` → `STATUS_INVALID_PARAMETER`). `REPORT` counter plumbing (values may stay zero until M5).
