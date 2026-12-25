@@ -306,7 +306,7 @@ pub unsafe fn configure(device: &mut DeviceContext, config: &HTS_VSP_CONFIG) -> 
     // the thread before the device context is freed.
     match unsafe { spawn_reader(device) } {
         Ok(()) => {
-            crate::trace!("client thread is ready");
+            crate::trace_at!(crate::TRACE_LEVEL_INFO, "client thread is ready");
             STATUS_SUCCESS
         }
         Err(()) => {
@@ -554,7 +554,10 @@ fn reader_main(device: WDFDEVICE) {
                 let status = unsafe { request.unmark_cancelable() };
                 request.leak();
                 if status == STATUS_CANCELLED {
-                    crate::trace!("read {handle:#x}: cancelled; completing once");
+                    crate::trace_at!(
+                        crate::TRACE_LEVEL_INFO,
+                        "read {handle:#x}: cancelled; completing once"
+                    );
                     // SAFETY: as above.
                     unsafe { queue::complete_current_request(context, STATUS_CANCELLED) };
                     continue;
@@ -594,9 +597,10 @@ fn reader_main(device: WDFDEVICE) {
                             .fetch_add(1, Ordering::SeqCst)
                     };
                 } else if network_events.lNetworkEvents == 0 {
-                    crate::trace!("socket event zero (normal)");
+                    crate::trace_at!(crate::TRACE_LEVEL_VERBOSE, "socket event zero (normal)");
                 } else {
-                    crate::trace!(
+                    crate::trace_at!(
+                        crate::TRACE_LEVEL_INFO,
                         "unexpected socket event {:#x}",
                         network_events.lNetworkEvents
                     );
@@ -618,7 +622,7 @@ fn reader_main(device: WDFDEVICE) {
             }
             result if result == WSA_WAIT_EVENT_0 + 2 => {
                 // A read was parked; the next iteration dequeues it.
-                crate::trace!("read queue event");
+                crate::trace_at!(crate::TRACE_LEVEL_VERBOSE, "read queue event");
             }
             result if result == WSA_WAIT_EVENT_0 + 3 => {
                 // Cancel event. The request has already been completed by the unmark branch
@@ -694,7 +698,15 @@ unsafe fn handle_wait_timeout(context: *mut DeviceContext, path: *mut ReadPath) 
                 .wait_timeouts
                 .fetch_add(1, Ordering::SeqCst)
         };
-        crate::trace!("complete request STATUS_TIMEOUT n={waits} Info: {information}");
+        let level = if information > 0 {
+            crate::TRACE_LEVEL_INFO
+        } else {
+            crate::TRACE_LEVEL_VERBOSE
+        };
+        crate::trace_at!(
+            level,
+            "complete request STATUS_TIMEOUT n={waits} Info: {information}"
+        );
         // SAFETY: as above.
         unsafe {
             queue::complete_current_with_information(
@@ -732,7 +744,10 @@ unsafe fn handle_interval_timer(context: *mut DeviceContext, path: *mut ReadPath
     };
     if information > 0 && bytes_from_last_read == 0 {
         // The interval timer does not start until at least one byte has been read.
-        crate::trace!("interval timer event. bytes read: {information}");
+        crate::trace_at!(
+            crate::TRACE_LEVEL_INFO,
+            "interval timer event. bytes read: {information}"
+        );
         // SAFETY: as above.
         unsafe {
             queue::complete_current_with_information(
@@ -768,7 +783,7 @@ unsafe fn handle_total_timer(context: *mut DeviceContext, path: *mut ReadPath) {
             .total_timer_events
             .fetch_add(1, Ordering::SeqCst)
     };
-    crate::trace!("total timer event");
+    crate::trace_at!(crate::TRACE_LEVEL_INFO, "total timer event");
     // SAFETY: as above.
     unsafe {
         queue::complete_current_with_information(
@@ -863,7 +878,8 @@ unsafe fn process_request(
             }
         }
         Ok(received) => {
-            crate::trace!(
+            crate::trace_at!(
+                crate::TRACE_LEVEL_VERBOSE,
                 "recv {received} bytes. Len: {} Info: {information}",
                 buffer.len()
             );
@@ -897,7 +913,10 @@ unsafe fn process_request(
                 || timing.number_needed_for_read == 0
                 || (timing.os2ssreturn && information > 0)
             {
-                crate::trace!("complete request {handle:#x} info {information}");
+                crate::trace_at!(
+                    crate::TRACE_LEVEL_VERBOSE,
+                    "complete request {handle:#x} info {information}"
+                );
                 // SAFETY: as above.
                 unsafe {
                     queue::complete_current_with_information(
@@ -1001,7 +1020,7 @@ unsafe fn connect_client_socket(context: &DeviceContext) -> bool {
         return false;
     }
 
-    crate::trace!("connected to port {port}");
+    crate::trace_at!(crate::TRACE_LEVEL_INFO, "connected to port {port}");
     context.set_client_socket(socket);
     true
 }
