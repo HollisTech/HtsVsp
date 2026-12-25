@@ -120,6 +120,8 @@ pub const TCP_NODELAY: c_int = 0x0001;
 
 /// `FD_READ` — the only network event client mode selects.
 pub const FD_READ: i32 = 0x0001;
+/// `FD_ACCEPT` — the only network event service mode selects (M6).
+pub const FD_ACCEPT: i32 = 0x0008;
 /// `FD_CLOSE` — signalled even though client mode does not select it.
 pub const FD_CLOSE: i32 = 0x0020;
 /// `FD_MAX_EVENTS`: `WSANETWORKEVENTS.iErrorCode` is sized by it.
@@ -307,6 +309,59 @@ pub unsafe fn close_socket(socket: Socket) {
     if socket != INVALID_SOCKET {
         // SAFETY: the caller's contract.
         unsafe { closesocket(socket) };
+    }
+}
+
+/// `bind(AF_INET, INADDR_ANY, port)` — the listener half of service mode (`ConfigureService`,
+/// `network.cpp:1168-1173`).
+///
+/// # Safety
+/// `socket` must be live and not yet bound.
+pub unsafe fn bind_any(socket: Socket, port: u16) -> Result<(), i32> {
+    let address = SockaddrIn::any(port);
+    // SAFETY: a live socket and a live `sockaddr_in` of the matching family.
+    let status = unsafe {
+        bind(
+            socket,
+            (&raw const address).cast::<c_char>(),
+            core::mem::size_of::<SockaddrIn>() as c_int,
+        )
+    };
+    if status == 0 {
+        Ok(())
+    } else {
+        Err(last_error())
+    }
+}
+
+/// `listen(socket, backlog)`. The C++ listens with `2` (`network.cpp:1180`), which is also the
+/// one-client-at-a-time rule: a second peer waits in the backlog, it is not served early.
+///
+/// # Safety
+/// `socket` must be a live bound socket.
+pub unsafe fn listen_socket(socket: Socket, backlog: c_int) -> Result<(), i32> {
+    // SAFETY: the caller's contract.
+    let status = unsafe { listen(socket, backlog) };
+    if status == 0 {
+        Ok(())
+    } else {
+        Err(last_error())
+    }
+}
+
+/// `accept`, one connection. `Err` is the Win32 error the caller traces and ignores as the C++
+/// does (`network.cpp:980-985`).
+///
+/// # Safety
+/// `listener` must be a live listening socket.
+pub unsafe fn accept_socket(listener: Socket) -> Result<Socket, i32> {
+    // SAFETY: the caller's contract; a null address output is the documented "don't tell me
+    // who" form.
+    let accepted = unsafe { accept(listener, core::ptr::null_mut(), core::ptr::null_mut()) };
+    if accepted == INVALID_SOCKET {
+        Err(last_error())
+    } else {
+        Ok(accepted)
     }
 }
 
@@ -554,6 +609,9 @@ unsafe extern "system" {
     fn WSACleanup() -> c_int;
     fn WSAGetLastError() -> c_int;
     fn socket(af: c_int, socket_type: c_int, protocol: c_int) -> Socket;
+    fn bind(socket: Socket, name: *const c_char, name_length: c_int) -> c_int;
+    fn listen(socket: Socket, backlog: c_int) -> c_int;
+    fn accept(socket: Socket, address: *mut c_void, address_length: *mut c_int) -> Socket;
     fn connect(socket: Socket, name: *const c_char, name_length: c_int) -> c_int;
     fn recv(socket: Socket, buffer: *mut u8, length: c_int, flags: c_int) -> c_int;
     fn send(socket: Socket, buffer: *const u8, length: c_int, flags: c_int) -> c_int;
@@ -600,6 +658,7 @@ mod tests {
         assert_eq!(INVALID_SOCKET, usize::MAX);
         assert_eq!(WSAEWOULDBLOCK, 10035);
         assert_eq!(FD_READ, 1);
+        assert_eq!(FD_ACCEPT, 8);
         assert_eq!(FD_CLOSE, 0x20);
         assert_eq!(WSA_WAIT_TIMEOUT, 258);
         assert_eq!(WSA_WAIT_FAILED, u32::MAX);

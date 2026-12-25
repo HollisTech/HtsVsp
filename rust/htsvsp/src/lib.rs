@@ -108,7 +108,7 @@ pub unsafe extern "system" fn driver_entry(
     registry_path: wdk_sys::PCUNICODE_STRING,
 ) -> wdk_sys::NTSTATUS {
     use wdk_sys::{
-        ULONG, WDF_DRIVER_CONFIG, WDF_NO_HANDLE, WDF_NO_OBJECT_ATTRIBUTES, WDFDRIVER,
+        ULONG, WDF_DRIVER_CONFIG, WDF_NO_HANDLE, WDF_OBJECT_ATTRIBUTES, WDFDRIVER,
         call_unsafe_wdf_function_binding,
     };
 
@@ -131,14 +131,26 @@ pub unsafe extern "system" fn driver_entry(
     };
 
     let mut driver_out: WDFDRIVER = WDF_NO_HANDLE.cast();
+
+    // `WDF_OBJECT_ATTRIBUTES_INIT` + `attributes.EvtCleanupCallback = EvtDriverContextCleanup`
+    // (`driver.cpp:46-48`), then handed to `WdfDriverCreate`. The C++ builds exactly this struct
+    // and passes `WDF_NO_OBJECT_ATTRIBUTES` instead (`driver.cpp:50-53`), so the cleanup callback
+    // never runs and `WSACleanup` never happens — fix #1 in PLAN.md §5, and the M6 DoD's
+    // "WSACleanup proven by a debug-trace line".
+    let mut attributes = WDF_OBJECT_ATTRIBUTES {
+        Size: core::mem::size_of::<WDF_OBJECT_ATTRIBUTES>() as ULONG,
+        EvtCleanupCallback: Some(driver::evt_driver_context_cleanup),
+        ..WDF_OBJECT_ATTRIBUTES::default()
+    };
+
     // SAFETY: both pointers come from the framework, `driver_out` starts null and
-    // `config` is a fully initialised local for the duration of the call.
+    // `config`/`attributes` are fully initialised locals for the duration of the call.
     unsafe {
         call_unsafe_wdf_function_binding!(
             WdfDriverCreate,
             driver,
             registry_path,
-            WDF_NO_OBJECT_ATTRIBUTES,
+            &mut attributes,
             &mut config,
             &mut driver_out,
         )

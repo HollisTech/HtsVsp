@@ -75,9 +75,6 @@ pub const RECONNECT_MAX_DELAY_MS: u32 = 2000;
 /// The `500` ms poll a read with no timers set serves before counting a `WaitUnit`
 /// (`network.cpp:798-803`).
 pub const WAIT_POLL_MS: u32 = 500;
-/// The bound on a thread join at teardown — the C++'s `WaitForSingleObject(…, 5000)`, and the
-/// spike measured the join itself at ~15 ms.
-pub const THREAD_STOP_TIMEOUT_MS: u64 = 5000;
 
 /// The read-path state the reader thread owns while it runs (`network.cpp`'s
 /// `useIntervalTimer` … `crunchDownToOne`, plus the dial target from `Config`).
@@ -175,6 +172,16 @@ impl ReadPath {
             .store(request as usize, Ordering::SeqCst);
     }
 
+    /// Raise the stop flag — `deviceContext->TerminateThread = true` (`network.cpp:362`).
+    pub(crate) fn request_terminate(&self) {
+        self.terminate.store(true, Ordering::SeqCst);
+    }
+
+    /// Clear it before a thread is created (`resetThreadState`, `network.cpp:88-94`).
+    pub(crate) fn clear_terminate(&self) {
+        self.terminate.store(false, Ordering::SeqCst);
+    }
+
     /// `ClientThreadActive`.
     #[must_use]
     pub fn thread_active(&self) -> u32 {
@@ -190,7 +197,7 @@ impl ReadPath {
     }
 
     /// Copy the dial target out of `HTS_VSP_CONFIG` (`deviceContext->Config = *vspConfig`).
-    fn set_config(&mut self, config: &HTS_VSP_CONFIG) {
+    pub(crate) fn set_config(&mut self, config: &HTS_VSP_CONFIG) {
         self.address = config.address;
         self.port = config.port;
     }
@@ -199,7 +206,8 @@ impl ReadPath {
         &self.address
     }
 
-    fn port(&self) -> u16 {
+    /// `Config.port`: the dial target in client mode, the listen port in service mode.
+    pub(crate) fn port(&self) -> u16 {
         self.port
     }
 
@@ -232,8 +240,8 @@ impl ClientThreadSlot {
         Self { handle: None }
     }
 
-    fn set(&mut self, handle: JoinHandle<()>) {
-        // A previous handle has already been joined or detached by `stop`.
+    pub(crate) fn set(&mut self, handle: JoinHandle<()>) {
+        // A previous handle has already been joined or detached by `join_bounded`.
         self.handle = Some(handle);
     }
 
@@ -243,6 +251,45 @@ impl ClientThreadSlot {
 
     fn clear(&mut self) {
         self.handle = None;
+    }
+
+    /// Is a thread slot occupied? A finished thread whose handle has not been taken still
+    /// answers `true`; the shutdown plan's join is what reaps it.
+    #[must_use]
+    pub fn is_running(&self) -> bool {
+        self.handle.is_some()
+    }
+
+    /// Join the slot's thread, waiting at most `timeout_ms`.
+    ///
+    /// `JoinHandle::join` has no timeout, so this polls `is_finished` in 10 ms steps — the shape
+    /// the first M5 teardown used. A handle that misses the bound is **dropped, which detaches
+    /// the thread; it is never killed** (fix #9). The slot is emptied either way, so a later
+    /// configure starts from a clean state.
+    pub fn join_bounded(&mut self, timeout_ms: u64) -> crate::network::shutdown::JoinOutcome {
+        let Some(handle) = self.take() else {
+            // Nothing was running: the plan only asks for a join when the state said so, and a
+            // second teardown must not wait five seconds for a thread that is already gone.
+            return crate::network::shutdown::JoinOutcome::Joined;
+        };
+        let deadline = Duration::from_millis(timeout_ms);
+        let step = Duration::from_millis(10);
+        let mut waited = Duration::ZERO;
+        while !handle.is_finished() && waited < deadline {
+            thread::sleep(step);
+            waited += step;
+        }
+        self.clear();
+        if handle.is_finished() {
+            let _ = handle.join();
+            crate::network::shutdown::JoinOutcome::Joined
+        } else {
+            crate::trace!(
+                "thread slot: the thread did not stop in {timeout_ms}ms; detaching it (never killed)"
+            );
+            drop(handle);
+            crate::network::shutdown::JoinOutcome::TimedOut
+        }
     }
 }
 
@@ -268,7 +315,7 @@ pub unsafe fn configure(device: &mut DeviceContext, config: &HTS_VSP_CONFIG) -> 
     // The C++ tears the old transport down first and, with it, every request left pending on
     // it (F9). A re-configure therefore starts from an empty queue.
     // SAFETY: the caller's contract.
-    unsafe { stop(device) };
+    unsafe { super::shutdown::stop(device) };
 
     // `deviceContext->Config = *vspConfig; TransportState = CLIENT_DOWN`.
     // SAFETY: the read path is device lifetime and no thread is running.
@@ -334,29 +381,37 @@ pub unsafe fn configure(device: &mut DeviceContext, config: &HTS_VSP_CONFIG) -> 
 /// running.
 unsafe fn reset_thread_state(device: &DeviceContext, path: *mut ReadPath) {
     // SAFETY: the caller's contract; the read path is device lifetime.
-    unsafe { (*path).terminate.store(false, Ordering::SeqCst) };
-
-    let terminate = device.thread_event();
-    if !terminate.is_null() {
-        // SAFETY: created in `create_thread_primitives`, closed only in
-        // `evt_device_cleanup`.
-        unsafe { win32::reset_event(terminate) };
-    }
-
-    let socket_event = device.client_socket_event();
-    if !socket_event.is_null() {
-        // SAFETY: as above; a stale signal from the previous connection would be read as an
-        // event on this one.
-        unsafe { win32::wsa_reset_event(socket_event) };
-    }
+    unsafe { super::shutdown::reset_signals(device, path) }
 }
 
-/// Start the reader thread for `device`.
+/// Start the reader thread for `device`, as the transport thread (client mode).
 ///
 /// # Safety
 /// The device context must be live, a socket must be connected, and no reader thread may be
 /// running for it.
 unsafe fn spawn_reader(device: &mut DeviceContext) -> Result<(), ()> {
+    // SAFETY: the caller's contract.
+    unsafe { spawn_reader_for(device, ReaderSlot::Transport) }
+}
+
+/// Which thread slot a reader is spawned into.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ReaderSlot {
+    /// `ThreadHandle` — client mode's only thread.
+    Transport,
+    /// `ClientThreadHandle` — the reader the accept loop starts for one connection (M6).
+    Connection,
+}
+
+/// Start a reader thread for `device` into `slot`.
+///
+/// # Safety
+/// As [`spawn_reader`]; in service mode a connection must be accepted and event-selected on the
+/// client socket event before this is called.
+pub(crate) unsafe fn spawn_reader_for(
+    device: &mut DeviceContext,
+    slot: ReaderSlot,
+) -> Result<(), ()> {
     let raw = device.device();
     // WDFDEVICE is a pointer; the thread re-derives the context from it every iteration, so a
     // stale `&mut` is never carried across the thread boundary.
@@ -365,7 +420,10 @@ unsafe fn spawn_reader(device: &mut DeviceContext) -> Result<(), ()> {
         .name("htsvsp-read".to_string())
         .spawn(move || reader_main(device_bits as WDFDEVICE))
         .map_err(|_| ())?;
-    device.thread_slot_mut().set(handle);
+    match slot {
+        ReaderSlot::Transport => device.thread_slot_mut().set(handle),
+        ReaderSlot::Connection => device.reader_slot_mut().set(handle),
+    }
     Ok(())
 }
 
@@ -408,6 +466,7 @@ fn reader_main(device: WDFDEVICE) {
         // SAFETY: as above.
         unsafe {
             (*context).set_transport_state(HTS_VSP_TRANSPORT_NONE);
+            signal_client_exited(&*context);
             (*path).leave();
         }
         return;
@@ -667,7 +726,27 @@ fn reader_main(device: WDFDEVICE) {
     // SAFETY: as above.
     unsafe {
         queue::complete_current_request(context, STATUS_CANCELLED);
+        // In service mode the accept loop is waiting for exactly this: the connection it handed
+        // us is finished, so it can reap it and accept the next peer (`network.cpp:1009`).
+        signal_client_exited(&*context);
         (*path).leave();
+    }
+}
+
+/// Tell the service accept loop that this connection's reader is leaving.
+///
+/// The C++ waits on the reader's **thread handle** as the third element of its event array
+/// (`network.cpp:1009`), which Windows signals when the thread ends. A Rust `JoinHandle` cannot
+/// be waited on, so the reader sets a manual-reset event instead; the accept loop clears it
+/// before it starts the next reader, exactly as `resetThreadState` clears the other latches.
+///
+/// # Safety
+/// `context` must be a live device context.
+unsafe fn signal_client_exited(context: &DeviceContext) {
+    let event = context.client_exited_event();
+    if !event.is_null() {
+        // SAFETY: created in `create_thread_primitives`, closed only in `evt_device_cleanup`.
+        unsafe { win32::set_event(event) };
     }
 }
 
@@ -1133,7 +1212,7 @@ pub unsafe fn send(context: &DeviceContext, bytes: &[u8]) -> i32 {
 ///
 /// # Safety
 /// `context` must be a live device context.
-unsafe fn close_client_socket(context: &DeviceContext) {
+pub(crate) unsafe fn close_client_socket(context: &DeviceContext) {
     let socket = context.client_socket();
     if socket == INVALID_SOCKET {
         return;
@@ -1144,79 +1223,6 @@ unsafe fn close_client_socket(context: &DeviceContext) {
         win32::wsa_event_select(socket, context.client_socket_event(), 0).ok();
         win32::close_socket(socket);
     }
-}
-
-/// `CleanupNetwork` (`network.cpp:354`) for the client transport: stop the thread, wake it,
-/// close the socket, fail whatever was pending.
-///
-/// No `TerminateThread` (fix #9): the thread is told to stop, the socket is `shutdown` so a
-/// thread blocked in `recv` returns, and the join is bounded — the spike measured the join at
-/// ~15 ms after the `shutdown`, and the bound exists so a wedged thread cannot hang an
-/// uninstall.
-///
-/// # Safety
-/// `device` must be a live device context.
-pub unsafe fn stop(device: &mut DeviceContext) {
-    if let Some(timer) = &device.interval_timer() {
-        let _ = timer.stop(false);
-    }
-    if let Some(timer) = &device.total_timer() {
-        let _ = timer.stop(false);
-    }
-
-    let path = device.read_path();
-    if !path.is_null() {
-        // SAFETY: device lifetime.
-        unsafe { (*path).terminate.store(true, Ordering::SeqCst) };
-    }
-    let thread_event = device.thread_event();
-    if !thread_event.is_null() {
-        // SAFETY: device lifetime; the thread event is the manual-reset terminate latch.
-        unsafe { win32::set_event(thread_event) };
-    }
-    let socket = device.client_socket();
-    if socket != INVALID_SOCKET {
-        // SAFETY: a live socket; `shutdown` is what unblocks a `recv` in progress.
-        unsafe { win32::shutdown_both(socket) };
-    }
-
-    if let Some(handle) = device.thread_slot_mut().take() {
-        // `JoinHandle::join` has no timeout: poll instead of blocking for ever.
-        let deadline = Duration::from_millis(THREAD_STOP_TIMEOUT_MS);
-        let step = Duration::from_millis(10);
-        let mut waited = Duration::ZERO;
-        while !handle.is_finished() && waited < deadline {
-            thread::sleep(step);
-            waited += step;
-        }
-        if handle.is_finished() {
-            let _ = handle.join();
-        } else {
-            crate::trace!(
-                "read thread did not stop in {}ms; detaching it",
-                THREAD_STOP_TIMEOUT_MS
-            );
-        }
-    }
-    device.thread_slot_mut().clear();
-
-    // SAFETY: as above.
-    unsafe { close_client_socket(device) };
-
-    let socket_event = device.client_socket_event();
-    if !socket_event.is_null() {
-        // SAFETY: device lifetime; drop any signal the old connection left behind.
-        unsafe { win32::wsa_reset_event(socket_event) };
-    }
-
-    // F9: once the transport is down nothing may be left pending.
-    // SAFETY: as above.
-    unsafe {
-        queue::complete_current_request(device, STATUS_CANCELLED);
-        queue::cancel_pending_reads(device, None, "network teardown");
-    }
-
-    device.set_transport_state(HTS_VSP_TRANSPORT_NONE);
 }
 
 #[cfg(test)]
@@ -1275,6 +1281,6 @@ mod tests {
         assert_eq!(RECONNECT_FIRST_DELAY_MS, 200);
         assert_eq!(RECONNECT_MAX_DELAY_MS, 2000);
         assert_eq!(WAIT_POLL_MS, 500);
-        assert_eq!(THREAD_STOP_TIMEOUT_MS, 5000);
+        assert_eq!(crate::network::shutdown::THREAD_STOP_TIMEOUT_MS, 5000);
     }
 }

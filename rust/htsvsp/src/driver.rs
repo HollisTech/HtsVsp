@@ -21,6 +21,8 @@ pub struct Globals {
     pub configured: AtomicU64,
     /// How many went through `EvtDeviceCleanup`.
     pub cleanups: AtomicU64,
+    /// How many times the driver object's cleanup callback ran — one `WSACleanup` each (M6).
+    pub driver_cleanups: AtomicU64,
     pub unloads: AtomicU64,
     /// `Globals.TraceLevel` (`driver.cpp:37-40`): `TRACE_LEVEL_ERROR` in a release
     /// build, `TRACE_LEVEL_INFO` under `DBG`. `IOCTL_HTSVSP_SET_LOGLEVEL` writes it
@@ -37,6 +39,7 @@ pub static GLOBALS: Globals = Globals {
     device_adds: AtomicU64::new(0),
     configured: AtomicU64::new(0),
     cleanups: AtomicU64::new(0),
+    driver_cleanups: AtomicU64::new(0),
     unloads: AtomicU64::new(0),
     // `TRACE_LEVEL_ERROR` is `DPFLTR_ERROR_LEVEL` = 0, the non-DBG startup value
     // (`driver.cpp:39-40`).
@@ -74,4 +77,34 @@ impl Globals {
 /// Called by the framework; the driver handle is valid for the call.
 pub unsafe extern "C" fn evt_driver_unload(_driver: WDFDRIVER) {
     GLOBALS.unloads.fetch_add(1, Ordering::SeqCst);
+}
+
+/// `EvtDriverContextCleanup` (`driver.cpp:104`): the **only** place `WSACleanup` runs.
+///
+/// This is fix #1 in PLAN.md §5. The C++ has the callback and the call, but
+/// `DriverEntry` passes `WDF_NO_OBJECT_ATTRIBUTES` to `WdfDriverCreate`
+/// (`driver.cpp:50`), so the registered `EvtCleanupCallback` is never seen and
+/// `WSACleanup` never runs — every load leaves one `WSAStartup` reference behind.
+/// The attributes are passed for real in [`crate::driver_entry`].
+///
+/// It runs after every device has been cleaned up (the driver object outlives its
+/// children), so no socket call can follow it. The trace line is part of the M6
+/// DoD: the DUT run greps the debug output for it, which is how "`WSACleanup` is
+/// proven" rather than asserted.
+///
+/// # Safety
+/// Called by the framework with the driver object; no device or thread is alive.
+pub unsafe extern "C" fn evt_driver_context_cleanup(_driver: wdk_sys::WDFOBJECT) {
+    GLOBALS.driver_cleanups.fetch_add(1, Ordering::SeqCst);
+    // SAFETY: the framework has deleted every device object; nothing can dial or
+    // recv after this point.
+    let status = unsafe { htsvsp_wdf::win32::wsa_cleanup() };
+    if status == htsvsp_wdf::win32::NO_ERROR {
+        crate::trace!("WSACleanup completed status 0");
+    } else {
+        crate::trace!(
+            "WSACleanup completed status {status} (detailed error {:#x})",
+            htsvsp_wdf::win32::last_error()
+        );
+    }
 }

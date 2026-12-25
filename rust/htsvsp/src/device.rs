@@ -206,16 +206,28 @@ pub struct DeviceContext {
     thread_event: HANDLE,
     /// `deviceContext->ClientSocketEvent` — the `WSAEventSelect` event.
     client_socket_event: HANDLE,
+    /// `deviceContext->ServiceSocketEvent` — the listener's `WSAEventSelect` event (M6).
+    service_socket_event: HANDLE,
+    /// Set by the reader thread when it leaves the loop in service mode, so the accept loop can
+    /// reap the dead connection and accept the next peer (`ServiceThread`'s third handle,
+    /// `network.cpp:1009`). Manual reset: the accept loop clears it before it spawns a thread.
+    client_exited_event: HANDLE,
     /// `deviceContext->ReadQueueEvent` — auto reset, signalled when a read is parked.
     read_queue_event: HANDLE,
     /// `deviceContext->CancelEvent` — auto reset, signalled by the cancel callback.
     cancel_event: HANDLE,
     /// `deviceContext->ClientSocket` — `INVALID_SOCKET` when there is no connection.
     client_socket: AtomicUsize,
+    /// `deviceContext->ServiceSocket` — the listener (M6), `INVALID_SOCKET` when there is none.
+    service_socket: AtomicUsize,
     /// The read-path state only the reader thread mutates while it runs.
     read_path: *mut ReadPath,
-    /// `deviceContext->ThreadHandle`.
-    client_thread: *mut ClientThreadSlot,
+    /// `deviceContext->ThreadHandle` — the transport thread: the reader in client mode, the
+    /// accept loop in service mode.
+    transport_thread: *mut ClientThreadSlot,
+    /// `deviceContext->ClientThreadHandle` — the reader the accept loop spawns for one
+    /// connection in service mode (M6). Unused in client mode.
+    client_reader_thread: *mut ClientThreadSlot,
 
     /// The counters `IOCTL_HTSVSP_REPORT` copies out.
     pub stats: Stats,
@@ -262,11 +274,15 @@ impl DeviceContext {
             read_queue: WDF_NO_HANDLE.cast(),
             thread_event: ptr::null_mut(),
             client_socket_event: ptr::null_mut(),
+            service_socket_event: ptr::null_mut(),
+            client_exited_event: ptr::null_mut(),
             read_queue_event: ptr::null_mut(),
             cancel_event: ptr::null_mut(),
             client_socket: AtomicUsize::new(htsvsp_wdf::win32::INVALID_SOCKET),
+            service_socket: AtomicUsize::new(htsvsp_wdf::win32::INVALID_SOCKET),
             read_path: ptr::null_mut(),
-            client_thread: ptr::null_mut(),
+            transport_thread: ptr::null_mut(),
+            client_reader_thread: ptr::null_mut(),
             stats: Stats::new(),
             transport_state: AtomicU32::new(HTS_VSP_TRANSPORT_NONE),
         }
@@ -393,6 +409,18 @@ impl DeviceContext {
         self.read_queue_event
     }
 
+    /// `deviceContext->ServiceSocketEvent` (M6).
+    #[must_use]
+    pub fn service_socket_event(&self) -> HANDLE {
+        self.service_socket_event
+    }
+
+    /// The event the reader thread sets when it leaves a service-mode connection.
+    #[must_use]
+    pub fn client_exited_event(&self) -> HANDLE {
+        self.client_exited_event
+    }
+
     /// `deviceContext->CancelEvent`.
     #[must_use]
     pub fn cancel_event(&self) -> HANDLE {
@@ -410,19 +438,65 @@ impl DeviceContext {
         self.client_socket.store(socket, Ordering::SeqCst);
     }
 
+    /// `deviceContext->ServiceSocket`, atomically (M6: both the accept loop and a teardown
+    /// touch it).
+    #[must_use]
+    pub fn service_socket(&self) -> htsvsp_wdf::win32::Socket {
+        self.service_socket.load(Ordering::SeqCst)
+    }
+
+    /// Record the listener, or `INVALID_SOCKET`.
+    pub fn set_service_socket(&self, socket: htsvsp_wdf::win32::Socket) {
+        self.service_socket.store(socket, Ordering::SeqCst);
+    }
+
     /// The heap-allocated read path. Never null after `EvtDeviceAdd`.
     #[must_use]
     pub fn read_path(&self) -> *mut ReadPath {
         self.read_path
     }
 
-    /// The reader thread's handle slot.
+    /// `deviceContext->ThreadHandle`: the transport thread's handle slot.
     #[must_use]
     pub fn thread_slot_mut(&mut self) -> &mut ClientThreadSlot {
-        debug_assert!(!self.client_thread.is_null());
+        debug_assert!(!self.transport_thread.is_null());
         // SAFETY: allocated in `device_create` and freed in `evt_device_cleanup`, after the
         // thread has been joined; the `&mut self` borrow excludes every other user.
-        unsafe { &mut *self.client_thread }
+        unsafe { &mut *self.transport_thread }
+    }
+
+    /// `deviceContext->ClientThreadHandle`: the per-connection reader the accept loop starts.
+    #[must_use]
+    pub fn reader_slot_mut(&mut self) -> &mut ClientThreadSlot {
+        debug_assert!(!self.client_reader_thread.is_null());
+        // SAFETY: as above.
+        unsafe { &mut *self.client_reader_thread }
+    }
+
+    /// Is the transport thread (`ThreadHandle`) still running?
+    ///
+    /// # Safety
+    /// The context must be live and the slot allocated by `EvtDeviceAdd`.
+    #[must_use]
+    pub unsafe fn transport_thread_running(&self) -> bool {
+        if self.transport_thread.is_null() {
+            return false;
+        }
+        // SAFETY: the caller's contract; reading the slot does not move its handle.
+        unsafe { (*self.transport_thread).is_running() }
+    }
+
+    /// Is the per-connection reader (`ClientThreadHandle`) still running?
+    ///
+    /// # Safety
+    /// As [`Self::transport_thread_running`].
+    #[must_use]
+    pub unsafe fn connection_thread_running(&self) -> bool {
+        if self.client_reader_thread.is_null() {
+            return false;
+        }
+        // SAFETY: as above.
+        unsafe { (*self.client_reader_thread).is_running() }
     }
 
     /// True when all four read-path primitives exist. They are created by `EvtDeviceAdd` and
@@ -434,6 +508,8 @@ impl DeviceContext {
     pub unsafe fn thread_primitives_ready(&self) -> bool {
         !self.thread_event.is_null()
             && !self.client_socket_event.is_null()
+            && !self.service_socket_event.is_null()
+            && !self.client_exited_event.is_null()
             && !self.read_queue_event.is_null()
             && !self.cancel_event.is_null()
     }
@@ -564,7 +640,8 @@ unsafe fn device_create(device_init: &mut *mut WDFDEVICE_INIT) -> Result<WDFDEVI
     // memory because a `JoinHandle` has a destructor that has to run on a path the driver
     // controls; `evt_device_cleanup` frees both.
     context.read_path = Box::into_raw(Box::new(ReadPath::new()));
-    context.client_thread = Box::into_raw(Box::new(ClientThreadSlot::new()));
+    context.transport_thread = Box::into_raw(Box::new(ClientThreadSlot::new()));
+    context.client_reader_thread = Box::into_raw(Box::new(ClientThreadSlot::new()));
 
     Ok(device)
 }
@@ -799,6 +876,28 @@ unsafe fn create_thread_primitives(device: WDFDEVICE) -> NTSTATUS {
             return STATUS_UNSUCCESSFUL;
         }
     };
+    // M6: the listener's accept event, and the latch the service reader sets when it leaves a
+    // connection. Both are device lifetime for the same reason the four above are (F11).
+    // SAFETY: as above.
+    context.service_socket_event = match unsafe { htsvsp_wdf::win32::wsa_create_event() } {
+        Some(event) => event,
+        None => {
+            // SAFETY: as above.
+            unsafe { destroy_thread_primitives(context) };
+            return STATUS_UNSUCCESSFUL;
+        }
+    };
+    // Manual reset: the accept loop clears it before it starts a reader, so a reader that left
+    // between the clear and the wait is still seen on the next wait.
+    // SAFETY: as above.
+    context.client_exited_event = match unsafe { create_event(true) } {
+        Some(event) => event,
+        None => {
+            // SAFETY: as above.
+            unsafe { destroy_thread_primitives(context) };
+            return STATUS_UNSUCCESSFUL;
+        }
+    };
     // `ReadQueueEvent` and `CancelEvent` are auto reset: each is a wakeup, not a state.
     // SAFETY: as above.
     context.read_queue_event = match unsafe { create_event(false) } {
@@ -839,7 +938,16 @@ unsafe fn destroy_thread_primitives(context: &mut DeviceContext) {
         unsafe { htsvsp_wdf::win32::wsa_close_event(context.client_socket_event) };
         context.client_socket_event = ptr::null_mut();
     }
-    for event in [&mut context.read_queue_event, &mut context.cancel_event] {
+    if !context.service_socket_event.is_null() {
+        // SAFETY: as above.
+        unsafe { htsvsp_wdf::win32::wsa_close_event(context.service_socket_event) };
+        context.service_socket_event = ptr::null_mut();
+    }
+    for event in [
+        &mut context.client_exited_event,
+        &mut context.read_queue_event,
+        &mut context.cancel_event,
+    ] {
         if !event.is_null() {
             // SAFETY: as above.
             unsafe { close_handle(*event) };
@@ -911,7 +1019,7 @@ pub unsafe extern "C" fn evt_device_cleanup(object: WDFOBJECT) {
     // is about to close. No `TerminateThread` (fix #9) — it is told to stop and joined.
     // SAFETY: the context is live and no queue callback can be running for a device being
     // deleted.
-    unsafe { crate::network::client::stop(context) };
+    unsafe { crate::network::shutdown::stop(context) };
 
     if context.created_legacy_device_map {
         // SAFETY: the guard closes the key on every path below, including the error path;
@@ -955,13 +1063,18 @@ pub unsafe extern "C" fn evt_device_cleanup(object: WDFOBJECT) {
     // SAFETY: as above.
     unsafe { destroy_thread_primitives(context) };
 
-    // The two heap allocations. The thread slot was emptied by `client::stop`; the join handle
-    // is gone by now.
-    if !context.client_thread.is_null() {
-        // SAFETY: allocated in `device_create`, freed exactly once, and the reader thread has
-        // been joined.
-        drop(unsafe { Box::from_raw(context.client_thread) });
-        context.client_thread = ptr::null_mut();
+    // The heap allocations. Both thread slots were emptied by `shutdown::stop`; the join
+    // handles are gone by now.
+    for slot in [
+        &mut context.transport_thread,
+        &mut context.client_reader_thread,
+    ] {
+        if !slot.is_null() {
+            // SAFETY: allocated in `device_create`, freed exactly once, and every thread has
+            // been joined.
+            drop(unsafe { Box::from_raw(*slot) });
+            *slot = ptr::null_mut();
+        }
     }
     if !context.read_path.is_null() {
         // SAFETY: as above.

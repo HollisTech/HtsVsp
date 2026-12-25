@@ -16,7 +16,7 @@
 //!   (§5 quirk #12) and is recorded as a deviation against the plan.
 
 use htsvsp_abi::{HTS_VSP_CONFIG, codes};
-use htsvsp_wdf::nt::{STATUS_INVALID_PARAMETER, STATUS_SUCCESS, STATUS_UNSUCCESSFUL, nt_success};
+use htsvsp_wdf::nt::{STATUS_INVALID_PARAMETER, STATUS_SUCCESS, nt_success};
 use htsvsp_wdf::request::Request;
 
 use crate::device::DeviceContext;
@@ -125,12 +125,12 @@ unsafe fn configure(mut request: Request, device: &mut DeviceContext) {
         let client_mode = raw[core::mem::offset_of!(HTS_VSP_CONFIG, clientMode)] != 0;
 
         if close_connections {
-            // `CloseNetwork` (`network.cpp:422`): the client transport is M5's; the listener and
-            // the full shutdown protocol are M6's.
+            // `CloseNetwork` (`network.cpp:422`): the shared shutdown protocol, whichever
+            // transport is running (M6 owns the service half).
             // SAFETY: the request path runs under the device synchronization scope, so no other
-            // callback is inside the context, and `client::stop` joins the reader thread before
-            // it returns.
-            unsafe { crate::network::client::stop(device) };
+            // callback is inside the context, and `shutdown::stop` joins every thread before it
+            // returns.
+            unsafe { crate::network::shutdown::stop(device) };
             device.set_transport_state(htsvsp_abi::HTS_VSP_TRANSPORT_NONE);
         } else if client_mode {
             // `ConfigureClient` (`network.cpp:1073`). The ABI struct is rebuilt from the bytes
@@ -141,10 +141,12 @@ unsafe fn configure(mut request: Request, device: &mut DeviceContext) {
             // SAFETY: the caller's request path owns the device context for this call.
             status = unsafe { crate::network::client::configure(device, &config) };
         } else {
-            // `ConfigureService` is M6: the listener does not exist yet, so a port that claimed
-            // to be configured would lie to the caller. STATUS_UNSUCCESSFUL is what a failed
-            // Win32 call maps to (§5 #12).
-            status = STATUS_UNSUCCESSFUL;
+            // `ConfigureService` (`network.cpp:1132`, M6): bind, listen and start the accept
+            // loop. `STATUS_UNSUCCESSFUL` is what a failed Win32 call maps to (§5 #12).
+            // SAFETY: `raw` is exactly `HTS_VSP_CONFIG` bytes and every field is plain data.
+            let config: HTS_VSP_CONFIG = unsafe { core::mem::transmute_copy(&raw) };
+            // SAFETY: the caller's request path owns the device context for this call.
+            status = unsafe { crate::network::service::configure(device, &config) };
         }
     }
 
