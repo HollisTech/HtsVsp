@@ -1,19 +1,39 @@
 //! HtsVsp - the UMDF virtual serial port driver, Rust port of `ComPort/`.
 //!
-//! `DriverEntry`, the driver-scope state, `EvtDeviceAdd` creating the device and
-//! its COM-port interface (M3), and — from M4 — the default IOCTL queue with the
-//! full 30-code IOCTL surface behind it (`ioctl/`) plus the wait-mask queue a
-//! parked `IOCTL_SERIAL_WAIT_ON_MASK` waits in. There is deliberately **no** data
-//! path and no socket yet: `EvtIoRead`/`EvtIoWrite` are M5, the listener and the
-//! shutdown protocol M6.
+//! `DriverEntry`, the driver-scope state, `EvtDeviceAdd` creating the device and its COM-port
+//! interface (M3), the default IOCTL queue with the full 30-code IOCTL surface behind it
+//! (`ioctl/`, M4), and — from M5 — the client data path: `EvtIoRead`/`EvtIoWrite`, the reader
+//! thread and its socket (`network/client.rs`). The listener and the shutdown protocol are M6.
 //!
-//! `WDF` expects an exported symbol named `DriverEntry`; `wdk_panic` turns a Rust
-//! panic into a reported bugcheck instead of unwinding into `WUDFHost`.
+//! `WDF` expects an exported symbol named `DriverEntry`; `wdk_panic` turns a Rust panic into a
+//! reported bugcheck instead of unwinding into `WUDFHost`.
 
 // The crate is a driver package, not a library: its DLL name is part of the INF
 // contract (`HtsVsp.dll=1` in ComPort/htsvsp.inx, UmdfService HtsVsp), so the
 // lib name is `HtsVsp` and the non_snake_case lint does not apply.
 #![allow(non_snake_case)]
+
+/// A driver trace line — `DbgPrintEx` through `wdk::println!` in a driver build, and a
+/// type-checked no-op under `cargo test`.
+///
+/// The test build links `wdk-sys`'s `test-stubs`, which have no `DbgPrint`, and the code around
+/// every trace line reads better than a pile of `#[cfg(not(test))]` blocks. The no-op still
+/// type-checks the arguments (so a trace line cannot rot) and still marks its variables used.
+#[cfg(not(test))]
+#[macro_export]
+macro_rules! trace {
+    ($($arg:tt)*) => {
+        wdk::println!($($arg)*)
+    };
+}
+
+#[cfg(test)]
+#[macro_export]
+macro_rules! trace {
+    ($($arg:tt)*) => {
+        let _ = format_args!($($arg)*);
+    };
+}
 
 // In the `cfg(test)` build `driver_entry` is compiled out (see below) and nothing
 // references these modules, so their items would read as dead code. They are still
@@ -55,6 +75,13 @@ pub unsafe extern "system" fn driver_entry(
     // Before anything else can panic: a panic that unwinds into WUDFHost kills the
     // host process, and wdk_panic reports the frame that caused it instead.
     wdk_panic::install_panic_hook();
+
+    // `WinSockInitialize()` (`driver.cpp:37`): once per driver load, before any socket call.
+    // A failure fails the load, as the C++ does — a port that cannot dial is not a port.
+    if let Err(error) = crate::network::client::initialise() {
+        crate::trace!("WSAStartup error {error}");
+        return htsvsp_wdf::nt::STATUS_UNSUCCESSFUL;
+    }
 
     let mut config = WDF_DRIVER_CONFIG {
         Size: core::mem::size_of::<WDF_DRIVER_CONFIG>() as ULONG,

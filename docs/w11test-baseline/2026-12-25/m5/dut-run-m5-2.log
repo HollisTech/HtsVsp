@@ -1,0 +1,213 @@
+--- create ---
+[SC] CreateService SUCCESS
+--- start ---
+
+SERVICE_NAME: hermes-lc 
+        TYPE               : 10  WIN32_OWN_PROCESS  
+        STATE              : 2  START_PENDING 
+                                (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)
+        WIN32_EXIT_CODE    : 0  (0x0)
+        SERVICE_EXIT_CODE  : 0  (0x0)
+        CHECKPOINT         : 0x0
+        WAIT_HINT          : 0x0
+        PID                : 4900
+        FLAGS              : 
+--- guest wall clock: 37s ---
+exit marker: ExitCode=0 
+--- guest log ---
+
+=== environment ===
+time=2026-12-25T09:12:34.4583018-05:00
+host=W11TEST identity=NT AUTHORITY\SYSTEM
+os=Microsoft Windows 11 Enterprise build=22631
+
+=== inputs under test ===
+htsvsp.cat                    8110 bytes  sha256=00e6d06706316bba359913ec351abf7ad8246cc686f021f6a2280e48338e06ad
+htsvsp.dll                  301568 bytes  sha256=2a53a2177b1bc20c7e3a505fe8e7fceb587e5a97ee840b0d26cfd1961a3e214a
+htsvsp.inf                    6278 bytes  sha256=2f206bf7ade6f54b2fff0bcd8d9ede3a553dc04dba37ab7903514473f3bf0fe6
+vspControl.exe              475136 bytes  sha256=4fd0a4ba04fbe1b5b9661749e83d699cbd4faff8aa6fb7d89153ea58d5f28fda
+WDRLocalTestCert.cer           809 bytes  sha256=0778aed026878d4780f80a0dcca3efd7f8157334a7d7068562ad281a82131bfc
+cpp-cancel.log                 810 bytes  sha256=3048ec1b2ff74c2c7ef53396992ebfba5615966f6529c04178c7c28c61a549d9
+cpp-report.log                 458 bytes  sha256=06e71e0221ca69a620391edb5584657580bcb1dd2715dde91471539f75bcd7ff
+cpp-timeouts.log              1180 bytes  sha256=f629bfbb0f3ab77366077b1ea12a7bf99a5050432e5db66acdaad645345b297d
+cpp-transfer.log               780 bytes  sha256=b47e4b06cee383361898d1e697d86f0a1f0c5c7032c57580a24988199406f7c3
+devcon.exe                  120376 bytes  sha256=a2f47f0800e328b6503420c13a3852e38324b419012710f36463ed3e5bed4a35
+echo.err.log                     0 bytes  sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+echo.log                       154 bytes  sha256=abc613e892f776d94247a55b46f32d46f07f706e98d530f605f49be64f384300
+htsvsp-probe.exe            425984 bytes  sha256=602f964d30c8817ead7162e90a1e9627ce568b7741a8667b1094180b743cdfc1
+rust-cancel.log                810 bytes  sha256=3048ec1b2ff74c2c7ef53396992ebfba5615966f6529c04178c7c28c61a549d9
+rust-report.log                458 bytes  sha256=06e71e0221ca69a620391edb5584657580bcb1dd2715dde91471539f75bcd7ff
+rust-timeouts.log             1180 bytes  sha256=f629bfbb0f3ab77366077b1ea12a7bf99a5050432e5db66acdaad645345b297d
+rust-transfer.log              780 bytes  sha256=b47e4b06cee383361898d1e697d86f0a1f0c5c7032c57580a24988199406f7c3
+staged rust dll sha256=2a53a2177b1bc20c7e3a505fe8e7fceb587e5a97ee840b0d26cfd1961a3e214a
+baseline cpp dll sha256=777957de8fb952e9a26341cfd36cea67485a8cf370955a73e0c486dc633d025d
+staged inf DriverVer = 12/25/2026,1.0.0.87
+
+=== trust WDRLocalTestCert ===
+imported into LocalMachine\Root
+imported into LocalMachine\TrustedPublisher
+
+=== phase 1: the C++ baseline on this workload ===
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem12.inf
+
+
+WUDFHost pid 7248 maps c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_2a7497561546f05a\htsvsp.dll
+  version=1.0.0.84-35bf7c9 sha256=777957de8fb952e9a26341cfd36cea67485a8cf370955a73e0c486dc633d025d
+bound driver before: oem12.inf loaded=777957de8fb952e9a26341cfd36cea67485a8cf370955a73e0c486dc633d025d
+echo peer pid=8104 listening=True port=19100
+M5-PEER PASS listening on 19100
+port=COM3
+DP-B1 status=0xc000000d bytes=0 elapsedMs=0
+CHECK b1_no_timeouts_status_timeout FAIL status 0xc000000d, 0 bytes
+CHECK b1_about_1_5_seconds FAIL 0 ms (3 x 500 ms)
+DP-B2 status=0xc000000d bytes=0 elapsedMs=0
+CHECK b2_interval_timer_partial_read FAIL status 0xc000000d, 0 bytes of 8
+CHECK b2_after_the_interval FAIL 0 ms
+DP-B3 status=0xc000000d bytes=0 elapsedMs=0
+CHECK b3_total_timer_cancelled_with_bytes FAIL status 0xc000000d, 0 bytes of 8
+CHECK b3_after_the_total_timer FAIL 0 ms
+CHECK b3_path_recovers FAIL status 0xc000000d, 0 bytes
+DATAPATH passed=0 failed=7
+VERDICT=FAIL
+SCENARIO cpp timeouts exit=1 wudfCpuSec=0
+htsvsp-probe datapath: write returned 0 of 4096
+SCENARIO cpp transfer exit=1 wudfCpuSec=0
+htsvsp-probe datapath: expected STATUS_PENDING, got 0xc000000d
+SCENARIO cpp cancel exit=1 wudfCpuSec=0
+DP-REPORT bytesRead=0 bytesWritten=0 readDequeue=0 sockRecvData=0 waitTimeouts=0 peerDisconnects=0 queueDrains=0 readsNoTransport=0 transportState=2
+CHECK report_ok PASS counters read
+DATAPATH passed=1 failed=0
+VERDICT=PASS
+SCENARIO cpp report exit=0 wudfCpuSec=0
+
+=== remove the pre-existing devnode and package (the versions tie, so one must go) ===
+Microsoft PnP Utility
+
+Removing device:          ROOT\PORTS\0000
+Device removed successfully.
+
+pnputil /remove-device exit=0
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver oem12.inf exit=0
+
+=== install the rust package ===
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m5\rust\htsvsp.inf.
+Drivers installed successfully.
+
+devcon install exit=0
+published name: oem12.inf
+M5-INSTALL PASS devcon exit=0
+
+=== verify: Started, and the module that answers is the staged DLL ===
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem12.inf
+
+
+M5-STARTED PASS status Started=True
+WUDFHost pid 7240 maps c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_cd2eac65fa5ca01b\htsvsp.dll
+  version=1.0.0.87-d9a1e0e sha256=2a53a2177b1bc20c7e3a505fe8e7fceb587e5a97ee840b0d26cfd1961a3e214a
+M5-HOSTLOAD PASS loaded is the staged rust dll=True (staged 2a53a2177b1b loaded 2a53a2177b1b)
+
+=== phase 2: the Rust build on the same workload ===
+echo peer pid=7604 listening=True port=19100
+DP-B1 status=0xc000000d bytes=0 elapsedMs=0
+CHECK b1_no_timeouts_status_timeout FAIL status 0xc000000d, 0 bytes
+CHECK b1_about_1_5_seconds FAIL 0 ms (3 x 500 ms)
+DP-B2 status=0xc000000d bytes=0 elapsedMs=0
+CHECK b2_interval_timer_partial_read FAIL status 0xc000000d, 0 bytes of 8
+CHECK b2_after_the_interval FAIL 0 ms
+DP-B3 status=0xc000000d bytes=0 elapsedMs=0
+CHECK b3_total_timer_cancelled_with_bytes FAIL status 0xc000000d, 0 bytes of 8
+CHECK b3_after_the_total_timer FAIL 0 ms
+CHECK b3_path_recovers FAIL status 0xc000000d, 0 bytes
+DATAPATH passed=0 failed=7
+VERDICT=FAIL
+SCENARIO rust timeouts exit=1 wudfCpuSec=0
+htsvsp-probe datapath: write returned 0 of 4096
+SCENARIO rust transfer exit=1 wudfCpuSec=0
+htsvsp-probe datapath: expected STATUS_PENDING, got 0xc000000d
+SCENARIO rust cancel exit=1 wudfCpuSec=0
+DP-REPORT bytesRead=0 bytesWritten=0 readDequeue=0 sockRecvData=0 waitTimeouts=0 peerDisconnects=0 queueDrains=0 readsNoTransport=0 transportState=2
+CHECK report_ok PASS counters read
+DATAPATH passed=1 failed=0
+VERDICT=PASS
+SCENARIO rust report exit=0 wudfCpuSec=0
+
+=== behavioural parity: B1, B2, B3, B5 on both builds ===
+M5-PARITY-B1 PASS cpp=0xc000000d rust=0xc000000d  [cpp: DP-B1 status=0xc000000d bytes=0 elapsedMs=0] [rust: DP-B1 status=0xc000000d bytes=0 elapsedMs=0]
+M5-PARITY-B2 PASS cpp=0xc000000d rust=0xc000000d  [cpp: DP-B2 status=0xc000000d bytes=0 elapsedMs=0] [rust: DP-B2 status=0xc000000d bytes=0 elapsedMs=0]
+M5-PARITY-B3 PASS cpp=0xc000000d rust=0xc000000d  [cpp: DP-B3 status=0xc000000d bytes=0 elapsedMs=0] [rust: DP-B3 status=0xc000000d bytes=0 elapsedMs=0]
+M5-PARITY-B5 FAIL cpp= rust=  [cpp: ] [rust: ]
+
+=== throughput and CPU (G6) ===
+throughput cpp= MB/s rust= MB/s
+wudf cpu cpp=0s rust=0s (per 10 MB)
+M5-G6-THROUGHPUT FAIL ratio=0 (bar 0.95)
+M5-G6-CPU PASS cppPerMb=0 rustPerMb=0 (bar 1.25x; a 0 baseline means WUDFHost was not visible)
+
+=== the four scenario verdicts, both phases ===
+cpp timeouts: VERDICT=FAIL
+cpp transfer: VERDICT=missing
+cpp cancel: VERDICT=missing
+cpp report: VERDICT=PASS
+rust timeouts: VERDICT=FAIL
+rust transfer: VERDICT=missing
+rust cancel: VERDICT=missing
+rust report: VERDICT=PASS
+M5-SCENARIOS FAIL rust only
+
+=== uninstall the rust package ===
+ROOT\PORTS\0000                                             : Removed
+1 device(s) were removed.
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver exit=0
+
+=== restore the C++ baseline package ===
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m5\cpp\htsvsp.inf.
+Drivers installed successfully.
+
+devcon install (cpp) exit=0
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem12.inf
+
+
+WUDFHost pid 2716 maps c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_2a7497561546f05a\htsvsp.dll
+  version=1.0.0.84-35bf7c9 sha256=777957de8fb952e9a26341cfd36cea67485a8cf370955a73e0c486dc633d025d
+M5-RESTORE PASS started=True cpp module restored=True
+
+=== verdict ===
+VERDICT=FAIL
+
+=== done ===
+--- teardown ---
+done

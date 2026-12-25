@@ -586,6 +586,120 @@ records** (`parity-diff.txt`). The C++ baseline was reinstalled afterwards
 * `REPORT` counters are non-zero and consistent with the probe's own byte counts.
 * Perf: throughput ≥ threshold (§7.4); idle CPU measured with a pending read and compared with baseline.
 
+**What landed, and the deviations it carries.** Every item below is a decision with a reason, so the
+next milestone does not have to rediscover it.
+
+1. **The data path is `network/client.rs` plus the read half of `queue.rs`.** `ConfigureClient`,
+   `ConnectClientSocket`, `WinSockSend`, `ClientThread` (with its six-handle wait and the bounded
+   re-dial after a peer close, F8), the interval/total timer policy wired onto the two `WdfTimer`s
+   `DeviceConfigure` already created, `EvtIoRead`/`EvtIoWrite`/`EvtIoCanceledOnQueue` and
+   `EvtFileCleanup` (F9). Winsock lives in `htsvsp-wdf::win32` — the M1 spike's declaration set
+   promoted to the real layer, with the three rules it measured written down there.
+2. **DoD bullet 1 is met by the probe, not by `FileTransfer.exe`.** `FileTransfer.exe` is part of
+   the shipping application, not of this repository, and is not on the DUT. The probe's new
+   `datapath transfer` subcommand writes 10 MB through the port in 4096-byte writes, reads it back
+   through the echo peer and compares **every byte** — strictly stronger than a SHA-256 comparison,
+   and on the baseline's own access pattern (§7.4: "any Rust comparison must use the same
+   4096-byte read size"). The peer is `vspControl.exe --echoservice <port>`, the shipping control
+   utility, so no new test transport is invented.
+3. **`htsvsp-probe` gained a `datapath` subcommand rather than a second binary.** The plan says the
+   B-cases are "asserted by the probe"; the subcommand is dispatched before the parity matrix's
+   argument parsing, and no file the matrix reads was changed, so G5's transcript cannot move. The
+   matrix was re-run after the change to prove it.
+4. **The cancellation rule is ours, and it is stricter than the C++.** `EvtReadRequestCancel` only
+   signals; the reader thread is the single completer, through an atomic exchange of the
+   current-request slot. The C++ ignores the status `WdfRequestUnmarkCancelable` returns and
+   completes anyway (`network.cpp:808-809`); the port honours `STATUS_CANCELLED` and lets the same
+   thread do the single completion. B5's 1,000 iterations are the evidence.
+5. **A write whose input memory cannot be retrieved is completed.** `EvtIoWrite`
+   (`queue.cpp:717-722`) returns without completing on `WdfRequestRetrieveInputMemory` failure,
+   which leaves the IRP pending for ever. The port completes it with the retrieval status. Not
+   reachable from a well-formed client — the framework does not dispatch zero-length writes — so
+   no observable behaviour changes.
+6. **The counts are atomics, not plain `INT64`s.** The reader thread and the queue callbacks bump
+   the same counters, so `HTS_VSP_REPORT`'s fields are `AtomicI64` and the ABI structure is built
+   at `IOCTL_HTSVSP_REPORT` time. The C++ races them and calls it acceptable; the same code in Rust
+   would be undefined behaviour.
+7. **The transport teardown is M5's, the shutdown protocol is M6's.** `client::stop` exists because
+   a transport that cannot be torn down cannot be reconfigured or unloaded: it stops the thread,
+   wakes a `recv` in progress with `shutdown(SD_BOTH)`, joins with a bound, closes the socket and
+   fails whatever was pending. No `TerminateThread` (fix #9). `WSACleanup` in the driver cleanup
+   callback, the accept loop, and the ten-install/uninstall cycle are M6's DoD and are not claimed
+   here.
+8. **The read-path primitives are device lifetime (F11).** `ThreadEvent`, `ClientSocketEvent`,
+   `ReadQueueEvent` and `CancelEvent` are created once in `EvtDeviceAdd` and closed once in
+   `EvtDeviceCleanup`; no teardown closes them. That is the C++ fix, and the reason a second
+   `CONFIGURE` no longer hands the thread a null handle.
+9. **`ConfigureService` still answers `STATUS_UNSUCCESSFUL`**, as at M4 — M6 owns the listener.
+   B7 (`CONFIGURE` to an unreachable endpoint) is measured by the probe as `STATUS_UNSUCCESSFUL`,
+   which is what a failed `connect` maps to.
+10. **Review round 2: the reader thread was the defect, three more harness defects were found, and the
+   data path now measures green — except the throughput bullet.** Round 1 ended with "the baseline
+   meets the DoD numbers and the Rust read path is dead". Round 2 replaced both halves with measurements.
+
+   * **Root cause of the dead read path: the terminate latch was never cleared.** `stop` sets
+     `TerminateThread` *and* signals the manual-reset `ThreadEvent`, and `configure` — which calls
+     `stop` first — cleared the flag and re-armed only the *socket* event. The thread it created then
+     found slot 1 already signalled on its first `WSAWaitForMultipleEvents`, took the terminate branch
+     and exited: socket up, reads parked (`readQueueEvents` climbing), nobody dequeuing
+     (`readDequeue=0`). The C++ records exactly this as F8 and its `resetThreadState` clears both
+     (`network.cpp:80-94`, "clear both before each start"); the port had half of it. Fixed by
+     `network/client.rs::reset_thread_state` (latch, flag and socket event) plus
+     `htsvsp_wdf::win32::reset_event`.
+   * **That fix is a controlled A/B, one variable, same harness and boot recipe:** driver `1.0.0.87`
+     (`dut-run-m5-3.log`) — control 5/5 fail, every read `STATUS_PENDING` for 10 s, `readDequeue=0`;
+     driver `1.0.0.88` (`dut-run-m5-4-driver-fix.log`) — control 5/5 pass, `readDequeue=1197`,
+     `bytesRead=4583489`, B1/B2/B3 within 2 ms of the baseline.
+   * **The 10 MB abort was the harness's shape, not the read timer.** Writing all 10 MB before reading
+     aborts at 4 583 424 bytes on *both* builds; `REPORT` shows `bytesWritten=4583471` for a 10 MB
+     write, because `WinSockSend` is best-effort on the socket `WSAEventSelect` made non-blocking — a
+     writer 10 MB ahead of the reader fills the buffers, meets `WSAEWOULDBLOCK` and drops the rest. The
+     2 s total timer only named the stall. One chunk in flight (write 4 KB, read its echo) makes the
+     round trip byte-identical on both builds.
+   * **Self-checks that "passed" on a dead read path are gone.** `b2_after_the_interval` /
+     `b3_after_the_total_timer` passed on any slow read; both now require the status, the byte count and
+     an upper bound. `b5_no_request_was_lost` (`drains + waits + cancelled >= cancelled`) was
+     unfalsifiable; it is `b5_reader_thread_served_the_cancel_loop` (`dequeued > 0`, no drains, nothing
+     un-cancelled — 87/1000 dequeues on Rust, because the framework completes a cancel that arrives
+     while the read is still queued). `b5_path_recovers` now sets the interval timer: with no timers a
+     partial read is the B1 case and the reference answers `STATUS_TIMEOUT` with information 0 by design
+     (`network.cpp:826-829`).
+   * **Three measurement defects the transcript exposed:** `REPORT` counters are cumulative for the
+     devnode, so every comparison is a **delta** (absolute equality read as "10485795 of 10485760" and
+     looked like a dropped write); the throughput sample is a median of 3; `stage-m5.sh` now stages the
+     probe the framework build produced (`rust/target/<triple>/release/`) — it had been shipping the
+     previous round's binary from `rust/target/release/`, visible in the transcript as CHECK text the
+     source no longer contained.
+   * **Measured on `1.0.0.88` (`dut-run-m5-5.log`), C++ / Rust:** control 5/5 and 5/5; B1
+     `STATUS_TIMEOUT` 1500/1502 ms; B2 `STATUS_SUCCESS` 8 bytes 601/602 ms; B3 `STATUS_CANCELLED`
+     8 bytes 399/401 ms; B5 1000/1000 `STATUS_CANCELLED`; 10 MB round trip byte-identical on both,
+     `REPORT` deltas exactly 3 × 10 485 760.
+   * **Open: the §7.4 throughput bullet — measured this cycle, and still short.** Round 2 measured it
+     with a lockstep round trip (7.312 vs 6.463 MB/s, ratio 0.884), which is a latency instrument: one
+     chunk in flight, so each 4096-byte chunk pays a whole round trip. §7.4's instrument is a
+     **pipelined push**, so the probe gained `datapath throughput`: a writer thread that keeps at most
+     `window` 4096-byte chunks unacknowledged while a reader thread takes the echo back and compares
+     every byte at its absolute offset. The window is discovered, not chosen — 8, 4, 2, 1 are tried
+     largest-first and the largest window whose 10 MB stream stays byte-identical is the figure both
+     builds are measured at (8 on both). Byte integrity is exact: `driverWritten` and `driverRead` are
+     31 457 280 for 3 × 10 MB on both builds, so the driver dropped nothing.
+     Measured on `1.0.0.89` (`dut-run-m5-7.log`): **C++ 7.794 MB/s, Rust 5.410 MB/s, ratio 0.694**;
+     the previous boot measured 8.170 vs 6.567 (0.804). G6 fails on both runs, and the payload only
+     computes the ratio when both builds were measured at the same window.
+   * **The gap is per request, not per byte — that is the finding the next cycle starts from.** The
+     same push at 64 KB chunks (one completion pair amortised over 16× the payload) measures
+     **67.150 MB/s (C++) vs 51.897 MB/s (Rust), ratio 0.773**. A cost per byte would hold or worsen
+     that ratio; a fixed cost per request predicts exactly this shape: roughly **220–290 µs of extra
+     cost per write/read completion pair** on the Rust side, at either chunk size. The per-request
+     work in `reader_main` is a line-by-line transcription of `ClientThread` (mark cancelable → arm the
+     two timers → `WSAWaitForMultipleEvents` → unmark), and every WDF call on that path is the same
+     single `call_unsafe_wdf_function_binding!` the C++ makes, so the next step is a profile rather than
+     more black-box timing: ETW/WPR on `WUDFHost` (`WdfRequestMarkCancelableEx`, `WdfTimerStart`,
+     `WdfRequestUnmarkCancelable`, `WdfRequestCompleteWithInformation`) or QPC stamps around the wait
+     and the recv in `process_request`. Until that number moves, M5 is not certifiable and the pull
+     request must not be merged as M5 done.
+
+
 ### M6 — Server mode, shutdown and teardown
 
 **Changes.** `ServiceThread`/accept loop, one client at a time, `CloseNetwork`, and the shutdown protocol: stop flag → wake all events → join with timeout → stop timers → `WSACleanup` in the driver cleanup callback (fix #1). No `TerminateThread` (fix #9).

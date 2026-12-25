@@ -17,6 +17,27 @@ pub const STATUS_INVALID_PARAMETER: NTSTATUS = 0xC000_000Du32 as NTSTATUS;
 pub const STATUS_UNSUCCESSFUL: NTSTATUS = 0xC000_0001u32 as NTSTATUS;
 /// `0xC000_0035` — the name already exists (a stale `\DosDevices\Global\COMx`).
 pub const STATUS_OBJECT_NAME_COLLISION: NTSTATUS = 0xC000_0035u32 as NTSTATUS;
+/// `0xC000_009A` — an allocation failed (`EnsureThreadPrimitives`).
+pub const STATUS_INSUFFICIENT_RESOURCES: NTSTATUS = 0xC000_009Au32 as NTSTATUS;
+/// `0xC000_009C` — nothing can deliver a byte on this port (M5's fail-fast read).
+///
+/// `0xC000009C` is `STATUS_DEVICE_NOT_CONNECTED`: a read on a port with no transport
+/// completes with it instead of pending for ever (`queue.cpp:767`, F8).
+pub const STATUS_DEVICE_NOT_CONNECTED: NTSTATUS = 0xC000_009Cu32 as NTSTATUS;
+/// `0xC000_0010` — the framework's answer for a request nobody registered for.
+pub const STATUS_INVALID_DEVICE_REQUEST: NTSTATUS = 0xC000_0010u32 as NTSTATUS;
+/// `0x0000_0102` — the read timeout. **A success status**: `NT_SUCCESS` is true for it,
+/// and the caller sees `ReadFile` fail with `ERROR_SEM_TIMEOUT` only because user mode
+/// maps it. The read path completes with it and 0 bytes.
+pub const STATUS_TIMEOUT: NTSTATUS = 0x0000_0102;
+/// `0xC000_0120` — the completion a cancelled read reports (exactly once).
+pub const STATUS_CANCELLED: NTSTATUS = 0xC000_0120u32 as NTSTATUS;
+/// `0xC000_0241` — the peer went away while a read was in flight.
+pub const STATUS_CONNECTION_ABORTED: NTSTATUS = 0xC000_0241u32 as NTSTATUS;
+/// `0x8000_001A` — a manual queue had nothing parked (`WdfIoQueueRetrieveNextRequest`).
+pub const STATUS_NO_MORE_ENTRIES: NTSTATUS = 0x8000_001Au32 as NTSTATUS;
+/// `0xC000_0225` — nothing from the closing file object was left in the queue.
+pub const STATUS_NOT_FOUND: NTSTATUS = 0xC000_0225u32 as NTSTATUS;
 
 /// `NT_SUCCESS`: only severity "success" (`0x0000_0000`–`0x3FFF_FFFF`) counts.
 ///

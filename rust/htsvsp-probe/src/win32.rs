@@ -54,6 +54,36 @@ unsafe extern "system" {
 
 #[link(name = "ntdll")]
 unsafe extern "system" {
+    pub fn NtReadFile(
+        file: Handle,
+        event: Handle,
+        apc_routine: *const c_void,
+        apc_context: *const c_void,
+        io_status: *mut IoStatusBlock,
+        buffer: *mut c_void,
+        length: u32,
+        byte_offset: *mut i64,
+        key: *mut u32,
+    ) -> i32;
+    pub fn NtWriteFile(
+        file: Handle,
+        event: Handle,
+        apc_routine: *const c_void,
+        apc_context: *const c_void,
+        io_status: *mut IoStatusBlock,
+        buffer: *mut c_void,
+        length: u32,
+        byte_offset: *mut i64,
+        key: *mut u32,
+    ) -> i32;
+    /// `NtCancelIoFileEx`: cancel the one request whose `IO_STATUS_BLOCK` is named, rather than
+    /// every request on the handle. The status is the cancellation's own, which is what lets
+    /// `datapath cancel` tell "cancelled this request" from "there was nothing to cancel".
+    pub fn NtCancelIoFileEx(
+        file: Handle,
+        request_to_cancel: *mut IoStatusBlock,
+        io_status: *mut IoStatusBlock,
+    ) -> i32;
     pub fn NtDeviceIoControlFile(
         file: Handle,
         event: Handle,
@@ -106,10 +136,14 @@ pub fn open_port(port: &str) -> std::io::Result<Handle> {
     Ok(handle)
 }
 
-/// A manual-reset event used to wait for one overlapped request.
+/// An **auto-reset** event, created fresh for each overlapped request.
+///
+/// Auto-reset is the right shape now that the event belongs to one request: the wait that
+/// consumes the signal also clears it, so no `ResetEvent` bookkeeping exists to get wrong. The
+/// earlier shared manual-reset event could not say which request had signalled it.
 pub fn create_event() -> std::io::Result<Handle> {
-    // SAFETY: default attributes, unnamed, manual reset, initially unsignalled.
-    let handle = unsafe { CreateEventW(core::ptr::null(), 1, 0, core::ptr::null()) };
+    // SAFETY: default attributes, unnamed, auto reset, initially unsignalled.
+    let handle = unsafe { CreateEventW(core::ptr::null(), 0, 0, core::ptr::null()) };
     if handle == 0 {
         // SAFETY: as above.
         return Err(std::io::Error::from_raw_os_error(

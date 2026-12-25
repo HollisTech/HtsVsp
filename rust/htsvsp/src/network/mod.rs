@@ -1,11 +1,12 @@
 //! Network layer (PLAN.md §2.1).
 //!
-//! M4 owns only [`timers`] — the pure `calculateReadTimers` arithmetic the IOCTL
-//! milestone has to unit-test. The Winsock layer itself (`client.rs` for the
-//! connect/reader path, `service.rs` for the listener) arrives with M5 and M6, so
-//! there is deliberately no socket handle anywhere in the driver yet.
+//! * [`timers`] — the pure `calculateReadTimers` arithmetic (M4), unit-tested against the
+//!   C++ branch table and wired onto the two WDF timers by [`client`].
+//! * [`client`] — the client data path (M5): the outbound dial, the reader thread, the
+//!   receive side of the read and the send side of the write.
+//!
+//! The listener (`service.rs`) and the shutdown protocol are M6; there is deliberately no
+//! `bind`/`listen`/`accept` anywhere in the driver yet.
 
-// M4 lands the arithmetic and its tests; the two WDF timers that consume it are
-// M5's, so in a driver build (as opposed to `cargo test`) nothing calls it yet.
-#[allow(dead_code)]
+pub mod client;
 pub mod timers;

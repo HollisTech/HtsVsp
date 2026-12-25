@@ -20,8 +20,10 @@
 //! `NumberOfPresentedRequests` zero would mean "present nothing".
 
 use wdk_sys::{
-    NTSTATUS, PFN_WDF_IO_QUEUE_IO_DEVICE_CONTROL, ULONG, WDF_IO_QUEUE_CONFIG, WDF_NO_HANDLE,
-    WDF_NO_OBJECT_ATTRIBUTES, WDFDEVICE, WDFQUEUE, call_unsafe_wdf_function_binding,
+    NTSTATUS, PFN_WDF_IO_QUEUE_IO_DEVICE_CONTROL, PFN_WDF_IO_QUEUE_IO_READ,
+    PFN_WDF_IO_QUEUE_IO_WRITE, PFN_WDF_IO_QUEUE_STATE, ULONG, WDF_IO_QUEUE_CONFIG, WDF_NO_HANDLE,
+    WDF_NO_OBJECT_ATTRIBUTES, WDFCONTEXT, WDFDEVICE, WDFFILEOBJECT, WDFQUEUE,
+    call_unsafe_wdf_function_binding,
 };
 
 use crate::nt::{STATUS_INVALID_PARAMETER, nt_success};
@@ -39,12 +41,32 @@ pub unsafe fn create_default_parallel_device_control(
     device: WDFDEVICE,
     evt: PFN_WDF_IO_QUEUE_IO_DEVICE_CONTROL,
 ) -> Result<WDFQUEUE, NTSTATUS> {
+    // SAFETY: the caller's contract; the read/write callbacks are absent, which is what
+    // M4 shipped and what makes an unregistered read complete with
+    // `STATUS_INVALID_DEVICE_REQUEST`.
+    unsafe { create_default_parallel(device, None, None, evt) }
+}
+
+/// The default parallel queue with all three of its callbacks (`queue.cpp:79-95`:
+/// `EvtIoRead`, `EvtIoWrite`, `EvtIoDeviceControl`).
+///
+/// # Safety
+/// `device` must be live, and every callback present must have the framework's
+/// `EVT_WDF_IO_QUEUE_IO_*` signature for its slot.
+pub unsafe fn create_default_parallel(
+    device: WDFDEVICE,
+    read: PFN_WDF_IO_QUEUE_IO_READ,
+    write: PFN_WDF_IO_QUEUE_IO_WRITE,
+    device_control: PFN_WDF_IO_QUEUE_IO_DEVICE_CONTROL,
+) -> Result<WDFQUEUE, NTSTATUS> {
     let mut config = WDF_IO_QUEUE_CONFIG {
         Size: core::mem::size_of::<WDF_IO_QUEUE_CONFIG>() as ULONG,
         DispatchType: wdk_sys::_WDF_IO_QUEUE_DISPATCH_TYPE::WdfIoQueueDispatchParallel,
         PowerManaged: POWER_MANAGED_USE_DEFAULT,
         DefaultQueue: 1,
-        EvtIoDeviceControl: evt,
+        EvtIoRead: read,
+        EvtIoWrite: write,
+        EvtIoDeviceControl: device_control,
         Settings: wdk_sys::_WDF_IO_QUEUE_CONFIG__bindgen_ty_1 {
             Parallel: wdk_sys::_WDF_IO_QUEUE_CONFIG__bindgen_ty_1__bindgen_ty_1 {
                 NumberOfPresentedRequests: ULONG::MAX,
@@ -76,6 +98,36 @@ pub unsafe fn create_default_parallel_device_control(
 /// # Safety
 /// `device` must be live.
 pub unsafe fn create_manual(device: WDFDEVICE) -> Result<WDFQUEUE, NTSTATUS> {
+    // SAFETY: the caller's contract, with no ready-notify callback.
+    unsafe { create_manual_inner(device, None, core::ptr::null_mut()) }
+}
+
+/// The **read** queue: a manual queue with `WdfIoQueueReadyNotify`
+/// (`queue.cpp:114-141`), so the reader thread is woken when a read is parked instead
+/// of polling the queue.
+///
+/// # Safety
+/// `device` must be live, `ready` must be an `EVT_WDF_IO_QUEUE_STATE` with the
+/// framework's signature, and `context` must stay valid until the queue is deleted —
+/// the device context, which outlives every queue.
+pub unsafe fn create_manual_with_ready(
+    device: WDFDEVICE,
+    ready: PFN_WDF_IO_QUEUE_STATE,
+    context: WDFCONTEXT,
+) -> Result<WDFQUEUE, NTSTATUS> {
+    // SAFETY: the caller's contract.
+    unsafe { create_manual_inner(device, Some(ready), context) }
+}
+
+/// `WdfIoQueueCreate` for a manual queue, optionally with a ready notification.
+///
+/// # Safety
+/// As [`create_manual_with_ready`].
+unsafe fn create_manual_inner(
+    device: WDFDEVICE,
+    ready: Option<PFN_WDF_IO_QUEUE_STATE>,
+    context: WDFCONTEXT,
+) -> Result<WDFQUEUE, NTSTATUS> {
     let mut config = WDF_IO_QUEUE_CONFIG {
         Size: core::mem::size_of::<WDF_IO_QUEUE_CONFIG>() as ULONG,
         DispatchType: wdk_sys::_WDF_IO_QUEUE_DISPATCH_TYPE::WdfIoQueueDispatchManual,
@@ -96,10 +148,54 @@ pub unsafe fn create_manual(device: WDFDEVICE) -> Result<WDFQUEUE, NTSTATUS> {
             &mut queue
         )
     };
-    if nt_success(status) {
-        Ok(queue)
-    } else {
-        Err(status)
+    if !nt_success(status) {
+        return Err(status);
+    }
+
+    if let Some(ready) = ready {
+        // SAFETY: the queue was just created on the live device and the callback has the
+        // framework's signature; `context` is the device context.
+        let status = unsafe {
+            call_unsafe_wdf_function_binding!(WdfIoQueueReadyNotify, queue, ready, context)
+        };
+        if !nt_success(status) {
+            return Err(status);
+        }
+    }
+
+    Ok(queue)
+}
+
+/// `WdfIoQueueRetrieveRequestByFileObject` (`queue.cpp:206`): the next request the
+/// closing file object parked, so `EvtFileCleanup` can drain only its own.
+///
+/// `Err(STATUS_NOT_FOUND)` when nothing from that file object is left.
+///
+/// # Safety
+/// `queue` must be a live manual queue this driver created and `file_object` a live file
+/// object on the same device.
+pub unsafe fn retrieve_by_file_object(
+    queue: WDFQUEUE,
+    file_object: WDFFILEOBJECT,
+) -> Result<Request, NTSTATUS> {
+    let mut request: wdk_sys::WDFREQUEST = WDF_NO_HANDLE.cast();
+    // SAFETY: live manual queue and file object; `request` starts null.
+    let status = unsafe {
+        call_unsafe_wdf_function_binding!(
+            WdfIoQueueRetrieveRequestByFileObject,
+            queue,
+            file_object,
+            &mut request
+        )
+    };
+    if !nt_success(status) {
+        return Err(status);
+    }
+    // SAFETY: the framework just handed this request to us, and it is no longer in the
+    // queue.
+    match unsafe { Request::from_raw(request) } {
+        Some(request) => Ok(request),
+        None => Err(STATUS_INVALID_PARAMETER),
     }
 }
 
