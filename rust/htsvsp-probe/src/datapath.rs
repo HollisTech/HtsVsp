@@ -544,6 +544,279 @@ fn transfer(options: &Options, results: &mut Results) -> Result<(), String> {
     Ok(())
 }
 
+/// The windows a pipelined push tries, largest first. `window` is how many 4096-byte chunks the
+/// writer may have unacknowledged, so the socket stays busy instead of measuring one round trip's
+/// latency over and over. The ceiling is discovered, not assumed: the driver's send is
+/// best-effort (`WinSockSend` completes the full length whatever `send` did), so a window the
+/// socket cannot absorb loses bytes — which the byte comparison and the `REPORT` delta both
+/// catch, and the next smaller window is tried.
+const WINDOWS: [usize; 4] = [8, 4, 2, 1];
+
+/// One pipelined push's outcome.
+struct Windowed {
+    written: usize,
+    received: usize,
+    mismatches: usize,
+    first_mismatch: Option<usize>,
+    failure: Option<String>,
+    elapsed: Duration,
+    mbps: f64,
+    identical: bool,
+}
+
+/// A 10 MB push through the port with a bounded window in flight: one thread writes 4096-byte
+/// chunks while another reads the echo back and compares every byte against the pattern at its
+/// absolute offset. This is the shape §7.4 of PLAN.md specifies for the throughput figure (a
+/// pipelined file push at the baseline's 4096-byte read size); the lockstep `round_trip` above
+/// measures one round trip at a time and therefore measures latency.
+///
+/// The writer never runs more than `window * chunk` bytes ahead of what the reader has received,
+/// because the driver cannot report a dropped write to the caller: `WinSockSend` completes
+/// `Length` even when the non-blocking socket pushed back. A lost byte surfaces as a mismatch at
+/// that offset or as a read that times out with fewer bytes than expected, and both fail the run.
+fn round_trip_windowed(handle: Handle, total: usize, chunk: usize, window: usize) -> Windowed {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::{Arc, Mutex};
+
+    let received = Arc::new(AtomicUsize::new(0));
+    let failure: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
+    let started = Instant::now();
+
+    let reader = {
+        let received = Arc::clone(&received);
+        let failure = Arc::clone(&failure);
+        std::thread::spawn(move || -> (usize, usize, Option<usize>) {
+            let mut offset = 0usize;
+            let mut mismatches = 0usize;
+            let mut first_mismatch = None;
+            let mut buffer = vec![0u8; chunk];
+            while offset < total {
+                let want = chunk.min(total - offset);
+                match read_exact(handle, &mut buffer[..want], 10_000) {
+                    Ok((status, count)) if status == STATUS_SUCCESS && count > 0 => {
+                        let count = count.min(want);
+                        for (index, byte) in buffer.iter().enumerate().take(count) {
+                            if *byte != pattern_byte(offset + index) {
+                                mismatches += 1;
+                                if first_mismatch.is_none() {
+                                    first_mismatch = Some(offset + index);
+                                }
+                            }
+                        }
+                        offset += count;
+                        received.store(offset, Ordering::SeqCst);
+                    }
+                    Ok((status, count)) => {
+                        *failure.lock().unwrap() = Some(format!(
+                            "read at {offset} of {total} completed {status:#x} with {count} bytes"
+                        ));
+                        break;
+                    }
+                    Err(error) => {
+                        *failure.lock().unwrap() = Some(error);
+                        break;
+                    }
+                }
+            }
+            (offset, mismatches, first_mismatch)
+        })
+    };
+
+    let mut written = 0usize;
+    let mut write_failure = None;
+    let mut buffer = vec![0u8; chunk];
+    let deadline = started + Duration::from_secs(180);
+    while written < total {
+        if failure.lock().unwrap().is_some() {
+            break;
+        }
+        if written.saturating_sub(received.load(Ordering::SeqCst)) >= window * chunk {
+            if Instant::now() > deadline {
+                write_failure = Some(format!(
+                    "the reader stopped acknowledging at {written} of {total}"
+                ));
+                break;
+            }
+            std::thread::yield_now();
+            continue;
+        }
+        let want = chunk.min(total - written);
+        for (index, byte) in buffer.iter_mut().take(want).enumerate() {
+            *byte = pattern_byte(written + index);
+        }
+        match write_all(handle, &mut buffer[..want]) {
+            Ok(0) => {
+                write_failure = Some(format!("write at {written} moved 0 bytes"));
+                break;
+            }
+            Ok(count) => written += count.min(want),
+            Err(error) => {
+                write_failure = Some(error);
+                break;
+            }
+        }
+    }
+
+    let (received, mismatches, first_mismatch) = match reader.join() {
+        Ok(outcome) => outcome,
+        Err(_) => (received.load(Ordering::SeqCst), 0, None),
+    };
+    let failure = failure.lock().unwrap().clone().or(write_failure);
+    let elapsed = started.elapsed();
+    let mbps = if elapsed.as_secs_f64() > 0.0 {
+        (received as f64 / (1024.0 * 1024.0)) / elapsed.as_secs_f64()
+    } else {
+        0.0
+    };
+    let identical = failure.is_none() && mismatches == 0 && received == total && written == total;
+    Windowed {
+        written,
+        received,
+        mismatches,
+        first_mismatch,
+        failure,
+        elapsed,
+        mbps,
+        identical,
+    }
+}
+
+/// `datapath throughput`: the §7.4 G6 instrument — 10 MB pipelined through the port with the
+/// largest window the socket accepts, three samples, median.
+///
+/// The window is not a tuning knob for the result: whichever window keeps the byte stream intact
+/// is the one both builds are measured at, and the payload refuses to compare a Rust figure
+/// against a C++ figure taken at a different window.
+fn throughput(options: &Options, results: &mut Results) -> Result<(), String> {
+    let handle = open_port(&options.port)?;
+    configure_client(handle, options.socket_port)?;
+    // One read is bounded at 2 s: with a window in flight its echo is milliseconds away, so a
+    // bound the run cannot reach turns "the echo stopped" into a named status.
+    set_timeouts(
+        handle,
+        SERIAL_TIMEOUTS {
+            ReadIntervalTimeout: 0,
+            ReadTotalTimeoutMultiplier: 0,
+            ReadTotalTimeoutConstant: 2000,
+            WriteTotalTimeoutMultiplier: 0,
+            WriteTotalTimeoutConstant: 0,
+        },
+    )?;
+
+    let total = (options.megabytes * 1024 * 1024) as usize;
+    let chunk = options.chunk.clamp(1, 65_536);
+    let runs = options.repeat.max(1) as usize;
+
+    let mut chosen: Option<(usize, f64, Vec<f64>)> = None;
+    for window in WINDOWS {
+        let before = read_report(handle);
+        let mut samples = Vec::with_capacity(runs);
+        for run in 1..=runs {
+            let outcome = round_trip_windowed(handle, total, chunk, window);
+            println!(
+                "DP-THROUGHPUT window={window} run={run} identical={} written={} received={} mismatches={} firstMismatch={:?} elapsedMs={} mbps={:.3}",
+                outcome.identical,
+                outcome.written,
+                outcome.received,
+                outcome.mismatches,
+                outcome.first_mismatch,
+                outcome.elapsed.as_millis(),
+                outcome.mbps
+            );
+            if let Some(failure) = &outcome.failure {
+                println!("DP-THROUGHPUT window={window} run={run} failure={failure}");
+            }
+            if !outcome.identical {
+                break;
+            }
+            samples.push(outcome.mbps);
+        }
+        let some_identical = samples.len() == runs;
+        if !some_identical {
+            continue;
+        }
+        let after = read_report(handle);
+        let (driver_written, driver_read) = match (before, after) {
+            (Some(before), Some(after)) => (
+                after.bytesWritten - before.bytesWritten,
+                after.bytesRead - before.bytesRead,
+            ),
+            _ => (0, 0),
+        };
+        let expected = (total * runs) as i64;
+        println!(
+            "DP-THROUGHPUT window={window} driverWritten={driver_written} driverRead={driver_read} expected={expected}"
+        );
+        samples.sort_by(|a, b| a.total_cmp(b));
+        let median = samples[samples.len() / 2];
+        // Diagnostic, not a gate: the same push with 64 KB chunks at a window the socket is known
+        // to absorb. If the gap to the baseline closes here while it does not at 4096 bytes, the
+        // cost is per request and not per byte — which is what the DoD's fixed 4096-byte read
+        // size is sensitive to, and it tells the next cycle whether to optimise the completion
+        // path or the data movement.
+        let big = 65_536usize;
+        let big_window = window.min(2);
+        let mut big_samples = Vec::with_capacity(runs);
+        for _ in 0..runs {
+            let outcome = round_trip_windowed(handle, total, big, big_window);
+            println!(
+                "DP-THROUGHPUT-64K window={big_window} identical={} received={} mismatches={} elapsedMs={} mbps={:.3}",
+                outcome.identical,
+                outcome.received,
+                outcome.mismatches,
+                outcome.elapsed.as_millis(),
+                outcome.mbps
+            );
+            if !outcome.identical {
+                big_samples.clear();
+                break;
+            }
+            big_samples.push(outcome.mbps);
+        }
+        let big_median = if big_samples.len() == runs {
+            big_samples.sort_by(|a, b| a.total_cmp(b));
+            format!("{:.3}", big_samples[big_samples.len() / 2])
+        } else {
+            "n/a".to_string()
+        };
+        println!(
+            "DP-THROUGHPUT-64K window={big_window} runs={runs} mbpsMedian={big_median} identical={}",
+            big_median != "n/a"
+        );
+        println!(
+            "DP-THROUGHPUT-SUMMARY window={window} runs={runs} mbpsMedian={median:.3} identical=true driverWritten={driver_written} driverRead={driver_read} expected={expected} mbpsMedian64k={big_median}"
+        );
+        chosen = Some((window, median, samples));
+        // The largest window that survives is the figure both builds are compared at.
+        break;
+    }
+
+    match &chosen {
+        Some((window, median, samples)) => {
+            results.check(
+                "throughput_byte_identical",
+                true,
+                format!(
+                    "window {window} kept every byte ({runs} run(s) of {total} bytes, median {median:.3} MB/s, min {:.3}, max {:.3})",
+                    samples[0],
+                    samples[samples.len() - 1]
+                ),
+            );
+        }
+        None => results.check(
+            "throughput_byte_identical",
+            false,
+            "no window kept the 10 MB stream byte-identical on this build".to_string(),
+        ),
+    }
+
+    // SAFETY: the handle is live and this is the last use.
+    unsafe {
+        win32::CloseHandle(handle);
+    }
+    Ok(())
+}
+
 /// `datapath timeouts`: B1 (no timers), B2 (interval timer), B3 (total timer).
 fn timeouts(options: &Options, results: &mut Results) -> Result<(), String> {
     let handle = open_port(&options.port)?;
@@ -875,15 +1148,19 @@ fn report(options: &Options, results: &mut Results) -> Result<(), String> {
 
 /// Entry point for `htsvsp-probe datapath <scenario> …`.
 pub fn run(args: &[String]) -> Result<u32, String> {
-    let scenario = args
-        .first()
-        .ok_or("usage: htsvsp-probe datapath transfer|timeouts|cancel|report --port COMx …")?;
+    let scenario = args.first().ok_or(
+        "usage: htsvsp-probe datapath transfer|throughput|timeouts|cancel|report --port COMx …",
+    )?;
     let rest = &args[1..];
     let mut results = Results::new();
     match scenario.as_str() {
         "transfer" => {
             let options = Options::parse(rest, 4096, 3)?;
             transfer(&options, &mut results)?;
+        }
+        "throughput" => {
+            let options = Options::parse(rest, 4096, 3)?;
+            throughput(&options, &mut results)?;
         }
         "timeouts" => {
             let options = Options::parse(rest, 4096, 1)?;

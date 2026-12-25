@@ -125,11 +125,12 @@ function Get-ComPort {
 
 function Invoke-Scenario([string]$label, [string]$port) {
     $results = [ordered]@{}
-    foreach ($scenario in @('timeouts', 'transfer', 'cancel', 'report')) {
+    foreach ($scenario in @('timeouts', 'transfer', 'throughput', 'cancel', 'report')) {
         $log = Join-Path $base ($label + '-' + $scenario + '.log')
         $cpuBefore = WudfCpuSeconds
         switch ($scenario) {
             'transfer' { $arguments = @('datapath', 'transfer', '--port', $port, '--socket-port', $sockPort, '--mb', '10', '--chunk', '4096') }
+            'throughput' { $arguments = @('datapath', 'throughput', '--port', $port, '--socket-port', $sockPort, '--mb', '10', '--chunk', '4096') }
             'cancel'   { $arguments = @('datapath', 'cancel', '--port', $port, '--socket-port', $sockPort, '--iterations', '1000') }
             default    { $arguments = @('datapath', $scenario, '--port', $port, '--socket-port', $sockPort) }
         }
@@ -350,38 +351,59 @@ if ($cppRun) {
 }
 
 Step 'throughput and CPU (G6)'
-$cppThroughput = Field (Read-Marker $cppRun['transfer'].Log '^DP-TRANSFER-SUMMARY') 'mbpsMedian'
-$rustThroughput = Field (Read-Marker $rustRun['transfer'].Log '^DP-TRANSFER-SUMMARY') 'mbpsMedian'
+# G6's instrument is §7.4's pipelined push, not the lockstep round trip above: one chunk in
+# flight measures a round trip's latency and divides 10 MB by it, which understates a driver whose
+# per-request cost differs and says nothing about streaming throughput. `datapath throughput`
+# keeps the largest bounded window the socket accepts, discovered per build; the ratio is only
+# computed when both builds were measured at the same window, so a faster window on one side
+# cannot be compared against a slower window on the other.
+$cppSummary = if ($cppRun) { Read-Marker $cppRun['throughput'].Log '^DP-THROUGHPUT-SUMMARY' } else { $null }
+$rustSummary = Read-Marker $rustRun['throughput'].Log '^DP-THROUGHPUT-SUMMARY'
+$cppThroughput = Field $cppSummary 'mbpsMedian'
+$rustThroughput = Field $rustSummary 'mbpsMedian'
+$cppWindow = Field $cppSummary 'window'
+$rustWindow = Field $rustSummary 'window'
 $cppTransferCpu = $cppRun['transfer'].CpuSeconds
 $rustTransferCpu = $rustRun['transfer'].CpuSeconds
 $cppCpuPerMb = if ($cppTransferCpu -and $cppTransferCpu -gt 0) { [math]::Round($cppTransferCpu / 30.0, 4) } else { 0 }
 $rustCpuPerMb = [math]::Round($rustTransferCpu / 30.0, 4)
-Write-Output ('throughput cpp=' + $cppThroughput + ' MB/s rust=' + $rustThroughput + ' MB/s (median of 3 x 10 MB round trips)')
-Write-Output ('wudf cpu cpp=' + $cppTransferCpu + 's rust=' + $rustTransferCpu + 's (per 3 x 10 MB)')
+$cpp64k = Field $cppSummary 'mbpsMedian64k'
+$rust64k = Field $rustSummary 'mbpsMedian64k'
+Write-Output ('throughput cpp=' + $cppThroughput + ' MB/s (window ' + $cppWindow + ') rust=' + $rustThroughput +
+    ' MB/s (window ' + $rustWindow + ') - median of 3 x 10 MB pipelined pushes at 4096-byte reads')
+Write-Output ('throughput-64k cpp=' + $cpp64k + ' MB/s rust=' + $rust64k +
+    ' MB/s (diagnostic: the same push at 64 KB chunks. If this ratio is near 1.0 while the 4096-byte one is not, the cost is per request, not per byte)')
+Write-Output ('wudf cpu cpp=' + $cppTransferCpu + 's rust=' + $rustTransferCpu + 's (per 3 x 10 MB lockstep round trips)')
+$sameWindow = ($null -ne $cppWindow) -and ($null -ne $rustWindow) -and ($cppWindow -eq $rustWindow)
+Write-Output ('M5-G6-WINDOW ' + $(if ($sameWindow) { 'PASS' } else { 'FAIL' }) + ' cpp=' + $cppWindow + ' rust=' + $rustWindow +
+    ' (a ratio across two windows would compare different in-flight depths)')
 $throughputRatio = 0.0
-if ($cppThroughput -and $rustThroughput -and [double]$cppThroughput -gt 0) {
+if ($sameWindow -and $cppThroughput -and $rustThroughput -and [double]$cppThroughput -gt 0) {
     $throughputRatio = [math]::Round([double]$rustThroughput / [double]$cppThroughput, 3)
 }
-Write-Output ('M5-G6-THROUGHPUT ' + $(if ($throughputRatio -ge 0.95) { 'PASS' } else { 'FAIL' }) +
+$throughputOk = $sameWindow -and ($throughputRatio -ge 0.95)
+Write-Output ('M5-G6-THROUGHPUT ' + $(if ($throughputOk) { 'PASS' } else { 'FAIL' }) +
     ' ratio=' + $throughputRatio + ' (bar 0.95)')
 $cpuOk = $cppCpuPerMb -eq 0 -or $rustCpuPerMb -le ($cppCpuPerMb * 1.25)
 Write-Output ('M5-G6-CPU ' + $(if ($cpuOk) { 'PASS' } else { 'FAIL' }) +
     ' cppPerMb=' + $cppCpuPerMb + ' rustPerMb=' + $rustCpuPerMb + ' (bar 1.25x; a 0 baseline means WUDFHost was not visible)')
 
-Step 'the four scenario verdicts, both phases'
+Step 'the five scenario verdicts, both phases'
 foreach ($phase in @(@('cpp', $cppRun), @('rust', $rustRun))) {
     $label = $phase[0]
     $run = $phase[1]
     if (-not $run) { Write-Output ($label + ': not run'); continue }
-    foreach ($scenario in @('timeouts', 'transfer', 'cancel', 'report')) {
+    foreach ($scenario in @('timeouts', 'transfer', 'throughput', 'cancel', 'report')) {
         Write-Output ($label + ' ' + $scenario + ': ' + (Verdict $run[$scenario].Log))
     }
 }
 $rustTimeouts = Verdict $rustRun['timeouts'].Log
 $rustTransfer = Verdict $rustRun['transfer'].Log
+$rustThroughputVerdict = Verdict $rustRun['throughput'].Log
 $rustCancel = Verdict $rustRun['cancel'].Log
 $rustReport = Verdict $rustRun['report'].Log
 $rustAllPass = ($rustTimeouts -eq 'VERDICT=PASS') -and ($rustTransfer -eq 'VERDICT=PASS') -and
+               ($rustThroughputVerdict -eq 'VERDICT=PASS') -and
                ($rustCancel -eq 'VERDICT=PASS') -and ($rustReport -eq 'VERDICT=PASS')
 Write-Output ('M5-SCENARIOS ' + $(if ($rustAllPass) { 'PASS' } else { 'FAIL' }) + ' rust only')
 
@@ -392,10 +414,11 @@ $cppAllPass = $false
 if ($cppRun) {
     $cppAllPass = ((Verdict $cppRun['timeouts'].Log) -eq 'VERDICT=PASS') -and
                   ((Verdict $cppRun['transfer'].Log) -eq 'VERDICT=PASS') -and
+                  ((Verdict $cppRun['throughput'].Log) -eq 'VERDICT=PASS') -and
                   ((Verdict $cppRun['cancel'].Log) -eq 'VERDICT=PASS') -and
                   ((Verdict $cppRun['report'].Log) -eq 'VERDICT=PASS')
 }
-Write-Output ('M5-SCENARIOS-CPP ' + $(if ($cppAllPass) { 'PASS' } else { 'FAIL' }) + ' baseline only (B1/B2/B3/B5 + the 10 MB round trip)')
+Write-Output ('M5-SCENARIOS-CPP ' + $(if ($cppAllPass) { 'PASS' } else { 'FAIL' }) + ' baseline only (B1/B2/B3/B5 + the 10 MB lockstep round trip + the pipelined push)')
 
 Step 'uninstall the rust package'
 if ($published) {
@@ -427,6 +450,6 @@ if (Test-Path $cppInf) {
 
 Step 'verdict'
 $ok = ($addRc -eq 0) -and $started -and $isRust -and $rustAllPass -and $cppAllPass -and $parityOk -and $restoredOk -and
-      ($throughputRatio -ge 0.95) -and $cpuOk -and $controlOk
+      $throughputOk -and $cpuOk -and $controlOk
 if ($ok) { Write-Output 'VERDICT=PASS' } else { Write-Output 'VERDICT=FAIL' }
 Step 'done'

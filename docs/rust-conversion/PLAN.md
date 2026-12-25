@@ -674,14 +674,30 @@ next milestone does not have to rediscover it.
      `STATUS_TIMEOUT` 1500/1502 ms; B2 `STATUS_SUCCESS` 8 bytes 601/602 ms; B3 `STATUS_CANCELLED`
      8 bytes 399/401 ms; B5 1000/1000 `STATUS_CANCELLED`; 10 MB round trip byte-identical on both,
      `REPORT` deltas exactly 3 × 10 485 760.
-   * **Open: the §7.4 throughput bullet.** The same runs measure 7.312 MB/s (C++) vs 6.463 MB/s (Rust)
-     median over three 10 MB round trips — a ratio of **0.884 against a 0.95 bar**, so G6 fails and M5
-     is not certifiable. WUDFHost CPU is 0.0375 vs 0.0219 s/MB, i.e. the Rust path is slower but
-     cheaper, which is the signature of per-request latency rather than wasted work. §7.4's instrument
-     is a pipelined file push, which is not on the DUT; a windowed (8 × 4 KB in flight) variant was
-     tried this round and produced byte mismatches on both builds — it measured something real but not
-     yet understood, so it was reverted rather than committed. The next cycle owns this bullet: build a
-     correct pipelined instrument, or profile the per-request path and close the 12 %.
+   * **Open: the §7.4 throughput bullet — measured this cycle, and still short.** Round 2 measured it
+     with a lockstep round trip (7.312 vs 6.463 MB/s, ratio 0.884), which is a latency instrument: one
+     chunk in flight, so each 4096-byte chunk pays a whole round trip. §7.4's instrument is a
+     **pipelined push**, so the probe gained `datapath throughput`: a writer thread that keeps at most
+     `window` 4096-byte chunks unacknowledged while a reader thread takes the echo back and compares
+     every byte at its absolute offset. The window is discovered, not chosen — 8, 4, 2, 1 are tried
+     largest-first and the largest window whose 10 MB stream stays byte-identical is the figure both
+     builds are measured at (8 on both). Byte integrity is exact: `driverWritten` and `driverRead` are
+     31 457 280 for 3 × 10 MB on both builds, so the driver dropped nothing.
+     Measured on `1.0.0.89` (`dut-run-m5-7.log`): **C++ 7.794 MB/s, Rust 5.410 MB/s, ratio 0.694**;
+     the previous boot measured 8.170 vs 6.567 (0.804). G6 fails on both runs, and the payload only
+     computes the ratio when both builds were measured at the same window.
+   * **The gap is per request, not per byte — that is the finding the next cycle starts from.** The
+     same push at 64 KB chunks (one completion pair amortised over 16× the payload) measures
+     **67.150 MB/s (C++) vs 51.897 MB/s (Rust), ratio 0.773**. A cost per byte would hold or worsen
+     that ratio; a fixed cost per request predicts exactly this shape: roughly **220–290 µs of extra
+     cost per write/read completion pair** on the Rust side, at either chunk size. The per-request
+     work in `reader_main` is a line-by-line transcription of `ClientThread` (mark cancelable → arm the
+     two timers → `WSAWaitForMultipleEvents` → unmark), and every WDF call on that path is the same
+     single `call_unsafe_wdf_function_binding!` the C++ makes, so the next step is a profile rather than
+     more black-box timing: ETW/WPR on `WUDFHost` (`WdfRequestMarkCancelableEx`, `WdfTimerStart`,
+     `WdfRequestUnmarkCancelable`, `WdfRequestCompleteWithInformation`) or QPC stamps around the wait
+     and the recv in `process_request`. Until that number moves, M5 is not certifiable and the pull
+     request must not be merged as M5 done.
 
 
 ### M6 — Server mode, shutdown and teardown
