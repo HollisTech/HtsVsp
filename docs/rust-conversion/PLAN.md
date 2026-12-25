@@ -507,7 +507,7 @@ killed or the identity check sees the previous build's DLL. Also `Get-PnpDevice
 **Status 2026-12-24: IMPLEMENTED — awaiting review (G5 green, zero deltas).**
 `rust/htsvsp/src/ioctl/{mod,vendor,serial}.rs` carry the whole switch: 7 vendor
 codes, 23 serial codes (12 live + the 11 success-only no-ops), the
-`CLR_DTR → "SET_DTR"` name-table defect preserved, and the
+`CLR_DTR` name-table defect fixed in both trees on review (see deviation 7), and the
 `STATUS_INVALID_PARAMETER` default; `rust/htsvsp/src/queue.rs` creates the default
 parallel queue and the wait-mask manual queue (`EvtIoRead`/`EvtIoWrite` are M5's and
 deliberately not registered); `rust/htsvsp/src/serial.rs` holds the LCR encode/decode
@@ -561,6 +561,19 @@ records** (`parity-diff.txt`). The C++ baseline was reinstalled afterwards
    attempt was clean on both runs and byte-identical to the fixture. Fixing it is a
    one-line `ResetEvent` in the probe — an M2 artefact, so it is left as a follow-up
    rather than folded into M4's diff.
+7. **The `CLR_DTR` trace name is fixed in both trees (review decision, 2026-12-25).**
+   The DoD bullet above says a case may not be "fixed" here, and the `CLR_DTR → "SET_DTR"`
+   name was preserved for that reason. Mark's review of PR #31 overrode that for this
+   one entry: *"let's actually fix this defect in both places. It is obviously wrong and
+   obviously inconsequential."* `ComPort/queue.cpp:350` and
+   `rust/htsvsp/src/ioctl/mod.rs` now both answer `"IOCTL_SERIAL_CLR_DTR"`, and the unit
+   test that pinned the wrong answer (`the_clr_dtr_trace_name_bug_is_preserved`) is now
+   `clr_dtr_and_set_dtr_have_distinct_trace_names`. Scope of the change: the name is
+   used only by the `wdk::println!` trace line (`ioctl/mod.rs:157`); the dispatch of
+   `IOCTL_SERIAL_CLR_DTR` still reaches the `default:` and still completes
+   `STATUS_INVALID_PARAMETER` (it is one of §7.3's four must-fail codes), and
+   `parity/baseline-ioctl.json` has no name field — its records are code/status/length/
+   bytes — so G5's zero-delta result is unchanged and no DUT re-capture is required.
 
 ### M5 — Data path, client mode
 

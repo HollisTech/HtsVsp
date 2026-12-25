@@ -271,7 +271,7 @@ Codes are the standard serial ones (`CTL_CODE(FILE_DEVICE_SERIAL_PORT, fn, METHO
 
 Codes that fall into "everything else" and therefore **fail** today: `IOCTL_SERIAL_CLR_DTR` (10), `SET_BREAK_ON` (4), `SET_BREAK_OFF` (5), `IMMEDIATE_CHAR` (6), `GET_WAIT_MASK` (16), `PURGE` (19), `GET_COMMSTATUS` (27), `XOFF_COUNTER` (28), `GET_PROPERTIES` (29), `GET_DTRRTS` (30), `LSRMST_INSERT` (31 — named in `SerialGetIoctlName`, never handled). Note that `STATUS_INVALID_PARAMETER`, not `STATUS_INVALID_DEVICE_REQUEST`, is what a caller sees.
 
-`IOCTL_SERIAL_LSRMST_INSERT` is the only code named in the pretty-printer that has no `case` in the handler; `IOCTL_SERIAL_CLR_DTR` is mapped to the string `"IOCTL_SERIAL_SET_DTR"` (copy-paste bug in the trace decoder).
+`IOCTL_SERIAL_LSRMST_INSERT` is the only code named in the pretty-printer that has no `case` in the handler; `IOCTL_SERIAL_CLR_DTR` is mapped to the string `"IOCTL_SERIAL_SET_DTR"` (copy-paste bug in the trace decoder). *(State as audited. Corrected 2026-12-25 in `ComPort/queue.cpp:350` and in the Rust port on review of PR #31 — see PLAN.md §M4 deviation 7.)*
 
 ### 6.3 GUIDs and identifiers
 

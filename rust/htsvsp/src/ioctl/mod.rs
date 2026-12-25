@@ -12,10 +12,11 @@
 //! * **The default completes with `STATUS_INVALID_PARAMETER`**, not
 //!   `STATUS_INVALID_DEVICE_REQUEST`, code for code (§5 quirk #5). The transcript
 //!   has four must-fail cases pinned to `0xC000000D`.
-//! * **`ioctl_name` keeps the C++'s `CLR_DTR` bug** (§3 M4): `IOCTL_SERIAL_CLR_DTR`
-//!   returns the string `"IOCTL_SERIAL_SET_DTR"`. It is a trace-only defect, it is
-//!   preserved on purpose, and the test below asserts the wrong answer so that
-//!   "fixing" it is a visible decision rather than an accident.
+//! * **`ioctl_name` no longer reproduces the C++'s `CLR_DTR` bug.** The C++ mapped
+//!   `IOCTL_SERIAL_CLR_DTR` to the string `"IOCTL_SERIAL_SET_DTR"`; per review
+//!   (2026-12-25) that name-table defect is fixed in both trees — here and in
+//!   `ComPort/queue.cpp:350` — so the two traces stay identical. It is a trace-only
+//!   string: no status code and no output byte changes.
 
 pub mod serial;
 pub mod vendor;
@@ -52,7 +53,7 @@ pub unsafe fn bytes_of_mut<T>(value: &mut T) -> &mut [u8] {
     }
 }
 
-/// `SerialGetIoctlName` (`queue.cpp:318`), including the `CLR_DTR` defect.
+/// `SerialGetIoctlName` (`queue.cpp:318`), with the `CLR_DTR` name fixed in both trees.
 #[must_use]
 pub fn ioctl_name(code: u32) -> &'static str {
     match code {
@@ -75,8 +76,9 @@ pub fn ioctl_name(code: u32) -> &'static str {
         codes::IOCTL_SERIAL_SET_CHARS => "IOCTL_SERIAL_SET_CHARS",
         codes::IOCTL_SERIAL_GET_CHARS => "IOCTL_SERIAL_GET_CHARS",
         codes::IOCTL_SERIAL_SET_DTR => "IOCTL_SERIAL_SET_DTR",
-        // The C++ defect, preserved: CLR_DTR reports SET_DTR (`queue.cpp:350`).
-        codes::IOCTL_SERIAL_CLR_DTR => "IOCTL_SERIAL_SET_DTR",
+        // Fixed with the C++ in `ComPort/queue.cpp:350` (review 2026-12-25): the
+        // copy-paste defect that reported CLR_DTR as SET_DTR is gone from both.
+        codes::IOCTL_SERIAL_CLR_DTR => "IOCTL_SERIAL_CLR_DTR",
         codes::IOCTL_SERIAL_RESET_DEVICE => "IOCTL_SERIAL_RESET_DEVICE",
         codes::IOCTL_SERIAL_SET_RTS => "IOCTL_SERIAL_SET_RTS",
         codes::IOCTL_SERIAL_CLR_RTS => "IOCTL_SERIAL_CLR_RTS",
@@ -236,13 +238,14 @@ mod tests {
     }
 
     #[test]
-    fn the_clr_dtr_trace_name_bug_is_preserved() {
-        // PLAN.md M4: "including the cases that are wrong today (... the
-        // CLR_DTR -> \"SET_DTR\" trace-name bug)". The C++ names CLR_DTR SET_DTR
-        // (queue.cpp:350); this asserts the wrong answer on purpose.
+    fn clr_dtr_and_set_dtr_have_distinct_trace_names() {
+        // Review 2026-12-25: the C++ copy-paste defect that named CLR_DTR
+        // SET_DTR is fixed in both trees (ComPort/queue.cpp:350 and here), so the
+        // two codes must now be distinguishable in a trace. Trace-only: the
+        // status codes and output bytes of both IOCTLs are unchanged.
         assert_eq!(
             ioctl_name(codes::IOCTL_SERIAL_CLR_DTR),
-            "IOCTL_SERIAL_SET_DTR"
+            "IOCTL_SERIAL_CLR_DTR"
         );
         assert_eq!(
             ioctl_name(codes::IOCTL_SERIAL_SET_DTR),
@@ -250,7 +253,7 @@ mod tests {
         );
         assert_ne!(
             ioctl_name(codes::IOCTL_SERIAL_CLR_DTR),
-            "IOCTL_SERIAL_CLR_DTR"
+            ioctl_name(codes::IOCTL_SERIAL_SET_DTR)
         );
     }
 
