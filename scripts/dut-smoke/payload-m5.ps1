@@ -154,13 +154,16 @@ function Invoke-Control([string]$label, [string]$port) {
     $log = Join-Path $base ($label + '-probe-read.log')
     $name = '\\.\' + $port
     if (-not (Test-Path $probeRead)) {
-        Write-Output ('M5-CONTROL ' + $label + ' FAIL probe-read.exe not staged at ' + $probeRead)
+        Write-Host ('M5-CONTROL ' + $label + ' FAIL probe-read.exe not staged at ' + $probeRead)
         return 127
     }
     Write-Host ('control ' + $label + ': ' + $probeRead + ' ' + $name + ' ' + $controlPort)
     & $probeRead $name $controlPort 2>&1 | Tee-Object -FilePath $log | ForEach-Object { Write-Host $_ }
-    $exit = $LASTEXITCODE
-    Write-Output ('M5-CONTROL ' + $label + ' ' + $(if ($exit -eq 0) { 'PASS' } else { 'FAIL' }) +
+    $exit = [int]$LASTEXITCODE
+    # Write-Host, not Write-Output: a function's output *stream* is its return value, so a
+    # marker written with Write-Output made `$cppControl` an array and the parity line printed
+    # the whole array ("cppExit=M5-CONTROL cpp PASS exit=0 (...) 0") instead of the exit code.
+    Write-Host ('M5-CONTROL ' + $label + ' ' + $(if ($exit -eq 0) { 'PASS' } else { 'FAIL' }) +
         ' exit=' + $exit + ' (0 = every read pattern worked)')
     return $exit
 }
@@ -314,8 +317,9 @@ $rustRun = Invoke-Scenario 'rust' $port
 Stop-EchoPeer $peer
 
 Step 'positive control (probe-read) on both builds'
-Write-Output ('M5-CONTROL-PARITY ' + $(if (($cppControl -eq 0) -and ($rustControl -eq 0)) { 'PASS' } else { 'FAIL' }) +
-    ' cppExit=' + $cppControl + ' rustExit=' + $rustControl + ' (0 = the known-good client moved bytes on that build)')
+$controlOk = ($cppControl -is [int]) -and ($rustControl -is [int]) -and ($cppControl -eq 0) -and ($rustControl -eq 0)
+Write-Output ('M5-CONTROL-PARITY ' + $(if ($controlOk) { 'PASS' } else { 'FAIL' }) +
+    ' cppExit=' + [string]$cppControl + ' rustExit=' + [string]$rustControl + ' (0 = the known-good client moved bytes on that build)')
 
 Step 'behavioural parity: B1, B2, B3, B5 on both builds'
 $compareRows = @(
@@ -346,14 +350,14 @@ if ($cppRun) {
 }
 
 Step 'throughput and CPU (G6)'
-$cppThroughput = Field (Read-Marker $cppRun['transfer'].Log '^DP-TRANSFER writeSeconds') 'mbps'
-$rustThroughput = Field (Read-Marker $rustRun['transfer'].Log '^DP-TRANSFER writeSeconds') 'mbps'
+$cppThroughput = Field (Read-Marker $cppRun['transfer'].Log '^DP-TRANSFER-SUMMARY') 'mbpsMedian'
+$rustThroughput = Field (Read-Marker $rustRun['transfer'].Log '^DP-TRANSFER-SUMMARY') 'mbpsMedian'
 $cppTransferCpu = $cppRun['transfer'].CpuSeconds
 $rustTransferCpu = $rustRun['transfer'].CpuSeconds
-$cppCpuPerMb = if ($cppTransferCpu -and $cppTransferCpu -gt 0) { [math]::Round($cppTransferCpu / 10.0, 4) } else { 0 }
-$rustCpuPerMb = [math]::Round($rustTransferCpu / 10.0, 4)
-Write-Output ('throughput cpp=' + $cppThroughput + ' MB/s rust=' + $rustThroughput + ' MB/s')
-Write-Output ('wudf cpu cpp=' + $cppTransferCpu + 's rust=' + $rustTransferCpu + 's (per 10 MB)')
+$cppCpuPerMb = if ($cppTransferCpu -and $cppTransferCpu -gt 0) { [math]::Round($cppTransferCpu / 30.0, 4) } else { 0 }
+$rustCpuPerMb = [math]::Round($rustTransferCpu / 30.0, 4)
+Write-Output ('throughput cpp=' + $cppThroughput + ' MB/s rust=' + $rustThroughput + ' MB/s (median of 3 x 10 MB round trips)')
+Write-Output ('wudf cpu cpp=' + $cppTransferCpu + 's rust=' + $rustTransferCpu + 's (per 3 x 10 MB)')
 $throughputRatio = 0.0
 if ($cppThroughput -and $rustThroughput -and [double]$cppThroughput -gt 0) {
     $throughputRatio = [math]::Round([double]$rustThroughput / [double]$cppThroughput, 3)
@@ -380,6 +384,18 @@ $rustReport = Verdict $rustRun['report'].Log
 $rustAllPass = ($rustTimeouts -eq 'VERDICT=PASS') -and ($rustTransfer -eq 'VERDICT=PASS') -and
                ($rustCancel -eq 'VERDICT=PASS') -and ($rustReport -eq 'VERDICT=PASS')
 Write-Output ('M5-SCENARIOS ' + $(if ($rustAllPass) { 'PASS' } else { 'FAIL' }) + ' rust only')
+
+# The baseline phase is the control for "this DoD is measurable at all": a Rust shortfall next
+# to a baseline shortfall is a harness defect, and the round 1 handoff proved how easy it is to
+# claim "the baseline meets the numbers" from a log that says otherwise. It is a gate now.
+$cppAllPass = $false
+if ($cppRun) {
+    $cppAllPass = ((Verdict $cppRun['timeouts'].Log) -eq 'VERDICT=PASS') -and
+                  ((Verdict $cppRun['transfer'].Log) -eq 'VERDICT=PASS') -and
+                  ((Verdict $cppRun['cancel'].Log) -eq 'VERDICT=PASS') -and
+                  ((Verdict $cppRun['report'].Log) -eq 'VERDICT=PASS')
+}
+Write-Output ('M5-SCENARIOS-CPP ' + $(if ($cppAllPass) { 'PASS' } else { 'FAIL' }) + ' baseline only (B1/B2/B3/B5 + the 10 MB round trip)')
 
 Step 'uninstall the rust package'
 if ($published) {
@@ -410,7 +426,7 @@ if (Test-Path $cppInf) {
 }
 
 Step 'verdict'
-$ok = ($addRc -eq 0) -and $started -and $isRust -and $rustAllPass -and $parityOk -and $restoredOk -and
-      ($throughputRatio -ge 0.95) -and $cpuOk -and ($cppControl -eq 0) -and ($rustControl -eq 0)
+$ok = ($addRc -eq 0) -and $started -and $isRust -and $rustAllPass -and $cppAllPass -and $parityOk -and $restoredOk -and
+      ($throughputRatio -ge 0.95) -and $cpuOk -and $controlOk
 if ($ok) { Write-Output 'VERDICT=PASS' } else { Write-Output 'VERDICT=FAIL' }
 Step 'done'

@@ -63,6 +63,19 @@ pub unsafe fn set_event(event: HANDLE) -> bool {
     unsafe { SetEvent(event) != 0 }
 }
 
+/// `ResetEvent`.
+///
+/// The counterpart of [`set_event`], and the one the read path needs before a thread is
+/// created: a manual-reset terminate latch stays signalled after the teardown that set it
+/// until someone clears it.
+///
+/// # Safety
+/// `event` must be a live event handle created by [`create_event`].
+pub unsafe fn reset_event(event: HANDLE) -> bool {
+    // SAFETY: the caller guarantees a live event handle.
+    unsafe { ResetEvent(event) != 0 }
+}
+
 /// `CloseHandle`.
 ///
 /// # Safety
@@ -81,6 +94,7 @@ unsafe extern "system" {
         name: *const u16,
     ) -> HANDLE;
     fn SetEvent(event: HANDLE) -> BOOL;
+    fn ResetEvent(event: HANDLE) -> BOOL;
     fn CloseHandle(object: HANDLE) -> BOOL;
 }
 

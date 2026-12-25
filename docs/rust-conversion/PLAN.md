@@ -633,42 +633,55 @@ next milestone does not have to rediscover it.
 9. **`ConfigureService` still answers `STATUS_UNSUCCESSFUL`**, as at M4 — M6 owns the listener.
    B7 (`CONFIGURE` to an unreachable endpoint) is measured by the probe as `STATUS_UNSUCCESSFUL`,
    which is what a failed `connect` maps to.
-10. **Review round 1: the harness was the M5 failure, and fixing it exposed a real one in the driver.**
-   The first DUT run (deviation 10 as originally written) had every read answer
-   `STATUS_INVALID_PARAMETER` (0xc000000d) in ~0 ms and every write complete with 0 bytes on **both**
-   builds. Round 1 fixed the harness and added a positive control, and the picture is now different in
-   the way that matters:
+10. **Review round 2: the reader thread was the defect, three more harness defects were found, and the
+   data path now measures green — except the throughput bullet.** Round 1 ended with "the baseline
+   meets the DoD numbers and the Rust read path is dead". Round 2 replaced both halves with measurements.
 
-   * **The harness was broken, and it is fixed.** `NtReadFile`/`NtWriteFile` reject a NULL
-     `ByteOffset` with `STATUS_INVALID_PARAMETER` **before the request reaches any driver** on a
-     handle opened with `FILE_FLAG_OVERLAPPED`; the probe passed one. Reproduced on the dev host
-     against a real serial port and NUL (`docs/w11test-baseline/2026-12-25/m5/harness-byteoffset-bisect.log`):
-     same call, same handle, `offset=0` instead of NULL, and the write goes `STATUS_PENDING` →
-     `information=4`. `datapath.rs` now gives every request its own `Completion` (boxed
-     `IO_STATUS_BLOCK`, own auto-reset event, own live `ByteOffset`), which is also what the review
-     asked for independently of the offset defect.
-   * **`probe-read.exe` is now the payload's positive control**, run first in each phase
-     (`stage-m5.sh` stages the build, `payload-m5.ps1` prints `M5-CONTROL`/`M5-CONTROL-PARITY` and
-     fails the verdict without it). On the C++ baseline it is 5/5, exit 0.
-   * **With the harness fixed, the C++ baseline meets the DoD numbers exactly**
-     (`docs/w11test-baseline/2026-12-25/m5/dut-run-m5-3.log`): B1 `STATUS_TIMEOUT` in 1502 ms
-     (3 × 500 ms), B2 `STATUS_SUCCESS` with the 8 bytes after 599 ms, B3 `STATUS_CANCELLED` with
-     8 bytes after 399 ms, B5 1000/1000 cancels, `readDequeue=1303`, `sockRecvData=1126`.
-   * **The Rust build's read path is dead, and it is the driver, not the harness.** In the same boot,
-     same probe, same peer: the positive control connects (the driver dials and the listener accepts)
-     and every read never completes; `datapath` reads all return `STATUS_PENDING` for the full 10 s
-     wait; `REPORT` ends with `readDequeue=0 sockRecvData=0 waitTimeouts=0 peerDisconnects=0
-     transportState=2` while `readQueueEvents` climbs one per parked read. Writes work
-     (`bytesWritten=4583471`), cancels work (1000/1000 `STATUS_CANCELLED` through
-     `EvtIoCanceledOnQueue`), IOCTLs work, and `CONFIGURE` reaches `CLIENT_UP` — so the socket is up,
-     the requests are parked in the read queue, the queue-ready notification fires, and **the reader
-     thread never dequeues one**. Either the thread is not running or it is not being woken; the
-     counters cannot tell those apart and that is the next measurement (R-26's debugger attach, or
-     `IOCTL_HTSVSP_SET_LOGLEVEL` plus an `OutputDebugString` capture).
-   * **Consequences.** DoD bullets 1–3 and §7.4's numbers are **unverified on the Rust build** — that
-     is now a measured statement, not a harness excuse. `M5-G6-THROUGHPUT` fails for the same reason
-     (reads never return, so the round trip cannot complete). M5 is **not** done, and the next cycle
-     is a driver-defect fix inside M5, not a new milestone.
+   * **Root cause of the dead read path: the terminate latch was never cleared.** `stop` sets
+     `TerminateThread` *and* signals the manual-reset `ThreadEvent`, and `configure` — which calls
+     `stop` first — cleared the flag and re-armed only the *socket* event. The thread it created then
+     found slot 1 already signalled on its first `WSAWaitForMultipleEvents`, took the terminate branch
+     and exited: socket up, reads parked (`readQueueEvents` climbing), nobody dequeuing
+     (`readDequeue=0`). The C++ records exactly this as F8 and its `resetThreadState` clears both
+     (`network.cpp:80-94`, "clear both before each start"); the port had half of it. Fixed by
+     `network/client.rs::reset_thread_state` (latch, flag and socket event) plus
+     `htsvsp_wdf::win32::reset_event`.
+   * **That fix is a controlled A/B, one variable, same harness and boot recipe:** driver `1.0.0.87`
+     (`dut-run-m5-3.log`) — control 5/5 fail, every read `STATUS_PENDING` for 10 s, `readDequeue=0`;
+     driver `1.0.0.88` (`dut-run-m5-4-driver-fix.log`) — control 5/5 pass, `readDequeue=1197`,
+     `bytesRead=4583489`, B1/B2/B3 within 2 ms of the baseline.
+   * **The 10 MB abort was the harness's shape, not the read timer.** Writing all 10 MB before reading
+     aborts at 4 583 424 bytes on *both* builds; `REPORT` shows `bytesWritten=4583471` for a 10 MB
+     write, because `WinSockSend` is best-effort on the socket `WSAEventSelect` made non-blocking — a
+     writer 10 MB ahead of the reader fills the buffers, meets `WSAEWOULDBLOCK` and drops the rest. The
+     2 s total timer only named the stall. One chunk in flight (write 4 KB, read its echo) makes the
+     round trip byte-identical on both builds.
+   * **Self-checks that "passed" on a dead read path are gone.** `b2_after_the_interval` /
+     `b3_after_the_total_timer` passed on any slow read; both now require the status, the byte count and
+     an upper bound. `b5_no_request_was_lost` (`drains + waits + cancelled >= cancelled`) was
+     unfalsifiable; it is `b5_reader_thread_served_the_cancel_loop` (`dequeued > 0`, no drains, nothing
+     un-cancelled — 87/1000 dequeues on Rust, because the framework completes a cancel that arrives
+     while the read is still queued). `b5_path_recovers` now sets the interval timer: with no timers a
+     partial read is the B1 case and the reference answers `STATUS_TIMEOUT` with information 0 by design
+     (`network.cpp:826-829`).
+   * **Three measurement defects the transcript exposed:** `REPORT` counters are cumulative for the
+     devnode, so every comparison is a **delta** (absolute equality read as "10485795 of 10485760" and
+     looked like a dropped write); the throughput sample is a median of 3; `stage-m5.sh` now stages the
+     probe the framework build produced (`rust/target/<triple>/release/`) — it had been shipping the
+     previous round's binary from `rust/target/release/`, visible in the transcript as CHECK text the
+     source no longer contained.
+   * **Measured on `1.0.0.88` (`dut-run-m5-5.log`), C++ / Rust:** control 5/5 and 5/5; B1
+     `STATUS_TIMEOUT` 1500/1502 ms; B2 `STATUS_SUCCESS` 8 bytes 601/602 ms; B3 `STATUS_CANCELLED`
+     8 bytes 399/401 ms; B5 1000/1000 `STATUS_CANCELLED`; 10 MB round trip byte-identical on both,
+     `REPORT` deltas exactly 3 × 10 485 760.
+   * **Open: the §7.4 throughput bullet.** The same runs measure 7.312 MB/s (C++) vs 6.463 MB/s (Rust)
+     median over three 10 MB round trips — a ratio of **0.884 against a 0.95 bar**, so G6 fails and M5
+     is not certifiable. WUDFHost CPU is 0.0375 vs 0.0219 s/MB, i.e. the Rust path is slower but
+     cheaper, which is the signature of per-request latency rather than wasted work. §7.4's instrument
+     is a pipelined file push, which is not on the DUT; a windowed (8 × 4 KB in flight) variant was
+     tried this round and produced byte mismatches on both builds — it measured something real but not
+     yet understood, so it was reverted rather than committed. The next cycle owns this bullet: build a
+     correct pipelined instrument, or profile the per-request path and close the 12 %.
 
 
 ### M6 — Server mode, shutdown and teardown

@@ -1,0 +1,353 @@
+
+=== environment ===
+time=2026-12-25T10:24:30.5147497-05:00
+host=W11TEST identity=NT AUTHORITY\SYSTEM
+os=Microsoft Windows 11 Enterprise build=22631
+
+=== inputs under test ===
+htsvsp.cat                    8110 bytes  sha256=62b0e8baccbf4e242d296c00aaa0f93ac71ddec1318b5e28fcf20f11171db5d5
+htsvsp.dll                  302080 bytes  sha256=481d7571f0bcb2a5bc7c60a4264dfc122a058ffb20069627bb926c0046cbd38d
+htsvsp.inf                    6278 bytes  sha256=a7b6ba793d95ffc055422498c3f996722fa9ba32ce33963782a9c6b85859024a
+vspControl.exe              475136 bytes  sha256=4fd0a4ba04fbe1b5b9661749e83d699cbd4faff8aa6fb7d89153ea58d5f28fda
+WDRLocalTestCert.cer           809 bytes  sha256=0778aed026878d4780f80a0dcca3efd7f8157334a7d7068562ad281a82131bfc
+cpp-cancel.log                 864 bytes  sha256=cf36cff2f56d171f74676efbed96d752e0ff02d9351c1404c094a12662e6a1cd
+cpp-probe-read.log            6494 bytes  sha256=a188c0f402201a7fc6dcd66d62570f9f88b716934d0e8c94c444861df0feed3b
+cpp-report.log                 498 bytes  sha256=c7136b6d493bf117aabc835adbc0fa302d27274dc89b3c341d971bb650b658db
+cpp-timeouts.log              1452 bytes  sha256=fe05ba99ccdd4fcb26846dc8dbf64c45e62b10c3833ccb57819e9c243bd8d5fd
+cpp-transfer.log              1396 bytes  sha256=01ab1d41e2d557bcf60918b4d60bcb50c9f8f3f6bf2aa7f0dcb4e11810fb448b
+devcon.exe                  120376 bytes  sha256=a2f47f0800e328b6503420c13a3852e38324b419012710f36463ed3e5bed4a35
+echo.err.log                     0 bytes  sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+echo.log                       154 bytes  sha256=abc613e892f776d94247a55b46f32d46f07f706e98d530f605f49be64f384300
+htsvsp-probe.exe            438784 bytes  sha256=9fce1380e6ebcaecd93bc1578423c694e15b26c3b2f867e2cf454fd6086acfc2
+probe-read.exe              148480 bytes  sha256=fb1e81af4b4fb05fa7d9f25f6f4486371efe11cc901b1d19ddb51340a7f29273
+rust-cancel.log                860 bytes  sha256=8772cc4907ae6e26d93fa528a0ef49f02b4e45dd0350d7eb7f54bfe26d59c74d
+rust-probe-read.log           6494 bytes  sha256=10d04f23eac4c4d85657d36861603d51a3acfa366b34e0b5354a1b3e78259409
+rust-report.log                498 bytes  sha256=84f3d6dd54018f706a24d37d6694e424b1098f11ebcf6715940a742400e0e397
+rust-timeouts.log             1452 bytes  sha256=e1a830cf30e641057605f73339950a9884a9db9cf32f94d2b0ba537294a93c33
+rust-transfer.log             1396 bytes  sha256=9ab2533e812202a546c2e693c975f0c2d4f02ec9e48252645033684c513f94e9
+staged rust dll sha256=481d7571f0bcb2a5bc7c60a4264dfc122a058ffb20069627bb926c0046cbd38d
+baseline cpp dll sha256=777957de8fb952e9a26341cfd36cea67485a8cf370955a73e0c486dc633d025d
+staged inf DriverVer = 12/25/2026,1.0.0.88
+
+=== trust WDRLocalTestCert ===
+imported into LocalMachine\Root
+imported into LocalMachine\TrustedPublisher
+
+=== phase 1: the C++ baseline on this workload ===
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem12.inf
+
+
+WUDFHost pid 6160 maps c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_2a7497561546f05a\htsvsp.dll
+  version=1.0.0.84-35bf7c9 sha256=777957de8fb952e9a26341cfd36cea67485a8cf370955a73e0c486dc633d025d
+bound driver before: oem12.inf loaded=777957de8fb952e9a26341cfd36cea67485a8cf370955a73e0c486dc633d025d
+echo peer pid=7536 listening=True port=19100
+M5-PEER PASS listening on 19100
+port=COM3
+control cpp: C:\ProgramData\hermes-lc\m5\probe-read.exe \\.\COM3 19200
+probe-read: com=\\.\COM3 port=19200
+listening on 127.0.0.1:19200
+opened \\.\COM3 handle=00000000000000E8
+SetupComm ret=1 err=0
+SetCommState ret=1 err=0
+SetCommTimeouts(zero) ret=1 err=87
+driver configured as client -> 127.0.0.1:19200
+accepted driver connection
+WriteFile ret=0 err=997 (997 = pending, expected on an overlapped handle)
+WriteFile completed transferred=19
+REPORT after-write: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=0 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+--- SCEN A-exact-len: ask=19 wait=5000ms peer=yes ---
+REPORT before: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=0 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN A-exact-len: ReadFile ret=0 err=997
+  peer sent 19 bytes
+SCEN A-exact-len: waitEvent=0 goResult=1 got=19 goErr=0
+SCEN A-exact-len: buffer='PROBE-DOWN-A-123456'
+REPORT after: wr=19 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN A-exact-len: OK (completed, got 19)
+--- SCEN B-exact-len-again: ask=12 wait=5000ms peer=yes ---
+REPORT before: wr=19 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN B-exact-len-again: ReadFile ret=0 err=997
+  peer sent 12 bytes
+SCEN B-exact-len-again: waitEvent=0 goResult=1 got=12 goErr=0
+SCEN B-exact-len-again: buffer='PROBE-DOWN-B'
+REPORT after: wr=19 rd=31 sockEv=2 rdSockEv=2 recvData=2 qEv=2 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN B-exact-len-again: OK (completed, got 12)
+SetCommTimeouts(whats-present) ret=1 err=0
+--- SCEN C-whats-present: ask=64 wait=5000ms peer=yes ---
+REPORT before: wr=19 rd=31 sockEv=2 rdSockEv=2 recvData=2 qEv=2 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN C-whats-present: ReadFile ret=0 err=997
+  peer sent 5 bytes
+SCEN C-whats-present: waitEvent=0 goResult=1 got=5 goErr=0
+SCEN C-whats-present: buffer='01234'
+REPORT after: wr=19 rd=36 sockEv=3 rdSockEv=3 recvData=3 qEv=3 dequeued=3 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN C-whats-present: OK (completed, got 5)
+SetCommTimeouts(total-timer) ret=1 err=0
+--- SCEN D-total-timer: ask=64 wait=4000ms peer=no ---
+REPORT before: wr=19 rd=36 sockEv=3 rdSockEv=3 recvData=3 qEv=3 dequeued=3 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN D-total-timer: ReadFile ret=0 err=997
+SCEN D-total-timer: waitEvent=0 goResult=0 got=0 goErr=995
+SCEN D-total-timer: buffer=''
+REPORT after: wr=19 rd=36 sockEv=3 rdSockEv=3 recvData=3 qEv=4 dequeued=4 waitTo=0 intEv=0 totEv=1 units=3 trace=0
+SCEN D-total-timer: OK (completed, got 0)
+SetCommTimeouts(interval) ret=1 err=995
+--- SCEN E-interval: ask=64 wait=5000ms peer=yes ---
+REPORT before: wr=19 rd=36 sockEv=3 rdSockEv=3 recvData=3 qEv=4 dequeued=4 waitTo=0 intEv=0 totEv=1 units=3 trace=0
+SCEN E-interval: ReadFile ret=0 err=997
+  peer sent 1 bytes
+SCEN E-interval: waitEvent=0 goResult=1 got=1 goErr=0
+SCEN E-interval: buffer='Z'
+REPORT after: wr=19 rd=37 sockEv=4 rdSockEv=4 recvData=4 qEv=5 dequeued=5 waitTo=0 intEv=3 totEv=1 units=3 trace=0
+SCEN E-interval: OK (completed, got 1)
+REPORT final: wr=19 rd=37 sockEv=4 rdSockEv=4 recvData=4 qEv=5 dequeued=5 waitTo=0 intEv=3 totEv=1 units=3 trace=0
+probe-read: scenarios run=5 failures=0
+M5-CONTROL cpp PASS exit=0 (0 = every read pattern worked)
+DP-B1 status=0x102 bytes=0 elapsedMs=1500
+CHECK b1_no_timeouts_status_timeout PASS status 0x102, 0 bytes
+CHECK b1_about_1_5_seconds PASS 1500 ms (3 x 500 ms)
+DP-B2 status=0x0 bytes=8 elapsedMs=601
+CHECK b2_interval_timer_partial_read PASS status 0x0, 8 bytes of 8
+CHECK b2_after_the_interval PASS 601 ms (interval 300 ms, bounded above by 2 s)
+DP-B3 status=0xc0000120 bytes=8 elapsedMs=399
+CHECK b3_total_timer_cancelled_with_bytes PASS status 0xc0000120, 8 bytes of 8
+CHECK b3_after_the_total_timer PASS 399 ms (total timer 400 ms, bounded above by 2 s)
+DP-B3-RECOVER status=0xc0000120 bytes=0 elapsedMs=201
+CHECK b3_path_recovers PASS status 0xc0000120, 0 bytes, 201 ms
+DATAPATH passed=7 failed=0
+VERDICT=PASS
+SCENARIO cpp timeouts exit=0 wudfCpuSec=0
+DP-TRANSFER run=1 bytes=10485760 written=10485760 received=10485760 identical=true mismatches=0 firstMismatch=None
+DP-TRANSFER run=1 roundTripSeconds=1.425 mbps=7.016 chunk=4096
+DP-TRANSFER run=2 bytes=10485760 written=10485760 received=10485760 identical=true mismatches=0 firstMismatch=None
+DP-TRANSFER run=2 roundTripSeconds=1.368 mbps=7.312 chunk=4096
+DP-TRANSFER run=3 bytes=10485760 written=10485760 received=10485760 identical=true mismatches=0 firstMismatch=None
+DP-TRANSFER run=3 roundTripSeconds=1.335 mbps=7.490 chunk=4096
+DP-TRANSFER-SUMMARY runs=3 mbpsMin=7.016 mbpsMedian=7.312 mbpsMax=7.490
+CHECK transfer_byte_identical PASS 0 mismatching byte(s) over 3 run(s), 31457280 of 31457280 bytes back
+DP-TRANSFER-REPORT bytesWritten=31457280 bytesRead=31457280 (delta over 3 run(s); tool wrote 31457280, read 31457280)
+CHECK transfer_report_matches_the_tool PASS driver wrote 31457280 / read 31457280 (tool 31457280 / 31457280)
+CHECK transfer_no_write_was_dropped PASS driver accepted 31457280 of 31457280 bytes
+DATAPATH passed=3 failed=0
+VERDICT=PASS
+SCENARIO cpp transfer exit=0 wudfCpuSec=1.125
+DP-B5 iterations=1000 cancelled=1000 timeouts=0 other=0
+CHECK b5_every_cancel_completed_status_cancelled PASS 1000 cancelled, 0 timed out first, 0 other
+DP-B5-REPORT queueDrains=0 waitTimeouts=0 dequeued=128 cancelled=1000
+CHECK b5_reader_thread_served_the_cancel_loop PASS dequeued 128 of 1000 iteration(s) (the rest were completed while still queued), 0 drain(s), 0 other
+CHECK b5_path_recovers PASS status 0x0, 12 bytes of 12
+DATAPATH passed=3 failed=0
+VERDICT=PASS
+SCENARIO cpp cancel exit=0 wudfCpuSec=0.109
+DP-REPORT bytesRead=31457345 bytesWritten=31457327 readDequeue=7818 sockRecvData=7687 waitTimeouts=1 peerDisconnects=0 queueDrains=0 readsNoTransport=0 transportState=2
+CHECK report_ok PASS counters read
+DATAPATH passed=1 failed=0
+VERDICT=PASS
+SCENARIO cpp report exit=0 wudfCpuSec=0
+
+=== remove the pre-existing devnode and package (the versions tie, so one must go) ===
+Microsoft PnP Utility
+
+Removing device:          ROOT\PORTS\0000
+Device removed successfully.
+
+pnputil /remove-device exit=0
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver oem12.inf exit=0
+
+=== install the rust package ===
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m5\rust\htsvsp.inf.
+Drivers installed successfully.
+
+devcon install exit=0
+published name: oem12.inf
+M5-INSTALL PASS devcon exit=0
+
+=== verify: Started, and the module that answers is the staged DLL ===
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem12.inf
+
+
+M5-STARTED PASS status Started=True
+WUDFHost pid 5832 maps c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_a40e067193b084d3\htsvsp.dll
+  version=1.0.0.88-47ccf8f sha256=481d7571f0bcb2a5bc7c60a4264dfc122a058ffb20069627bb926c0046cbd38d
+M5-HOSTLOAD PASS loaded is the staged rust dll=True (staged 481d7571f0bc loaded 481d7571f0bc)
+
+=== phase 2: the Rust build on the same workload ===
+echo peer pid=7180 listening=True port=19100
+control rust: C:\ProgramData\hermes-lc\m5\probe-read.exe \\.\COM3 19200
+probe-read: com=\\.\COM3 port=19200
+listening on 127.0.0.1:19200
+opened \\.\COM3 handle=00000000000000E4
+SetupComm ret=1 err=0
+SetCommState ret=1 err=0
+SetCommTimeouts(zero) ret=1 err=87
+driver configured as client -> 127.0.0.1:19200
+accepted driver connection
+WriteFile ret=0 err=997 (997 = pending, expected on an overlapped handle)
+WriteFile completed transferred=19
+REPORT after-write: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=0 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+--- SCEN A-exact-len: ask=19 wait=5000ms peer=yes ---
+REPORT before: wr=19 rd=0 sockEv=0 rdSockEv=0 recvData=0 qEv=0 dequeued=0 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN A-exact-len: ReadFile ret=0 err=997
+  peer sent 19 bytes
+SCEN A-exact-len: waitEvent=0 goResult=1 got=19 goErr=0
+SCEN A-exact-len: buffer='PROBE-DOWN-A-123456'
+REPORT after: wr=19 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN A-exact-len: OK (completed, got 19)
+--- SCEN B-exact-len-again: ask=12 wait=5000ms peer=yes ---
+REPORT before: wr=19 rd=19 sockEv=1 rdSockEv=1 recvData=1 qEv=1 dequeued=1 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN B-exact-len-again: ReadFile ret=0 err=997
+  peer sent 12 bytes
+SCEN B-exact-len-again: waitEvent=0 goResult=1 got=12 goErr=0
+SCEN B-exact-len-again: buffer='PROBE-DOWN-B'
+REPORT after: wr=19 rd=31 sockEv=2 rdSockEv=2 recvData=2 qEv=2 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN B-exact-len-again: OK (completed, got 12)
+SetCommTimeouts(whats-present) ret=1 err=0
+--- SCEN C-whats-present: ask=64 wait=5000ms peer=yes ---
+REPORT before: wr=19 rd=31 sockEv=2 rdSockEv=2 recvData=2 qEv=2 dequeued=2 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN C-whats-present: ReadFile ret=0 err=997
+  peer sent 5 bytes
+SCEN C-whats-present: waitEvent=0 goResult=1 got=5 goErr=0
+SCEN C-whats-present: buffer='01234'
+REPORT after: wr=19 rd=36 sockEv=3 rdSockEv=3 recvData=3 qEv=3 dequeued=3 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN C-whats-present: OK (completed, got 5)
+SetCommTimeouts(total-timer) ret=1 err=0
+--- SCEN D-total-timer: ask=64 wait=4000ms peer=no ---
+REPORT before: wr=19 rd=36 sockEv=3 rdSockEv=3 recvData=3 qEv=3 dequeued=3 waitTo=0 intEv=0 totEv=0 units=3 trace=0
+SCEN D-total-timer: ReadFile ret=0 err=997
+SCEN D-total-timer: waitEvent=0 goResult=0 got=0 goErr=995
+SCEN D-total-timer: buffer=''
+REPORT after: wr=19 rd=36 sockEv=3 rdSockEv=3 recvData=3 qEv=4 dequeued=4 waitTo=0 intEv=0 totEv=1 units=3 trace=0
+SCEN D-total-timer: OK (completed, got 0)
+SetCommTimeouts(interval) ret=1 err=995
+--- SCEN E-interval: ask=64 wait=5000ms peer=yes ---
+REPORT before: wr=19 rd=36 sockEv=3 rdSockEv=3 recvData=3 qEv=4 dequeued=4 waitTo=0 intEv=0 totEv=1 units=3 trace=0
+SCEN E-interval: ReadFile ret=0 err=997
+  peer sent 1 bytes
+SCEN E-interval: waitEvent=0 goResult=1 got=1 goErr=0
+SCEN E-interval: buffer='Z'
+REPORT after: wr=19 rd=37 sockEv=4 rdSockEv=4 recvData=4 qEv=5 dequeued=5 waitTo=0 intEv=3 totEv=1 units=3 trace=0
+SCEN E-interval: OK (completed, got 1)
+REPORT final: wr=19 rd=37 sockEv=4 rdSockEv=4 recvData=4 qEv=5 dequeued=5 waitTo=0 intEv=3 totEv=1 units=3 trace=0
+probe-read: scenarios run=5 failures=0
+M5-CONTROL rust PASS exit=0 (0 = every read pattern worked)
+DP-B1 status=0x102 bytes=0 elapsedMs=1502
+CHECK b1_no_timeouts_status_timeout PASS status 0x102, 0 bytes
+CHECK b1_about_1_5_seconds PASS 1502 ms (3 x 500 ms)
+DP-B2 status=0x0 bytes=8 elapsedMs=602
+CHECK b2_interval_timer_partial_read PASS status 0x0, 8 bytes of 8
+CHECK b2_after_the_interval PASS 602 ms (interval 300 ms, bounded above by 2 s)
+DP-B3 status=0xc0000120 bytes=8 elapsedMs=401
+CHECK b3_total_timer_cancelled_with_bytes PASS status 0xc0000120, 8 bytes of 8
+CHECK b3_after_the_total_timer PASS 401 ms (total timer 400 ms, bounded above by 2 s)
+DP-B3-RECOVER status=0xc0000120 bytes=0 elapsedMs=201
+CHECK b3_path_recovers PASS status 0xc0000120, 0 bytes, 201 ms
+DATAPATH passed=7 failed=0
+VERDICT=PASS
+SCENARIO rust timeouts exit=0 wudfCpuSec=0
+DP-TRANSFER run=1 bytes=10485760 written=10485760 received=10485760 identical=true mismatches=0 firstMismatch=None
+DP-TRANSFER run=1 roundTripSeconds=1.547 mbps=6.463 chunk=4096
+DP-TRANSFER run=2 bytes=10485760 written=10485760 received=10485760 identical=true mismatches=0 firstMismatch=None
+DP-TRANSFER run=2 roundTripSeconds=1.605 mbps=6.230 chunk=4096
+DP-TRANSFER run=3 bytes=10485760 written=10485760 received=10485760 identical=true mismatches=0 firstMismatch=None
+DP-TRANSFER run=3 roundTripSeconds=1.543 mbps=6.483 chunk=4096
+DP-TRANSFER-SUMMARY runs=3 mbpsMin=6.230 mbpsMedian=6.463 mbpsMax=6.483
+CHECK transfer_byte_identical PASS 0 mismatching byte(s) over 3 run(s), 31457280 of 31457280 bytes back
+DP-TRANSFER-REPORT bytesWritten=31457280 bytesRead=31457280 (delta over 3 run(s); tool wrote 31457280, read 31457280)
+CHECK transfer_report_matches_the_tool PASS driver wrote 31457280 / read 31457280 (tool 31457280 / 31457280)
+CHECK transfer_no_write_was_dropped PASS driver accepted 31457280 of 31457280 bytes
+DATAPATH passed=3 failed=0
+VERDICT=PASS
+SCENARIO rust transfer exit=0 wudfCpuSec=0.656
+DP-B5 iterations=1000 cancelled=1000 timeouts=0 other=0
+CHECK b5_every_cancel_completed_status_cancelled PASS 1000 cancelled, 0 timed out first, 0 other
+DP-B5-REPORT queueDrains=0 waitTimeouts=0 dequeued=87 cancelled=1000
+CHECK b5_reader_thread_served_the_cancel_loop PASS dequeued 87 of 1000 iteration(s) (the rest were completed while still queued), 0 drain(s), 0 other
+CHECK b5_path_recovers PASS status 0x0, 12 bytes of 12
+DATAPATH passed=3 failed=0
+VERDICT=PASS
+SCENARIO rust cancel exit=0 wudfCpuSec=0.062
+DP-REPORT bytesRead=31457345 bytesWritten=31457327 readDequeue=7777 sockRecvData=7687 waitTimeouts=1 peerDisconnects=0 queueDrains=0 readsNoTransport=0 transportState=2
+CHECK report_ok PASS counters read
+DATAPATH passed=1 failed=0
+VERDICT=PASS
+SCENARIO rust report exit=0 wudfCpuSec=0
+
+=== positive control (probe-read) on both builds ===
+M5-CONTROL-PARITY PASS cppExit=0 rustExit=0 (0 = the known-good client moved bytes on that build)
+
+=== behavioural parity: B1, B2, B3, B5 on both builds ===
+M5-PARITY-B1 PASS cpp=0x102 rust=0x102  [cpp: DP-B1 status=0x102 bytes=0 elapsedMs=1500] [rust: DP-B1 status=0x102 bytes=0 elapsedMs=1502]
+M5-PARITY-B2 PASS cpp=0x0 rust=0x0  [cpp: DP-B2 status=0x0 bytes=8 elapsedMs=601] [rust: DP-B2 status=0x0 bytes=8 elapsedMs=602]
+M5-PARITY-B3 PASS cpp=0xc0000120 rust=0xc0000120  [cpp: DP-B3 status=0xc0000120 bytes=8 elapsedMs=399] [rust: DP-B3 status=0xc0000120 bytes=8 elapsedMs=401]
+M5-PARITY-B5 PASS cpp=1000 rust=1000  [cpp: DP-B5 iterations=1000 cancelled=1000 timeouts=0 other=0] [rust: DP-B5 iterations=1000 cancelled=1000 timeouts=0 other=0]
+
+=== throughput and CPU (G6) ===
+throughput cpp=7.312 MB/s rust=6.463 MB/s (median of 3 x 10 MB round trips)
+wudf cpu cpp=1.125s rust=0.656s (per 3 x 10 MB)
+M5-G6-THROUGHPUT FAIL ratio=0.884 (bar 0.95)
+M5-G6-CPU PASS cppPerMb=0.0375 rustPerMb=0.0219 (bar 1.25x; a 0 baseline means WUDFHost was not visible)
+
+=== the four scenario verdicts, both phases ===
+cpp timeouts: VERDICT=PASS
+cpp transfer: VERDICT=PASS
+cpp cancel: VERDICT=PASS
+cpp report: VERDICT=PASS
+rust timeouts: VERDICT=PASS
+rust transfer: VERDICT=PASS
+rust cancel: VERDICT=PASS
+rust report: VERDICT=PASS
+M5-SCENARIOS PASS rust only
+M5-SCENARIOS-CPP PASS baseline only (B1/B2/B3/B5 + the 10 MB round trip)
+
+=== uninstall the rust package ===
+ROOT\PORTS\0000                                             : Removed
+1 device(s) were removed.
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver exit=0
+
+=== restore the C++ baseline package ===
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m5\cpp\htsvsp.inf.
+Drivers installed successfully.
+
+devcon install (cpp) exit=0
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem12.inf
+
+
+WUDFHost pid 7444 maps c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_2a7497561546f05a\htsvsp.dll
+  version=1.0.0.84-35bf7c9 sha256=777957de8fb952e9a26341cfd36cea67485a8cf370955a73e0c486dc633d025d
+M5-RESTORE PASS started=True cpp module restored=True
+
+=== verdict ===
+VERDICT=FAIL
+
+=== done ===

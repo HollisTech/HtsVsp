@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stage the M5 payload's inputs on the DUT over SMB: the Rust package the framework built
-# (build.ps1 -buildSystem cargo -platforms x64 -buildNumber 87), the probe (now with the
+# (build.ps1 -buildSystem cargo -platforms x64 -buildNumber 88), the probe (with the
 # `datapath` harness), vspControl.exe (the echo peer), devcon.exe, probe-read.exe (the
 # positive control: the client that is known to move bytes on this driver) and the C++
 # baseline package for phase 1 and the restore step.
@@ -17,7 +17,17 @@ cp "$ROOT/bin/Release/x64/htsvsp/htsvsp.dll" \
    "$ROOT/bin/Release/x64/htsvsp/WDRLocalTestCert.cer" \
    "$ROOT/bin/Release/x64/vspControl.exe" \
    "$BASE/rust/"
-cp "$ROOT/rust/target/release/htsvsp-probe.exe" "$BASE/"
+# The framework build drives cargo with an explicit target triple, so its artefacts land under
+# rust/target/<triple>/release/; a bare `cargo build --release` puts them in rust/target/release/.
+# Staging read only the latter and shipped a probe one review round old — visible in the
+# transcript as CHECK text the source no longer contains. Prefer the triple directory: it is the
+# build the package beside it came from.
+PROBE="$ROOT/rust/target/x86_64-pc-windows-msvc/release/htsvsp-probe.exe"
+if [ ! -f "$PROBE" ]; then
+  PROBE="$ROOT/rust/target/release/htsvsp-probe.exe"
+  echo "WARNING: no triple-qualified probe; staging $PROBE (a bare cargo build)" >&2
+fi
+cp "$PROBE" "$BASE/"
 cp "$DEVCON" "$BASE/devcon.exe"
 # The positive control is a *build artefact*, not a source file the payload compiles: a run
 # whose control is missing must say so rather than silently measure nothing.

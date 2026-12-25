@@ -300,10 +300,7 @@ pub unsafe fn configure(device: &mut DeviceContext, config: &HTS_VSP_CONFIG) -> 
     // `resetThreadState`: a thread created after a previous teardown must not exit on its
     // first loop test (F8's own trap, `network.cpp:88-94`).
     // SAFETY: as above.
-    unsafe {
-        (*path).terminate.store(false, Ordering::SeqCst);
-        win32::wsa_reset_event(device.client_socket_event());
-    }
+    unsafe { reset_thread_state(device, path) };
 
     // SAFETY: the device handle is live for as long as the thread uses it — teardown joins
     // the thread before the device context is freed.
@@ -318,6 +315,39 @@ pub unsafe fn configure(device: &mut DeviceContext, config: &HTS_VSP_CONFIG) -> 
             device.set_transport_state(HTS_VSP_TRANSPORT_NONE);
             STATUS_UNSUCCESSFUL
         }
+    }
+}
+
+/// `resetThreadState` (`network.cpp:88-94`): clear what teardown leaves set, before a thread
+/// is created.
+///
+/// `stop` sets `TerminateThread` **and** signals the manual-reset `ThreadEvent`, and neither
+/// is cleared by the teardown itself. The first M5 DUT run cleared only the flag and re-armed
+/// only the socket event, so the thread `configure` created next saw slot 1 already signalled
+/// on its first `WSAWaitForMultipleEvents`, took the terminate branch and exited — leaving a
+/// live socket, requests parked in the read queue and nobody to dequeue them
+/// (`readDequeue=0` with `readQueueEvents` climbing, `transportState=2`, writes still working).
+/// The C++ records the same trap as F8 and clears both; so does this.
+///
+/// # Safety
+/// `device` must be a live device context and `path` its read path; no reader thread may be
+/// running.
+unsafe fn reset_thread_state(device: &DeviceContext, path: *mut ReadPath) {
+    // SAFETY: the caller's contract; the read path is device lifetime.
+    unsafe { (*path).terminate.store(false, Ordering::SeqCst) };
+
+    let terminate = device.thread_event();
+    if !terminate.is_null() {
+        // SAFETY: created in `create_thread_primitives`, closed only in
+        // `evt_device_cleanup`.
+        unsafe { win32::reset_event(terminate) };
+    }
+
+    let socket_event = device.client_socket_event();
+    if !socket_event.is_null() {
+        // SAFETY: as above; a stale signal from the previous connection would be read as an
+        // event on this one.
+        unsafe { win32::wsa_reset_event(socket_event) };
     }
 }
 
