@@ -633,6 +633,21 @@ next milestone does not have to rediscover it.
 9. **`ConfigureService` still answers `STATUS_UNSUCCESSFUL`**, as at M4 — M6 owns the listener.
    B7 (`CONFIGURE` to an unreachable endpoint) is measured by the probe as `STATUS_UNSUCCESSFUL`,
    which is what a failed `connect` maps to.
+10. **The DoD is NOT met: the DUT data-path run fails, identically on the C++ baseline.** The
+   build, unit-test, lint and install gates are green (framework build status 0, staged DLL
+   `2a53a217…`, DUT loads it by sha256 as `1.0.0.87-d9a1e0e`), but the harness that is supposed to
+   assert bullets 1–3 answers `STATUS_INVALID_PARAMETER` (0xc000000d) to **every** read, in ~0 ms,
+   and completes every write with 0 bytes — on the Rust build **and** on the C++ baseline in the same
+   boot (`docs/w11test-baseline/2026-12-25/m5/dut-run-m5-2.log`, `M5-SCENARIOS FAIL`, `VERDICT=FAIL`).
+   The IOCTL path on the same handle works, and `CONFIGURE` reaches `transportState=2`
+   (`HTS_VSP_TRANSPORT_CLIENT_UP`) on both builds, so the port is configured and connected and the
+   divergence is in the probe's user-mode `NtReadFile`/`NtWriteFile` call, not in either driver.
+   Consequences: bullet 1's transfer comparison, bullets 2 and 3 (the timeout/cancel statuses and the
+   1,000-iteration cancel loop) and §7.4's throughput/CPU numbers are **unverified** — deviation 2's
+   claim that the probe "meets" bullet 1 is a claim about the harness design, not a measured result
+   until the harness is fixed. `M5-G6-THROUGHPUT` reports `ratio=0` for the same reason (no bytes
+   moved), not as a throughput shortfall. Fixing the probe and re-running the payload is the open
+   item before M5 can be called done, and it must be settled before M8's parity sign-off.
 
 ### M6 — Server mode, shutdown and teardown
 
