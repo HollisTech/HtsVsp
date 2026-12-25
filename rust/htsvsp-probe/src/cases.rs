@@ -62,7 +62,7 @@ pub struct Outcome {
     pub still_pending: bool,
 }
 
-fn bytes_of<T>(value: &T) -> &[u8] {
+pub(crate) fn bytes_of<T>(value: &T) -> &[u8] {
     // SAFETY: every caller passes one of the `#[repr(C)]` ABI structs (or a
     // scalar) that `htsvsp-abi` generated from the header; reading it as bytes is
     // exactly what `DeviceIoControl` does. `size_of::<T>()` bounds the slice and

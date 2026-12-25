@@ -586,6 +586,54 @@ records** (`parity-diff.txt`). The C++ baseline was reinstalled afterwards
 * `REPORT` counters are non-zero and consistent with the probe's own byte counts.
 * Perf: throughput ≥ threshold (§7.4); idle CPU measured with a pending read and compared with baseline.
 
+**What landed, and the deviations it carries.** Every item below is a decision with a reason, so the
+next milestone does not have to rediscover it.
+
+1. **The data path is `network/client.rs` plus the read half of `queue.rs`.** `ConfigureClient`,
+   `ConnectClientSocket`, `WinSockSend`, `ClientThread` (with its six-handle wait and the bounded
+   re-dial after a peer close, F8), the interval/total timer policy wired onto the two `WdfTimer`s
+   `DeviceConfigure` already created, `EvtIoRead`/`EvtIoWrite`/`EvtIoCanceledOnQueue` and
+   `EvtFileCleanup` (F9). Winsock lives in `htsvsp-wdf::win32` — the M1 spike's declaration set
+   promoted to the real layer, with the three rules it measured written down there.
+2. **DoD bullet 1 is met by the probe, not by `FileTransfer.exe`.** `FileTransfer.exe` is part of
+   the shipping application, not of this repository, and is not on the DUT. The probe's new
+   `datapath transfer` subcommand writes 10 MB through the port in 4096-byte writes, reads it back
+   through the echo peer and compares **every byte** — strictly stronger than a SHA-256 comparison,
+   and on the baseline's own access pattern (§7.4: "any Rust comparison must use the same
+   4096-byte read size"). The peer is `vspControl.exe --echoservice <port>`, the shipping control
+   utility, so no new test transport is invented.
+3. **`htsvsp-probe` gained a `datapath` subcommand rather than a second binary.** The plan says the
+   B-cases are "asserted by the probe"; the subcommand is dispatched before the parity matrix's
+   argument parsing, and no file the matrix reads was changed, so G5's transcript cannot move. The
+   matrix was re-run after the change to prove it.
+4. **The cancellation rule is ours, and it is stricter than the C++.** `EvtReadRequestCancel` only
+   signals; the reader thread is the single completer, through an atomic exchange of the
+   current-request slot. The C++ ignores the status `WdfRequestUnmarkCancelable` returns and
+   completes anyway (`network.cpp:808-809`); the port honours `STATUS_CANCELLED` and lets the same
+   thread do the single completion. B5's 1,000 iterations are the evidence.
+5. **A write whose input memory cannot be retrieved is completed.** `EvtIoWrite`
+   (`queue.cpp:717-722`) returns without completing on `WdfRequestRetrieveInputMemory` failure,
+   which leaves the IRP pending for ever. The port completes it with the retrieval status. Not
+   reachable from a well-formed client — the framework does not dispatch zero-length writes — so
+   no observable behaviour changes.
+6. **The counts are atomics, not plain `INT64`s.** The reader thread and the queue callbacks bump
+   the same counters, so `HTS_VSP_REPORT`'s fields are `AtomicI64` and the ABI structure is built
+   at `IOCTL_HTSVSP_REPORT` time. The C++ races them and calls it acceptable; the same code in Rust
+   would be undefined behaviour.
+7. **The transport teardown is M5's, the shutdown protocol is M6's.** `client::stop` exists because
+   a transport that cannot be torn down cannot be reconfigured or unloaded: it stops the thread,
+   wakes a `recv` in progress with `shutdown(SD_BOTH)`, joins with a bound, closes the socket and
+   fails whatever was pending. No `TerminateThread` (fix #9). `WSACleanup` in the driver cleanup
+   callback, the accept loop, and the ten-install/uninstall cycle are M6's DoD and are not claimed
+   here.
+8. **The read-path primitives are device lifetime (F11).** `ThreadEvent`, `ClientSocketEvent`,
+   `ReadQueueEvent` and `CancelEvent` are created once in `EvtDeviceAdd` and closed once in
+   `EvtDeviceCleanup`; no teardown closes them. That is the C++ fix, and the reason a second
+   `CONFIGURE` no longer hands the thread a null handle.
+9. **`ConfigureService` still answers `STATUS_UNSUCCESSFUL`**, as at M4 — M6 owns the listener.
+   B7 (`CONFIGURE` to an unreachable endpoint) is measured by the probe as `STATUS_UNSUCCESSFUL`,
+   which is what a failed `connect` maps to.
+
 ### M6 — Server mode, shutdown and teardown
 
 **Changes.** `ServiceThread`/accept loop, one client at a time, `CloseNetwork`, and the shutdown protocol: stop flag → wake all events → join with timeout → stop timers → `WSACleanup` in the driver cleanup callback (fix #1). No `TerminateThread` (fix #9).

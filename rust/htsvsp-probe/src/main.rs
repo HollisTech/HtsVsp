@@ -16,6 +16,7 @@
 //! snapshot the run takes before its first case.
 
 mod cases;
+mod datapath;
 mod json;
 mod win32;
 
@@ -86,6 +87,19 @@ fn parse_args() -> Result<Options, String> {
 }
 
 fn main() -> ExitCode {
+    // `datapath` is the behavioural harness (PLAN.md §7.2 layer 3, M5). It is dispatched before
+    // the parity matrix's argument parsing so the matrix's transcript can never depend on it.
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    if arguments.first().map(String::as_str) == Some("datapath") {
+        return match datapath::run(&arguments[1..]) {
+            Ok(0) => ExitCode::SUCCESS,
+            Ok(_) => ExitCode::FAILURE,
+            Err(message) => {
+                eprintln!("htsvsp-probe datapath: {message}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {

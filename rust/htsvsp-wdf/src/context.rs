@@ -100,12 +100,32 @@ impl<T> ContextTypeInfo<T> {
     /// caller must not hold another `&mut T` to the same context.
     #[must_use]
     pub unsafe fn get<'a>(&self, object: WDFOBJECT) -> Option<&'a mut T> {
+        // SAFETY: the caller's contract.
+        unsafe { self.get_raw(object).as_mut() }
+    }
+
+    /// The context as a raw pointer, for the code that runs on a thread of its own.
+    ///
+    /// The read path's thread holds this across queue callbacks, where a `&mut` borrow
+    /// cannot be asserted: the queue callbacks lend `&mut T` for the duration of one
+    /// callback, and the thread is running at the same time. Every access through this
+    /// pointer is therefore a **place expression** (`(*ptr).field`), never a reference to
+    /// the whole context, and the fields the thread touches are either atomics or state
+    /// only that thread owns while it runs.
+    ///
+    /// # Safety
+    /// `object` must be live for as long as the pointer is used, and the caller must
+    /// respect the aliasing and data-race rules for every field it touches.
+    #[must_use]
+    pub unsafe fn get_raw(&self, object: WDFOBJECT) -> *mut T {
         // SAFETY: the caller guarantees the object carries this context type.
-        let raw = unsafe {
-            call_unsafe_wdf_function_binding!(WdfObjectGetTypedContextWorker, object, self.as_ptr())
-        } as *mut T;
-        // SAFETY: non-null means the framework found the context this type describes.
-        unsafe { raw.as_mut() }
+        unsafe {
+            (call_unsafe_wdf_function_binding!(
+                WdfObjectGetTypedContextWorker,
+                object,
+                self.as_ptr()
+            )) as *mut T
+        }
     }
 
     /// The size WDF will allocate, for the tests that pin the declaration to the struct.

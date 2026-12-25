@@ -1,0 +1,382 @@
+<#
+    M5 DUT payload (PLAN.md section 3, M5 - the data path, client mode).
+
+    Staged into the card's private guest namespace and started as NT AUTHORITY\SYSTEM by
+    scripts/dut-smoke/invoke-guest.sh.
+
+    Two phases, on the same workload, so the comparison means something:
+
+      1. the **C++ baseline** currently bound to the devnode runs `htsvsp-probe datapath
+         timeouts|transfer|cancel|report` - the behaviours B1/B2/B3/B5 and the throughput /
+         CPU figures on *this* boot, with *this* echo peer;
+      2. the **Rust package** is installed (the framework's 1.0.0.87 build) and the identical
+         four runs are repeated.
+
+    The peer is `vspControl.exe --echoservice <socket-port>`, so a byte written to the port
+    comes back on the read side and a transfer can be compared byte for byte without a second
+    host.
+
+    Gates this payload has to satisfy:
+      * G4  - the Rust package installs, the device is Started, the loaded module is the staged
+               DLL by sha256;
+      * M5  - B1 (STATUS_TIMEOUT, 0 bytes, ~1.5 s), B2 (interval timer), B3 (total timer),
+               B5 (1,000 cancellations, each completing STATUS_CANCELLED), a 10 MB round trip
+               that is byte-identical, REPORT counters that agree with the tool's own counts;
+      * G6  - throughput at 4096-byte reads >= 95 % of the C++ figure measured in phase 1, and
+               WUDFHost CPU seconds per MB not above the C++ figure by more than 25 %.
+
+    It leaves the DUT as it found it: the Rust devnode and package are removed and the C++
+    baseline package is reinstalled.
+#>
+$ErrorActionPreference = 'Continue'
+$base = 'C:\ProgramData\hermes-lc\m5'
+$rust = Join-Path $base 'rust'
+$cpp = Join-Path $base 'cpp'
+$devcon = Join-Path $base 'devcon.exe'
+$probe = Join-Path $base 'htsvsp-probe.exe'
+$vspControl = Join-Path $rust 'vspControl.exe'
+$instance = 'ROOT\PORTS\0000'
+$hwid = 'UMDF\HtsVsp'
+$commKey = 'HKLM:\HARDWARE\DEVICEMAP\SERIALCOMM'
+$sockPort = 19100
+
+function Step([string]$name) {
+    Write-Output ''
+    Write-Output ('=== ' + $name + ' ===')
+}
+
+function BoundDriver([string]$text) {
+    [regex]::Match($text, '(?im)^\s*Driver Name:\s*(\S+)').Groups[1].Value
+}
+
+function Find-HtsvspPackage {
+    $text = & pnputil.exe /enum-drivers 2>&1 | Out-String
+    foreach ($block in ($text -split "`r?`n`r?`n")) {
+        if ($block -match 'htsvsp\.inf') {
+            $published = [regex]::Match($block, '(?im)^\s*Published Name:\s*(\S+)').Groups[1].Value
+            $version = [regex]::Match($block, '(?im)^\s*Driver Version:\s*(.+?)\s*$').Groups[1].Value
+            if ($published) { [pscustomobject]@{ Published = $published; Version = $version } }
+        }
+    }
+}
+
+function CommValues {
+    if (-not (Test-Path $commKey)) { return @() }
+    @((Get-ItemProperty $commKey).PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' })
+}
+
+function LoadedModuleSha {
+    $sha = ''
+    foreach ($p in @(Get-Process -Name WUDFHost -ErrorAction SilentlyContinue)) {
+        try {
+            foreach ($m in $p.Modules) {
+                if ($m.ModuleName -match '(?i)^htsvsp\.dll$') {
+                    $sha = (Get-FileHash $m.FileName -Algorithm SHA256).Hash.ToLower()
+                    Write-Host ('WUDFHost pid ' + $p.Id + ' maps ' + $m.FileName)
+                    Write-Host ('  version=' + $m.FileVersionInfo.FileVersion + ' sha256=' + $sha)
+                }
+            }
+        } catch { }
+    }
+    return $sha
+}
+
+function WudfCpuSeconds {
+    $seconds = 0.0
+    foreach ($p in @(Get-Process -Name WUDFHost -ErrorAction SilentlyContinue)) {
+        try { $seconds += $p.TotalProcessorTime.TotalSeconds } catch { }
+    }
+    return $seconds
+}
+
+function Start-EchoPeer {
+    $process = Start-Process -FilePath $vspControl -ArgumentList @('--echoservice', $sockPort) `
+        -PassThru -WindowStyle Hidden -RedirectStandardOutput (Join-Path $base 'echo.log') `
+        -RedirectStandardError (Join-Path $base 'echo.err.log')
+    Start-Sleep -Seconds 2
+    $listening = $false
+    try {
+        $listening = @(Get-NetTCPConnection -LocalPort $sockPort -State Listen -ErrorAction Stop).Count -gt 0
+    } catch {
+        $listening = $false
+    }
+    Write-Host ('echo peer pid=' + $process.Id + ' listening=' + $listening + ' port=' + $sockPort)
+    return [pscustomobject]@{ Process = $process; Listening = $listening }
+}
+
+function Stop-EchoPeer($peer) {
+    if ($peer -and $peer.Process) {
+        try { Stop-Process -Id $peer.Process.Id -Force -ErrorAction Stop } catch { }
+        Start-Sleep -Milliseconds 500
+    }
+}
+
+function Get-ComPort {
+    $port = (CommValues | Select-Object -First 1)
+    if ($port) { return $port.Value }
+    return $null
+}
+
+function Invoke-Scenario([string]$label, [string]$port) {
+    $results = [ordered]@{}
+    foreach ($scenario in @('timeouts', 'transfer', 'cancel', 'report')) {
+        $log = Join-Path $base ($label + '-' + $scenario + '.log')
+        $cpuBefore = WudfCpuSeconds
+        switch ($scenario) {
+            'transfer' { $arguments = @('datapath', 'transfer', '--port', $port, '--socket-port', $sockPort, '--mb', '10', '--chunk', '4096') }
+            'cancel'   { $arguments = @('datapath', 'cancel', '--port', $port, '--socket-port', $sockPort, '--iterations', '1000') }
+            default    { $arguments = @('datapath', $scenario, '--port', $port, '--socket-port', $sockPort) }
+        }
+        if ($scenario -eq 'report') { $arguments = @('datapath', 'report', '--port', $port) }
+        & $probe @arguments 2>&1 | Tee-Object -FilePath $log | ForEach-Object { Write-Host $_ }
+        $exit = $LASTEXITCODE
+        $cpuAfter = WudfCpuSeconds
+        $results[$scenario] = [pscustomobject]@{
+            Exit = $exit
+            Log = $log
+            CpuSeconds = [math]::Round($cpuAfter - $cpuBefore, 3)
+        }
+        Write-Host ('SCENARIO ' + $label + ' ' + $scenario + ' exit=' + $exit + ' wudfCpuSec=' + $results[$scenario].CpuSeconds)
+    }
+    return $results
+}
+
+function Read-Marker([string]$path, [string]$pattern) {
+    if (-not (Test-Path $path)) { return $null }
+    $match = Select-String -Path $path -Pattern $pattern | Select-Object -First 1
+    if ($match) { return $match.Line.Trim() }
+    return $null
+}
+
+function Field([string]$line, [string]$name) {
+    if (-not $line) { return $null }
+    $match = [regex]::Match($line, [regex]::Escape($name) + '=([^\s]+)')
+    if ($match.Success) { return $match.Groups[1].Value }
+    return $null
+}
+
+function Verdict([string]$path) {
+    $line = Read-Marker $path 'VERDICT='
+    if ($line) { return $line }
+    return 'VERDICT=missing'
+}
+
+Step 'environment'
+$os = Get-CimInstance Win32_OperatingSystem
+Write-Output ('time=' + (Get-Date -Format o))
+Write-Output ('host=' + $env:COMPUTERNAME + ' identity=' + [System.Security.Principal.WindowsIdentity]::GetCurrent().Name)
+Write-Output ('os=' + $os.Caption + ' build=' + $os.BuildNumber)
+
+Step 'inputs under test'
+foreach ($dir in @($rust, $base)) {
+    Get-ChildItem $dir -File -ErrorAction SilentlyContinue | Sort-Object Name | ForEach-Object {
+        Write-Output ('{0,-24} {1,9} bytes  sha256={2}' -f $_.Name, $_.Length, (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())
+    }
+}
+$stagedSha = (Get-FileHash (Join-Path $rust 'htsvsp.dll') -Algorithm SHA256).Hash.ToLower()
+$cppSha = (Get-FileHash (Join-Path $cpp 'HtsVsp.dll') -Algorithm SHA256).Hash.ToLower()
+Write-Output ('staged rust dll sha256=' + $stagedSha)
+Write-Output ('baseline cpp dll sha256=' + $cppSha)
+Select-String -Path (Join-Path $rust 'htsvsp.inf') -Pattern '^\s*DriverVer' | ForEach-Object { Write-Output ('staged inf ' + $_.Line.Trim()) }
+
+Step 'trust WDRLocalTestCert'
+foreach ($store in @('Root', 'TrustedPublisher')) {
+    $cer = Join-Path $rust 'WDRLocalTestCert.cer'
+    if (Test-Path $cer) {
+        try {
+            Import-Certificate -FilePath $cer -CertStoreLocation ('Cert:\LocalMachine\' + $store) | Out-Null
+            Write-Output ('imported into LocalMachine\' + $store)
+        } catch {
+            Write-Output ('import into ' + $store + ' failed: ' + $_.Exception.Message)
+        }
+    }
+}
+
+Step 'phase 1: the C++ baseline on this workload'
+$pre = & pnputil.exe /enum-devices /instanceid $instance 2>&1 | Out-String
+Write-Output $pre
+$boundBefore = BoundDriver $pre
+$loadedBefore = LoadedModuleSha
+Write-Output ('bound driver before: ' + $boundBefore + ' loaded=' + $loadedBefore)
+if ($loadedBefore -ne $cppSha) {
+    Write-Output 'M5-CPPBASE FAIL the devnode is not running the staged C++ baseline; phase 1 cannot be measured'
+    $cppPhaseOk = $false
+    $cppRun = $null
+} else {
+    $cppPhaseOk = $true
+}
+$peer = Start-EchoPeer
+if (-not $peer.Listening) {
+    Write-Output 'M5-PEER FAIL the echo service is not listening; nothing can be measured'
+    Stop-EchoPeer $peer
+    exit 6
+}
+Write-Output ('M5-PEER PASS listening on ' + $sockPort)
+$port = Get-ComPort
+if (-not $port) {
+    Write-Output 'M5-PORT FAIL SERIALCOMM has no entry: the port has no COM name'
+    Stop-EchoPeer $peer
+    exit 5
+}
+Write-Output ('port=' + $port)
+
+$cppRun = $null
+if ($cppPhaseOk) {
+    $cppRun = Invoke-Scenario 'cpp' $port
+}
+Stop-EchoPeer $peer
+Start-Sleep -Seconds 1
+
+Step 'remove the pre-existing devnode and package (the versions tie, so one must go)'
+& pnputil.exe /remove-device $instance 2>&1 | Write-Output
+Write-Output ('pnputil /remove-device exit=' + $LASTEXITCODE)
+Start-Sleep -Seconds 2
+if ($boundBefore) {
+    & pnputil.exe /delete-driver $boundBefore /uninstall /force 2>&1 | Write-Output
+    Write-Output ('pnputil /delete-driver ' + $boundBefore + ' exit=' + $LASTEXITCODE)
+}
+Start-Sleep -Seconds 2
+foreach ($pkg in @(Find-HtsvspPackage)) {
+    Write-Output ('deleting stale store package ' + $pkg.Published + ' (' + $pkg.Version + ')')
+    & pnputil.exe /delete-driver $pkg.Published /uninstall /force 2>&1 | Write-Output
+}
+Start-Sleep -Seconds 2
+foreach ($stale in @(Get-Process -Name WUDFHost -ErrorAction SilentlyContinue)) {
+    try {
+        $stale | Stop-Process -Force -ErrorAction Stop
+        Write-Output ('stopped stale WUDFHost pid ' + $stale.Id)
+    } catch {
+        Write-Output ('could not stop WUDFHost pid ' + $stale.Id + ': ' + $_.Exception.Message)
+    }
+}
+Start-Sleep -Seconds 2
+
+Step 'install the rust package'
+$rustInf = Join-Path $rust 'htsvsp.inf'
+$addOut = & $devcon install $rustInf $hwid 2>&1 | Out-String
+$addRc = $LASTEXITCODE
+Write-Output $addOut
+Write-Output ('devcon install exit=' + $addRc)
+$published = [regex]::Match($addOut, '(?im)(oem\d+\.inf)').Groups[1].Value
+if (-not $published) { $published = (@(Find-HtsvspPackage) | Select-Object -First 1).Published }
+Write-Output ('published name: ' + $published)
+Write-Output ('M5-INSTALL ' + $(if ($addRc -eq 0) { 'PASS' } else { 'FAIL' }) + ' devcon exit=' + $addRc)
+
+Step 'verify: Started, and the module that answers is the staged DLL'
+Start-Sleep -Seconds 2
+$after = & pnputil.exe /enum-devices /instanceid $instance 2>&1 | Out-String
+Write-Output $after
+$started = $after -match '(?i)Status:\s*Started'
+Write-Output ('M5-STARTED ' + $(if ($started) { 'PASS' } else { 'FAIL' }) + ' status Started=' + $started)
+$loadedSha = LoadedModuleSha
+$isRust = $loadedSha -eq $stagedSha
+Write-Output ('M5-HOSTLOAD ' + $(if ($isRust) { 'PASS' } else { 'FAIL' }) + ' loaded is the staged rust dll=' + $isRust +
+    ' (staged ' + $stagedSha.Substring(0, 12) + ' loaded ' + $(if ($loadedSha) { $loadedSha.Substring(0, 12) } else { 'none' }) + ')')
+
+Step 'phase 2: the Rust build on the same workload'
+$peer = Start-EchoPeer
+if (-not $peer.Listening) {
+    Write-Output 'M5-PEER2 FAIL the echo service is not listening for phase 2'
+    Stop-EchoPeer $peer
+    exit 6
+}
+$rustRun = Invoke-Scenario 'rust' $port
+Stop-EchoPeer $peer
+
+Step 'behavioural parity: B1, B2, B3, B5 on both builds'
+$compareRows = @(
+    @{ Name = 'B1'; Pattern = '^DP-B1 '; Field = 'status' },
+    @{ Name = 'B2'; Pattern = '^DP-B2 '; Field = 'status' },
+    @{ Name = 'B3'; Pattern = '^DP-B3 '; Field = 'status' },
+    @{ Name = 'B5'; Pattern = '^DP-B5 '; Field = 'cancelled' }
+)
+$parityOk = $true
+if ($cppRun) {
+    foreach ($row in $compareRows) {
+        $cppLine = Read-Marker $cppRun['timeouts'].Log $row.Pattern
+        $rustLine = Read-Marker $rustRun['timeouts'].Log $row.Pattern
+        if ($row.Name -eq 'B5') {
+            $cppLine = Read-Marker $cppRun['cancel'].Log $row.Pattern
+            $rustLine = Read-Marker $rustRun['cancel'].Log $row.Pattern
+        }
+        $cppValue = Field $cppLine ($row.Field)
+        $rustValue = Field $rustLine ($row.Field)
+        $same = ($cppValue -ne $null) -and ($cppValue -eq $rustValue)
+        if (-not $same) { $parityOk = $false }
+        Write-Output ('M5-PARITY-' + $row.Name + ' ' + $(if ($same) { 'PASS' } else { 'FAIL' }) +
+            ' cpp=' + $cppValue + ' rust=' + $rustValue + '  [cpp: ' + $cppLine + '] [rust: ' + $rustLine + ']')
+    }
+} else {
+    $parityOk = $false
+    Write-Output 'M5-PARITY-B* FAIL no C++ phase to compare against'
+}
+
+Step 'throughput and CPU (G6)'
+$cppThroughput = Field (Read-Marker $cppRun['transfer'].Log '^DP-TRANSFER writeSeconds') 'mbps'
+$rustThroughput = Field (Read-Marker $rustRun['transfer'].Log '^DP-TRANSFER writeSeconds') 'mbps'
+$cppTransferCpu = $cppRun['transfer'].CpuSeconds
+$rustTransferCpu = $rustRun['transfer'].CpuSeconds
+$cppCpuPerMb = if ($cppTransferCpu -and $cppTransferCpu -gt 0) { [math]::Round($cppTransferCpu / 10.0, 4) } else { 0 }
+$rustCpuPerMb = [math]::Round($rustTransferCpu / 10.0, 4)
+Write-Output ('throughput cpp=' + $cppThroughput + ' MB/s rust=' + $rustThroughput + ' MB/s')
+Write-Output ('wudf cpu cpp=' + $cppTransferCpu + 's rust=' + $rustTransferCpu + 's (per 10 MB)')
+$throughputRatio = 0.0
+if ($cppThroughput -and $rustThroughput -and [double]$cppThroughput -gt 0) {
+    $throughputRatio = [math]::Round([double]$rustThroughput / [double]$cppThroughput, 3)
+}
+Write-Output ('M5-G6-THROUGHPUT ' + $(if ($throughputRatio -ge 0.95) { 'PASS' } else { 'FAIL' }) +
+    ' ratio=' + $throughputRatio + ' (bar 0.95)')
+$cpuOk = $cppCpuPerMb -eq 0 -or $rustCpuPerMb -le ($cppCpuPerMb * 1.25)
+Write-Output ('M5-G6-CPU ' + $(if ($cpuOk) { 'PASS' } else { 'FAIL' }) +
+    ' cppPerMb=' + $cppCpuPerMb + ' rustPerMb=' + $rustCpuPerMb + ' (bar 1.25x; a 0 baseline means WUDFHost was not visible)')
+
+Step 'the four scenario verdicts, both phases'
+foreach ($phase in @(@('cpp', $cppRun), @('rust', $rustRun))) {
+    $label = $phase[0]
+    $run = $phase[1]
+    if (-not $run) { Write-Output ($label + ': not run'); continue }
+    foreach ($scenario in @('timeouts', 'transfer', 'cancel', 'report')) {
+        Write-Output ($label + ' ' + $scenario + ': ' + (Verdict $run[$scenario].Log))
+    }
+}
+$rustTimeouts = Verdict $rustRun['timeouts'].Log
+$rustTransfer = Verdict $rustRun['transfer'].Log
+$rustCancel = Verdict $rustRun['cancel'].Log
+$rustReport = Verdict $rustRun['report'].Log
+$rustAllPass = ($rustTimeouts -eq 'VERDICT=PASS') -and ($rustTransfer -eq 'VERDICT=PASS') -and
+               ($rustCancel -eq 'VERDICT=PASS') -and ($rustReport -eq 'VERDICT=PASS')
+Write-Output ('M5-SCENARIOS ' + $(if ($rustAllPass) { 'PASS' } else { 'FAIL' }) + ' rust only')
+
+Step 'uninstall the rust package'
+if ($published) {
+    & $devcon remove $hwid 2>&1 | Write-Output
+    & pnputil.exe /delete-driver $published /uninstall /force 2>&1 | Write-Output
+    Write-Output ('pnputil /delete-driver exit=' + $LASTEXITCODE)
+} else {
+    Write-Output 'no published name found for the rust package'
+}
+Start-Sleep -Seconds 3
+
+Step 'restore the C++ baseline package'
+$cppInf = Join-Path $cpp 'htsvsp.inf'
+$restoredOk = $false
+if (Test-Path $cppInf) {
+    $restoreOut = & $devcon install $cppInf $hwid 2>&1 | Out-String
+    Write-Output $restoreOut
+    Write-Output ('devcon install (cpp) exit=' + $LASTEXITCODE)
+    Start-Sleep -Seconds 3
+    $restored = & pnputil.exe /enum-devices /instanceid $instance 2>&1 | Out-String
+    Write-Output $restored
+    $restoredSha = LoadedModuleSha
+    $restoredOk = ($restored -match '(?i)Status:\s*Started') -and ($restoredSha -eq $cppSha)
+    Write-Output ('M5-RESTORE ' + $(if ($restoredOk) { 'PASS' } else { 'FAIL' }) + ' started=' +
+        ($restored -match '(?i)Status:\s*Started') + ' cpp module restored=' + ($restoredSha -eq $cppSha))
+} else {
+    Write-Output ('M5-RESTORE SKIP baseline package not staged at ' + $cppInf)
+}
+
+Step 'verdict'
+$ok = ($addRc -eq 0) -and $started -and $isRust -and $rustAllPass -and $parityOk -and $restoredOk -and
+      ($throughputRatio -ge 0.95) -and $cpuOk
+if ($ok) { Write-Output 'VERDICT=PASS' } else { Write-Output 'VERDICT=FAIL' }
+Step 'done'

@@ -67,10 +67,9 @@ pub unsafe fn handle(mut request: Request, device: &mut DeviceContext, code: u32
             unsafe { request.complete(status) }
         }
         codes::IOCTL_HTSVSP_REPORT => {
-            let mut stats = device.stats();
-            stats.traceLevel = GLOBALS.trace_level();
-            stats.waitUnits = GLOBALS.wait_units();
-            stats.transportState = i64::from(device.transport_state());
+            // `queue.cpp:440-447`: the three live fields are filled in at copy time, everything
+            // else is the counter snapshot (M5's data path is the only writer of the counters).
+            let stats = device.stats_snapshot();
             // SAFETY: `HTS_VSP_REPORT` is all `INT64`/`DWORD`, no padding.
             let output = unsafe { bytes_of(&stats) };
             // SAFETY: the caller's contract.
@@ -126,16 +125,25 @@ unsafe fn configure(mut request: Request, device: &mut DeviceContext) {
         let client_mode = raw[core::mem::offset_of!(HTS_VSP_CONFIG, clientMode)] != 0;
 
         if close_connections {
-            // `CloseNetwork` (`network.cpp:236`) at M4: there is no socket yet, so
-            // the state it owns is the transport state, which goes back to NONE.
+            // `CloseNetwork` (`network.cpp:422`): the client transport is M5's; the listener and
+            // the full shutdown protocol are M6's.
+            // SAFETY: the request path runs under the device synchronization scope, so no other
+            // callback is inside the context, and `client::stop` joins the reader thread before
+            // it returns.
+            unsafe { crate::network::client::stop(device) };
             device.set_transport_state(htsvsp_abi::HTS_VSP_TRANSPORT_NONE);
         } else if client_mode {
-            // `ConfigureClient` is M5: the plan's M4 scope is the IOCTL surface, and
-            // a port that claimed to be configured without a socket would lie to the
-            // caller. STATUS_UNSUCCESSFUL is what a failed Win32 call maps to (§5 #12).
-            status = STATUS_UNSUCCESSFUL;
+            // `ConfigureClient` (`network.cpp:1073`). The ABI struct is rebuilt from the bytes
+            // the caller sent so the address array keeps its exact contents.
+            // SAFETY: `raw` is exactly `HTS_VSP_CONFIG` bytes and every field of the struct is
+            // plain data; the two leading flags are read as bytes above, not as `bool`s.
+            let config: HTS_VSP_CONFIG = unsafe { core::mem::transmute_copy(&raw) };
+            // SAFETY: the caller's request path owns the device context for this call.
+            status = unsafe { crate::network::client::configure(device, &config) };
         } else {
-            // `ConfigureService` is M6, for the same reason.
+            // `ConfigureService` is M6: the listener does not exist yet, so a port that claimed
+            // to be configured would lie to the caller. STATUS_UNSUCCESSFUL is what a failed
+            // Win32 call maps to (§5 #12).
             status = STATUS_UNSUCCESSFUL;
         }
     }

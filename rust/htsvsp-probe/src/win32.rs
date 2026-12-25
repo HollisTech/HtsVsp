@@ -50,10 +50,43 @@ unsafe extern "system" {
     pub fn WaitForSingleObject(handle: Handle, milliseconds: u32) -> u32;
     pub fn CloseHandle(handle: Handle) -> i32;
     pub fn GetLastError() -> u32;
+    /// `ResetEvent`: a manual-reset event stays signalled until it is cleared, and the probe
+    /// reuses one event for every overlapped call.
+    pub fn ResetEvent(handle: Handle) -> i32;
 }
 
 #[link(name = "ntdll")]
 unsafe extern "system" {
+    pub fn NtReadFile(
+        file: Handle,
+        event: Handle,
+        apc_routine: *const c_void,
+        apc_context: *const c_void,
+        io_status: *mut IoStatusBlock,
+        buffer: *mut c_void,
+        length: u32,
+        byte_offset: *mut i64,
+        key: *mut u32,
+    ) -> i32;
+    pub fn NtWriteFile(
+        file: Handle,
+        event: Handle,
+        apc_routine: *const c_void,
+        apc_context: *const c_void,
+        io_status: *mut IoStatusBlock,
+        buffer: *mut c_void,
+        length: u32,
+        byte_offset: *mut i64,
+        key: *mut u32,
+    ) -> i32;
+    /// `NtCancelIoFileEx`: cancel the one request whose `IO_STATUS_BLOCK` is named, rather than
+    /// every request on the handle. The status is the cancellation's own, which is what lets
+    /// `datapath cancel` tell "cancelled this request" from "there was nothing to cancel".
+    pub fn NtCancelIoFileEx(
+        file: Handle,
+        request_to_cancel: *mut IoStatusBlock,
+        io_status: *mut IoStatusBlock,
+    ) -> i32;
     pub fn NtDeviceIoControlFile(
         file: Handle,
         event: Handle,
