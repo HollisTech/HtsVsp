@@ -73,17 +73,22 @@ function Wait-DeviceGone([int]$timeoutMs) {
     return -1
 }
 
-function Install-Package([string]$dir) {
-    $inf = Join-Path $dir 'htsvsp.inf'
-    $out = & pnputil.exe /add-driver $inf /install 2>&1 | Out-String
-    Write-Output $out.Trim()
-    if ($out -match 'install failed' -or $out -match 'error') {
-        # An oemNN.inf with the same DriverVer is not an upgrade; remove the old package first.
-        Write-Output 'M6-INSTALL note: pnputil reported a problem; retrying after a driver-store sweep'
-        Get-HtsvspOemInf | ForEach-Object { & pnputil.exe /delete-driver $_ /uninstall /force 2>&1 | Out-Null }
-        $out = & pnputil.exe /add-driver $inf /install 2>&1 | Out-String
-        Write-Output $out.Trim()
+function Clear-Packages {
+    Get-HtsvspOemInf | ForEach-Object {
+        & pnputil.exe /delete-driver $_ /uninstall /force 2>&1 | Out-Null
     }
+}
+
+function Install-Package([string]$dir) {
+    # `pnputil /add-driver /install` only attaches to a device that already exists; on a clean
+    # devnode it answers "up-to-date on device" and starts nothing (measured as m6run1's
+    # started=False). `devcon install` creates the root-enumerated devnode from this INF, which is
+    # the call M3/M5 used. Both packages are swept first so the phase's DLL is the one bound.
+    Clear-Packages
+    $inf = Join-Path $dir 'htsvsp.inf'
+    $out = & $devcon install $inf $hwid 2>&1 | Out-String
+    Write-Output $out.Trim()
+    Write-Output ('devcon install exit=' + $LASTEXITCODE)
 }
 
 function Get-HtsvspOemInf {
@@ -100,11 +105,11 @@ function Get-HtsvspOemInf {
 
 function Remove-Port {
     $sw = [Diagnostics.Stopwatch]::StartNew()
-    $out = & $devcon remove $instance 2>&1 | Out-String
+    $out = & $devcon remove $hwid 2>&1 | Out-String
     $gone = Wait-DeviceGone 20000
     $sw.Stop()
     Write-Output $out.Trim()
-    return @{ Remove = $sw.ElapsedMilliseconds; Gone = $gone }
+    return @{ RemoveMs = $sw.ElapsedMilliseconds; GoneMs = $gone }
 }
 
 function Run-Phase([string]$label, [string]$dir) {
@@ -136,8 +141,8 @@ function Run-Phase([string]$label, [string]$dir) {
 
     $phaseStart = Get-Date
     $timing = Remove-Port
-    Check "$label-UNLOAD" ($timing.Gone -ge 0 -and $timing.Gone -lt 5000) `
-        ("devnode removed in $($timing.Remove) ms, device+WUDFHost gone in $($timing.Gone) ms (DoD < 5000)")
+    Check "$label-UNLOAD" ($timing.GoneMs -ge 0 -and $timing.GoneMs -lt 5000) `
+        ("devnode removed in $($timing.RemoveMs) ms, device+WUDFHost gone in $($timing.GoneMs) ms (DoD < 5000)")
 
     if (-not $hold.HasExited) {
         Start-Sleep -Seconds 3
@@ -194,8 +199,8 @@ for ($cycle = 1; $cycle -le 10; $cycle++) {
     $handles += [int]$handleCount
 
     $timing = Remove-Port
-    Write-Output ("M6-CYCLE-$cycle remove devnodeIn=$($timing.Remove)ms goneIn=$($timing.Gone)ms wudfHostsLeft=" + (WudfHosts).Count)
-    if ($timing.Gone -lt 0 -or $timing.Gone -ge 5000) { $cycleFailures++ }
+    Write-Output ("M6-CYCLE-$cycle remove devnodeIn=$($timing.RemoveMs)ms goneIn=$($timing.GoneMs)ms wudfHostsLeft=" + (WudfHosts).Count)
+    if ($timing.GoneMs -lt 0 -or $timing.GoneMs -ge 5000) { $cycleFailures++ }
     Start-Sleep -Milliseconds 500
 }
 
@@ -223,7 +228,7 @@ Check 'WSACLEANUP' ($cleanupLine -ge 10) ("WSACleanup trace lines captured: " + 
 # Leave the DUT as it was: C++ baseline installed, Rust package removed
 # ---------------------------------------------------------------------------
 Step 'restore the C++ baseline'
-Get-HtsvspOemInf | ForEach-Object { & pnputil.exe /delete-driver $_ /uninstall /force 2>&1 | Out-Null }
+Clear-Packages
 Install-Package $cpp
 Start-Sleep -Seconds 2
 Check 'RESTORE' (Is-Started) ("devnode: " + ((DevnodeState -split "`n") | Select-Object -First 2) -join ' / ')
