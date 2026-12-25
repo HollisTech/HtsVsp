@@ -5,7 +5,7 @@
 //! the Winsock lifecycle (`WSACleanup`, fix #1 in §5) gets its registered callback
 //! here. At M0b there is no socket yet, so `EvtDriverUnload` only counts.
 
-use core::sync::atomic::{AtomicU64, Ordering};
+use core::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
 use wdk_sys::WDFDRIVER;
 
@@ -22,6 +22,15 @@ pub struct Globals {
     /// How many went through `EvtDeviceCleanup`.
     pub cleanups: AtomicU64,
     pub unloads: AtomicU64,
+    /// `Globals.TraceLevel` (`driver.cpp:37-40`): `TRACE_LEVEL_ERROR` in a release
+    /// build, `TRACE_LEVEL_INFO` under `DBG`. `IOCTL_HTSVSP_SET_LOGLEVEL` writes it
+    /// and `IOCTL_HTSVSP_GET_LOGLEVEL`/`REPORT` read it, from any device's callback,
+    /// which is why it is an atomic rather than a plain field.
+    trace_level: AtomicU32,
+    /// `Globals.WaitUnits` (`driver.cpp:41`): 3. How many 500 ms waits a read serves
+    /// before it gives up (the read path is M5; the IOCTLs that read and write it are
+    /// M4's).
+    wait_units: AtomicU32,
 }
 
 pub static GLOBALS: Globals = Globals {
@@ -29,7 +38,35 @@ pub static GLOBALS: Globals = Globals {
     configured: AtomicU64::new(0),
     cleanups: AtomicU64::new(0),
     unloads: AtomicU64::new(0),
+    // `TRACE_LEVEL_ERROR` is `DPFLTR_ERROR_LEVEL` = 0, the non-DBG startup value
+    // (`driver.cpp:39-40`).
+    trace_level: AtomicU32::new(0),
+    wait_units: AtomicU32::new(3),
 };
+
+impl Globals {
+    /// The current trace level.
+    #[must_use]
+    pub fn trace_level(&self) -> u32 {
+        self.trace_level.load(Ordering::SeqCst)
+    }
+
+    /// `IOCTL_HTSVSP_SET_LOGLEVEL` (`queue.cpp:429-438`).
+    pub fn set_trace_level(&self, level: u32) {
+        self.trace_level.store(level, Ordering::SeqCst);
+    }
+
+    /// `Globals.WaitUnits`.
+    #[must_use]
+    pub fn wait_units(&self) -> u32 {
+        self.wait_units.load(Ordering::SeqCst)
+    }
+
+    /// `IOCTL_HTSVSP_SET_WAIT_UNITS` (`queue.cpp:455-460`).
+    pub fn set_wait_units(&self, units: u32) {
+        self.wait_units.store(units, Ordering::SeqCst);
+    }
+}
 
 /// The driver unload callback WDF calls when the driver object is deleted.
 ///

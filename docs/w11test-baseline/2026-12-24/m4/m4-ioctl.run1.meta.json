@@ -1,0 +1,13 @@
+{
+  "schema": "htsvsp.parity.ioctl.meta/1",
+  "probe_version": "0.1.0",
+  "port": "COM3",
+  "device_path": "\\\\.\\COM3",
+  "started_unix_ms": 1798163887251,
+  "elapsed_ms": 114,
+  "report_bytes_written_at_start": 0,
+  "report_bytes_read_at_start": 0,
+  "report_file_cleanups_at_start": 0,
+  "report_wait_units_at_start": 3,
+  "note": "Volatile facts only: the run stamp and the absolute counters the transcript's deltas are relative to. Not part of the byte-for-byte comparison."
+}

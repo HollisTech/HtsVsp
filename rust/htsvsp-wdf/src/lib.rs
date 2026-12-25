@@ -22,7 +22,9 @@
 pub mod context;
 pub mod nt;
 pub mod property;
+pub mod queue;
 pub mod registry;
+pub mod request;
 pub mod unicode;
 pub mod win32;
 

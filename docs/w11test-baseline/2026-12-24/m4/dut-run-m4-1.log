@@ -1,0 +1,148 @@
+--- create ---
+[SC] CreateService SUCCESS
+--- start ---
+
+SERVICE_NAME: hermes-lc 
+        TYPE               : 10  WIN32_OWN_PROCESS  
+        STATE              : 2  START_PENDING 
+                                (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)
+        WIN32_EXIT_CODE    : 0  (0x0)
+        SERVICE_EXIT_CODE  : 0  (0x0)
+        CHECKPOINT         : 0x0
+        WAIT_HINT          : 0x0
+        PID                : 7740
+        FLAGS              : 
+--- guest wall clock: 63s ---
+exit marker: ExitCode=0 
+--- guest log ---
+
+=== environment ===
+time=2026-12-24T20:54:30.9713302-05:00
+host=W11TEST identity=NT AUTHORITY\SYSTEM
+os=Microsoft Windows 11 Enterprise build=22631
+
+=== inputs under test ===
+htsvsp.cat                    8110 bytes  sha256=e06a8774e91959a2b021ead2a50db83d1a7c08f3cc2e8999877ac3d0cd13ac03
+htsvsp.dll                  246272 bytes  sha256=143c7e47c75816c34582001f5c4e5afb67d4005e2a361f154b886c921255d28e
+htsvsp.inf                    6278 bytes  sha256=b0699f9ff6103c4cc72ecde50bf13b11ddbb85d59dec9054711b7c9cda878d5c
+vspControl.exe              475136 bytes  sha256=3fd6602c59bc57469d380d97624d540f2282102506632fe5d644607781d25af3
+WDRLocalTestCert.cer           809 bytes  sha256=0778aed026878d4780f80a0dcca3efd7f8157334a7d7068562ad281a82131bfc
+devcon.exe                  120376 bytes  sha256=a2f47f0800e328b6503420c13a3852e38324b419012710f36463ed3e5bed4a35
+htsvsp-probe.exe            376320 bytes  sha256=ba01c03c75fb58b1772e00867a5dfa1543093e03b26e03c6e25adceb72204560
+staged rust dll sha256=143c7e47c75816c34582001f5c4e5afb67d4005e2a361f154b886c921255d28e
+baseline cpp dll sha256=777957de8fb952e9a26341cfd36cea67485a8cf370955a73e0c486dc633d025d
+staged inf DriverVer = 12/24/2026,1.0.0.86
+
+=== trust WDRLocalTestCert ===
+imported into LocalMachine\Root
+imported into LocalMachine\TrustedPublisher
+
+=== pre-state ===
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem12.inf
+
+
+bound driver before: oem12.inf
+SERIALCOMM values before: \Device\00000063=COM3
+
+=== remove the pre-existing devnode and package (the versions tie, so one must go) ===
+Microsoft PnP Utility
+
+Removing device:          ROOT\PORTS\0000
+Device removed successfully.
+
+pnputil /remove-device exit=0
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver oem12.inf exit=0
+
+=== purge stale packages and stale WUDFHost processes ===
+
+=== install the rust package ===
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m4\rust\htsvsp.inf.
+Drivers installed successfully.
+
+devcon install exit=0
+published name: oem12.inf
+M4-INSTALL PASS devcon exit=0
+
+=== verify: Started, and the module that answers is the staged DLL ===
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem12.inf
+
+
+M4-STARTED PASS status Started=True
+M4-HOSTLOAD PASS loaded is the staged rust dll=143c7e47c75816c34582001f5c4e5afb67d4005e2a361f154b886c921255d28e (staged 143c7e47c758 loaded WUDFHost pid   version=1. 143c7e47c758)
+
+=== parity probe, run 1 ===
+probe port=COM3 (value name \Device\00000064)
+probe exit=0
+probe transcript sha256=7674195e694c7e8385873432ac8799cf21166a40a889badbefc803f759005946
+M4-PROBE1 PASS exit=0
+
+=== parity probe, run 2 (determinism) ===
+probe exit=0
+run1=7674195E694C7E8385873432AC8799CF21166A40A889BADBEFC803F759005946
+run2=3EED196B83626F38E9FFF78B2A7B50484DF24530F6AF4A4783C9180A4176FF57
+M4-PROBE2 PASS exit=0
+M4-DETERMINISM FAIL byte-identical=False
+
+=== transcript head (the record the host diffs against the fixture) ===
+{
+  "schema": "htsvsp.parity.ioctl/1",
+  "probe_version": "0.1.0",
+  "port": "COM3",
+  "matrix": "PLAN.md 7.3",
+  "codes_covered": 30,
+
+=== uninstall the rust package ===
+ROOT\PORTS\0000                                             : Removed
+1 device(s) were removed.
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver exit=0
+
+=== restore the C++ baseline package ===
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m4\cpp\htsvsp.inf.
+Drivers installed successfully.
+
+devcon install (cpp) exit=0
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem12.inf
+
+
+M4-RESTORE PASS started=True cpp module restored=777957de8fb952e9a26341cfd36cea67485a8cf370955a73e0c486dc633d025d
+
+=== verdict ===
+VERDICT=FAIL
+
+=== done ===
+--- teardown ---
+done

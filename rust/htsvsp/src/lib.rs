@@ -1,11 +1,11 @@
 //! HtsVsp - the UMDF virtual serial port driver, Rust port of `ComPort/`.
 //!
-//! This is the **M0b skeleton** (PLAN.md §3 M0b): `DriverEntry`, the driver-scope
-//! state, and `EvtDeviceAdd` creating the device and its COM-port interface with a
-//! cleanup callback. There is deliberately **no** queue, no IOCTL and no network
-//! yet - those are M4, M5 and M6, and this crate is built through the framework
-//! (`BuildTools\build.ps1 -buildSystem cargo`) from the first commit so that the
-//! packaging, version and install gates are proven before any of them land.
+//! `DriverEntry`, the driver-scope state, `EvtDeviceAdd` creating the device and
+//! its COM-port interface (M3), and — from M4 — the default IOCTL queue with the
+//! full 30-code IOCTL surface behind it (`ioctl/`) plus the wait-mask queue a
+//! parked `IOCTL_SERIAL_WAIT_ON_MASK` waits in. There is deliberately **no** data
+//! path and no socket yet: `EvtIoRead`/`EvtIoWrite` are M5, the listener and the
+//! shutdown protocol M6.
 //!
 //! `WDF` expects an exported symbol named `DriverEntry`; `wdk_panic` turns a Rust
 //! panic into a reported bugcheck instead of unwinding into `WUDFHost`.
@@ -23,6 +23,14 @@
 mod device;
 #[cfg_attr(test, allow(dead_code))]
 mod driver;
+#[cfg_attr(test, allow(dead_code))]
+mod ioctl;
+#[cfg_attr(test, allow(dead_code))]
+mod network;
+#[cfg_attr(test, allow(dead_code))]
+mod queue;
+#[cfg_attr(test, allow(dead_code))]
+mod serial;
 
 /// The driver's entry point, exported under the name WDF looks for.
 ///

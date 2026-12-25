@@ -504,6 +504,77 @@ killed or the identity check sees the previous build's DLL. Also `Get-PnpDevice
 * `SET_LINE_CONTROL` accept/reject matrix unit-tested table-driven across all 3×2×5 stop-bit/parity/word-length combinations.
 * Total-timer / interval-timer arithmetic unit-tested against the C++ `calculateReadTimers` outputs (fixture table captured in P0).
 
+**Status 2026-12-24: IMPLEMENTED — awaiting review (G5 green, zero deltas).**
+`rust/htsvsp/src/ioctl/{mod,vendor,serial}.rs` carry the whole switch: 7 vendor
+codes, 23 serial codes (12 live + the 11 success-only no-ops), the
+`CLR_DTR` name-table defect fixed in both trees on review (see deviation 7), and the
+`STATUS_INVALID_PARAMETER` default; `rust/htsvsp/src/queue.rs` creates the default
+parallel queue and the wait-mask manual queue (`EvtIoRead`/`EvtIoWrite` are M5's and
+deliberately not registered); `rust/htsvsp/src/serial.rs` holds the LCR encode/decode
+rules; `rust/htsvsp/src/network/timers.rs` the `calculateReadTimers` arithmetic; and
+`rust/htsvsp-wdf/src/{request,queue}.rs` the raw request/queue layer (a `Request`
+that is **consumed** by completion or forwarding, so a double completion is a
+compile error).
+
+**G5, measured on `w11test`** (`docs/w11test-baseline/2026-12-24/m4/`,
+`dut-run-m4-2.log`): the framework built the package
+(`cargo-build.log`, `-buildSystem cargo -buildNumber 86`, `Status 0`), `devcon
+install` succeeded, the devnode reached `Started`, the module that answered was the
+staged DLL by sha256 (`143c7e47…`), and `htsvsp-probe` ran the 44-record matrix
+twice. **Both transcripts are byte-identical to each other and to
+`parity/baseline-ioctl.json` — sha256 `3eed196b…` three times over, 0 differing
+records** (`parity-diff.txt`). The C++ baseline was reinstalled afterwards
+(`M4-RESTORE PASS`, module `777957de…`).
+
+**Deviations, all recorded because they are decisions rather than oversights.**
+
+1. `IOCTL_HTSVSP_CONFIGURE` honours `closeConnections` and answers
+   `STATUS_UNSUCCESSFUL` for the client and service paths: `ConfigureClient` is M5
+   and `ConfigureService` M6, and a port that claimed to be configured without a
+   socket would lie to the caller. The fixture covers only `closeConnections` and the
+   missing-buffer case, both of which match.
+2. The `calculateReadTimers` fixture table is derived from `network.cpp:482-592`, not
+   "captured in P0" — P0 captured the IOCTL profile and the serial/perf baselines and
+   never captured a timers table. `network/timers.rs` tests eight branch rows plus the
+   32-bit-widening and write-timeout-neglect properties.
+3. There is no `QUEUE_CONTEXT`/`REQUEST_CONTEXT` yet: the callback takes the device
+   from `WdfIoQueueGetDevice` and the wait-mask queue handle lives in the device
+   context, because the C++ context exists for the read queue and the ring buffer
+   (M5, D2). No file-object config is registered either, so a `ReadFile`/`WriteFile`
+   on this build is completed by the framework with `STATUS_INVALID_DEVICE_REQUEST`
+   instead of silently pending.
+4. The line-control register is **rewritten on a rejected `SET_LINE_CONTROL`**
+   (`queue.cpp:1177-1205`), including when the input copy fails. The probe's case
+   note says "stored value unchanged"; the C++ does not leave it unchanged, and the
+   port follows the code, not the note. No fixture record observes it (no
+   `GET_LINE_CONTROL` follows the rejected case), so parity is unaffected either way.
+5. `SET_LOGLEVEL` with no input buffer sets the level to 0 and still returns
+   `STATUS_BUFFER_TOO_SMALL` (`queue.cpp:432-437`) — preserved, and pinned by the
+   fixture's `vendor.set_loglevel.missing_buffer` / `after_missing_buffer` pair.
+6. **Harness flake, not a driver delta.** The first DUT attempt
+   (`dut-run-m4-1.log`) failed its determinism check: two adjacent records
+   (`serial.lsrmst_insert`, `vendor.set_loglevel.restore`) came back with each
+   other's status. Cause: the probe creates **one manual-reset event and never
+   resets it** (`rust/htsvsp-probe/src/win32.rs:110-119`), so once the parked
+   `WAIT_ON_MASK` request completes, every later overlapped wait can return on an
+   already-signalled event and read an IOSB that is not yet filled. The second
+   attempt was clean on both runs and byte-identical to the fixture. Fixing it is a
+   one-line `ResetEvent` in the probe — an M2 artefact, so it is left as a follow-up
+   rather than folded into M4's diff.
+7. **The `CLR_DTR` trace name is fixed in both trees (review decision, 2026-12-25).**
+   The DoD bullet above says a case may not be "fixed" here, and the `CLR_DTR → "SET_DTR"`
+   name was preserved for that reason. Mark's review of PR #31 overrode that for this
+   one entry: *"let's actually fix this defect in both places. It is obviously wrong and
+   obviously inconsequential."* `ComPort/queue.cpp:350` and
+   `rust/htsvsp/src/ioctl/mod.rs` now both answer `"IOCTL_SERIAL_CLR_DTR"`, and the unit
+   test that pinned the wrong answer (`the_clr_dtr_trace_name_bug_is_preserved`) is now
+   `clr_dtr_and_set_dtr_have_distinct_trace_names`. Scope of the change: the name is
+   used only by the `wdk::println!` trace line (`ioctl/mod.rs:157`); the dispatch of
+   `IOCTL_SERIAL_CLR_DTR` still reaches the `default:` and still completes
+   `STATUS_INVALID_PARAMETER` (it is one of §7.3's four must-fail codes), and
+   `parity/baseline-ioctl.json` has no name field — its records are code/status/length/
+   bytes — so G5's zero-delta result is unchanged and no DUT re-capture is required.
+
 ### M5 — Data path, client mode
 
 **Changes.** Read queue + `EvtIoRead` forwarding, `EvtIoWrite` → `WinSockSend`, the reader thread (`ClientThread`), the two WDF timers wired as wakeups, `WSAEventSelect(FD_READ)`, cancellation, `ConfigureClient` (`getaddrinfo`/`connect`/`TCP_NODELAY`), stat counters.
