@@ -743,6 +743,15 @@ next milestone does not have to rediscover it.
     a module and the sweep of every lifecycle/IOCTL line, which stay at ERROR level until then.
     No throughput figure moved (5.410 → 5.171/5.370 MB/s), so this is recorded as a fidelity fix.
 
+**Approved by merge — and one bullet short of its own DoD at the time.** `HtsVsp#32` was merged to
+`main` as `76be3a6` on 2026-12-25 16:12 EST (`merged_by` HollisTech), after the review note *"Fix the
+harness before merging this branch"*, which review rounds 1-3 did. The merge is Mark's approval for
+M5 — the mechanism he defined on the M2/M3/M4 cards — so M5 is closed. §7.4's G6 bullet was **not**
+green when it merged (ratio 0.683/0.735 against a 0.95 bar; the numbers and the ruled-out causes are
+in deviation 10 above), and the round-4 work that followed the merge — the per-request trace gate and
+the phase-order control — rides in `HtsVsp#33` rather than claiming the bullet passed. M6 starts from
+`main` `76be3a6`, not from that follow-up branch.
+
 ### M6 — Server mode, shutdown and teardown
 
 **Changes.** `ServiceThread`/accept loop, one client at a time, `CloseNetwork`, and the shutdown protocol: stop flag → wake all events → join with timeout → stop timers → `WSACleanup` in the driver cleanup callback (fix #1). No `TerminateThread` (fix #9).
