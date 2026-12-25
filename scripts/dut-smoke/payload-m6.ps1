@@ -53,7 +53,7 @@ function Run([string]$exe, [string]$arguments) {
 }
 
 function DevnodeState {
-    return (& $devcon status $instance 2>&1 | Out-String).Trim()
+    return (& pnputil.exe /enum-devices /instanceid $instance 2>&1 | Out-String).Trim()
 }
 
 function Is-Started {
