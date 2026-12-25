@@ -50,9 +50,6 @@ unsafe extern "system" {
     pub fn WaitForSingleObject(handle: Handle, milliseconds: u32) -> u32;
     pub fn CloseHandle(handle: Handle) -> i32;
     pub fn GetLastError() -> u32;
-    /// `ResetEvent`: a manual-reset event stays signalled until it is cleared, and the probe
-    /// reuses one event for every overlapped call.
-    pub fn ResetEvent(handle: Handle) -> i32;
 }
 
 #[link(name = "ntdll")]
@@ -139,10 +136,14 @@ pub fn open_port(port: &str) -> std::io::Result<Handle> {
     Ok(handle)
 }
 
-/// A manual-reset event used to wait for one overlapped request.
+/// An **auto-reset** event, created fresh for each overlapped request.
+///
+/// Auto-reset is the right shape now that the event belongs to one request: the wait that
+/// consumes the signal also clears it, so no `ResetEvent` bookkeeping exists to get wrong. The
+/// earlier shared manual-reset event could not say which request had signalled it.
 pub fn create_event() -> std::io::Result<Handle> {
-    // SAFETY: default attributes, unnamed, manual reset, initially unsignalled.
-    let handle = unsafe { CreateEventW(core::ptr::null(), 1, 0, core::ptr::null()) };
+    // SAFETY: default attributes, unnamed, auto reset, initially unsignalled.
+    let handle = unsafe { CreateEventW(core::ptr::null(), 0, 0, core::ptr::null()) };
     if handle == 0 {
         // SAFETY: as above.
         return Err(std::io::Error::from_raw_os_error(

@@ -20,6 +20,25 @@
 //!
 //! Every check prints `CHECK <name> PASS|FAIL <detail>` and the run ends with
 //! `VERDICT=PASS|FAIL`, so the payload can fail the milestone on the log alone.
+//!
+//! # The two rules this harness learned the hard way
+//!
+//! M5's first DUT run had every read answer `STATUS_INVALID_PARAMETER` in ~0 ms and every
+//! write complete `STATUS_SUCCESS` with 0 bytes — identically on the Rust build *and* on the
+//! C++ baseline. It looked like two broken drivers. It was this file:
+//!
+//! * **`ByteOffset` must be a live `i64`, never NULL, on a handle opened with
+//!   `FILE_FLAG_OVERLAPPED`.** `NtReadFile`/`NtWriteFile` reject a NULL `ByteOffset` with
+//!   `STATUS_INVALID_PARAMETER` *before the request reaches any driver*, so no driver
+//!   counter moves and both builds look equally broken. `ReadFile`/`WriteFile` hide this by
+//!   taking the offset from `OVERLAPPED.Offset` instead of a pointer.
+//! * **a completion object belongs to the request.** Its own `IO_STATUS_BLOCK`, its own
+//!   auto-reset event, its own `ByteOffset` — never one event reused across requests, which
+//!   cannot say which request signalled it.
+//!
+//! Both live in [`Completion`]. `scripts/dut-smoke/probe-read.c` is the positive control the
+//! payload runs first in each phase: it is the client that is known to move bytes, so a
+//! "both drivers failed" line can be read as a harness defect with evidence.
 
 use std::time::Instant;
 
@@ -105,26 +124,77 @@ impl Options {
     }
 }
 
+/// One request's completion state: its own `IO_STATUS_BLOCK`, its own auto-reset event and
+/// the live `ByteOffset` a native read or write must be handed.
+///
+/// The event is created per request and dropped with it, so a completion can never be
+/// attributed to the wrong request; `ByteOffset` is `0` and alive because the calls reject
+/// NULL on an overlapped handle (see the module docs).
+struct Completion {
+    status_block: Box<IoStatusBlock>,
+    event: Handle,
+    byte_offset: i64,
+}
+
+impl Completion {
+    fn new() -> Result<Self, String> {
+        let event = win32::create_event().map_err(|error| format!("CreateEvent: {error}"))?;
+        Ok(Self {
+            status_block: Box::new(IoStatusBlock::default()),
+            event,
+            byte_offset: 0,
+        })
+    }
+
+    /// The request's status and information, waiting for it when the call returned
+    /// `STATUS_PENDING`.
+    ///
+    /// A call that fails synchronously never touched the `IO_STATUS_BLOCK`, so its own status
+    /// is what gets reported — reading the block in that case would report a zeroed success.
+    fn settle(&self, call: i32, timeout_ms: u32) -> (i32, usize) {
+        if call == STATUS_PENDING {
+            if !self.wait(timeout_ms) {
+                return (STATUS_PENDING, 0);
+            }
+            (self.status_block.status, self.status_block.information)
+        } else if call == STATUS_SUCCESS {
+            (self.status_block.status, self.status_block.information)
+        } else {
+            (call, 0)
+        }
+    }
+
+    /// Waits for this request's own event. Only meaningful once its call returned pending.
+    fn wait(&self, timeout_ms: u32) -> bool {
+        // SAFETY: the event is this request's own, created in `new` and closed in `Drop`.
+        unsafe { win32::WaitForSingleObject(self.event, timeout_ms) == win32::WAIT_OBJECT_0 }
+    }
+}
+
+impl Drop for Completion {
+    fn drop(&mut self) {
+        // SAFETY: the event is live and this is its only owner.
+        unsafe { win32::CloseHandle(self.event) };
+    }
+}
+
 /// One overlapped `NtDeviceIoControlFile`. Returns the driver's exact status and information.
 fn ioctl(
     handle: Handle,
-    event: Handle,
     code: u32,
     input: &mut [u8],
     output: &mut [u8],
 ) -> Result<(i32, usize), String> {
-    // The IOSB must live at a stable address until the request completes (the M1 spike's
-    // lesson): a stack copy would be written through a stale pointer.
-    let mut status_block = Box::new(IoStatusBlock::default());
-    // SAFETY: the handle and event are live for the whole call; every pointer describes a live
-    // buffer whose length is passed alongside it.
-    let status = unsafe {
+    let mut completion = Completion::new()?;
+    // SAFETY: the handle is live for the whole call; every pointer describes a live buffer
+    // whose length is passed alongside it, and the boxed `IO_STATUS_BLOCK` outlives the wait.
+    let call = unsafe {
         win32::NtDeviceIoControlFile(
             handle,
-            event,
+            completion.event,
             core::ptr::null(),
             core::ptr::null(),
-            &mut *status_block,
+            &mut *completion.status_block,
             code,
             input.as_mut_ptr().cast(),
             input.len() as u32,
@@ -132,22 +202,15 @@ fn ioctl(
             output.len() as u32,
         )
     };
+    let (status, information) = completion.settle(call, 10_000);
     if status == STATUS_PENDING {
-        // SAFETY: `event` is a live manual-reset event; the wait prepares nothing.
-        let wait = unsafe { win32::WaitForSingleObject(event, 10_000) };
-        if wait != win32::WAIT_OBJECT_0 {
-            // SAFETY: the event is live; only a signalled manual-reset event is cleared.
-            unsafe { win32::ResetEvent(event) };
-            return Err(format!("ioctl {code:#x} did not complete (wait {wait})"));
-        }
-        // SAFETY: the event is live and signalled, so clearing it is what arms the next wait.
-        unsafe { win32::ResetEvent(event) };
+        return Err(format!("ioctl {code:#x} did not complete within 10 s"));
     }
-    Ok((status_block.status, status_block.information))
+    Ok((status, information))
 }
 
 /// `IOCTL_HTSVSP_CONFIGURE` in client mode (`vspControl -c`).
-fn configure_client(handle: Handle, event: Handle, socket_port: u16) -> Result<(), String> {
+fn configure_client(handle: Handle, socket_port: u16) -> Result<(), String> {
     let mut config = HTS_VSP_CONFIG {
         closeConnections: false,
         clientMode: true,
@@ -159,25 +222,18 @@ fn configure_client(handle: Handle, event: Handle, socket_port: u16) -> Result<(
     }
     // SAFETY: `HTS_VSP_CONFIG` is plain data and `bytes_of` only reads the initialised bytes.
     let mut input = crate::cases::bytes_of(&config).to_vec();
-    let (status, _) = ioctl(
-        handle,
-        event,
-        codes::IOCTL_HTSVSP_CONFIGURE,
-        &mut input,
-        &mut [],
-    )?;
+    let (status, _) = ioctl(handle, codes::IOCTL_HTSVSP_CONFIGURE, &mut input, &mut [])?;
     if status != STATUS_SUCCESS {
         return Err(format!("CONFIGURE client status {status:#x}"));
     }
     Ok(())
 }
 
-fn set_timeouts(handle: Handle, event: Handle, timeouts: SERIAL_TIMEOUTS) -> Result<(), String> {
+fn set_timeouts(handle: Handle, timeouts: SERIAL_TIMEOUTS) -> Result<(), String> {
     // SAFETY: `SERIAL_TIMEOUTS` is five `u32`s, no padding.
     let mut input = crate::cases::bytes_of(&timeouts).to_vec();
     let (status, _) = ioctl(
         handle,
-        event,
         codes::IOCTL_SERIAL_SET_TIMEOUTS,
         &mut input,
         &mut [],
@@ -188,16 +244,10 @@ fn set_timeouts(handle: Handle, event: Handle, timeouts: SERIAL_TIMEOUTS) -> Res
     Ok(())
 }
 
-fn read_report(handle: Handle, event: Handle) -> Option<htsvsp_abi::HTS_VSP_REPORT> {
+fn read_report(handle: Handle) -> Option<htsvsp_abi::HTS_VSP_REPORT> {
     let mut output = vec![0u8; core::mem::size_of::<htsvsp_abi::HTS_VSP_REPORT>()];
-    let (status, information) = ioctl(
-        handle,
-        event,
-        codes::IOCTL_HTSVSP_REPORT,
-        &mut [],
-        &mut output,
-    )
-    .ok()?;
+    let (status, information) =
+        ioctl(handle, codes::IOCTL_HTSVSP_REPORT, &mut [], &mut output).ok()?;
     if status != STATUS_SUCCESS || information < output.len() {
         return None;
     }
@@ -205,94 +255,82 @@ fn read_report(handle: Handle, event: Handle) -> Option<htsvsp_abi::HTS_VSP_REPO
     Some(unsafe { core::ptr::read_unaligned(output.as_ptr().cast()) })
 }
 
-/// One overlapped write, waited for.
-fn write_all(handle: Handle, event: Handle, buffer: &mut [u8]) -> Result<usize, String> {
-    let mut status_block = Box::new(IoStatusBlock::default());
-    // SAFETY: the handle and event are live; the buffer is live for the call and the wait.
-    let status = unsafe {
+/// One overlapped write, waited for, with its own completion object.
+fn write_all(handle: Handle, buffer: &mut [u8]) -> Result<usize, String> {
+    let mut completion = Completion::new()?;
+    // SAFETY: the handle is live; the buffer is live for the call and the wait; the boxed
+    // `IO_STATUS_BLOCK` and the `ByteOffset` both outlive the request.
+    let call = unsafe {
         win32::NtWriteFile(
             handle,
-            event,
+            completion.event,
             core::ptr::null(),
             core::ptr::null(),
-            &mut *status_block,
+            &mut *completion.status_block,
             buffer.as_mut_ptr().cast(),
             buffer.len() as u32,
-            core::ptr::null_mut(),
+            &mut completion.byte_offset,
             core::ptr::null_mut(),
         )
     };
-    if status == STATUS_PENDING {
-        // SAFETY: as above.
-        let wait = unsafe { win32::WaitForSingleObject(event, 10_000) };
-        // SAFETY: as above.
-        unsafe { win32::ResetEvent(event) };
-        if wait != win32::WAIT_OBJECT_0 {
-            return Err(format!("write did not complete (wait {wait})"));
-        }
+    let (status, information) = completion.settle(call, 10_000);
+    if status != STATUS_SUCCESS {
+        return Err(format!("write status {status:#x}"));
     }
-    if status_block.status != STATUS_SUCCESS {
-        return Err(format!("write status {:#x}", status_block.status));
-    }
-    Ok(status_block.information)
+    Ok(information)
 }
 
 /// One overlapped read, waited for, with the driver's own status kept.
-fn read_exact(handle: Handle, event: Handle, buffer: &mut [u8], timeout_ms: u32) -> (i32, usize) {
-    let mut status_block = Box::new(IoStatusBlock::default());
-    // SAFETY: the handle and event are live; the buffer outlives the wait.
-    let status = unsafe {
+fn read_exact(handle: Handle, buffer: &mut [u8], timeout_ms: u32) -> Result<(i32, usize), String> {
+    let mut completion = Completion::new()?;
+    // SAFETY: the handle is live; the buffer outlives the wait; the completion object keeps
+    // the `IO_STATUS_BLOCK` and `ByteOffset` alive for the whole request.
+    let call = unsafe {
         win32::NtReadFile(
             handle,
-            event,
+            completion.event,
             core::ptr::null(),
             core::ptr::null(),
-            &mut *status_block,
+            &mut *completion.status_block,
             buffer.as_mut_ptr().cast(),
             buffer.len() as u32,
-            core::ptr::null_mut(),
+            &mut completion.byte_offset,
             core::ptr::null_mut(),
         )
     };
-    if status != STATUS_PENDING {
-        return (status, status_block.information);
-    }
-    // SAFETY: as above.
-    let wait = unsafe { win32::WaitForSingleObject(event, timeout_ms) };
-    // SAFETY: as above.
-    unsafe { win32::ResetEvent(event) };
-    if wait != win32::WAIT_OBJECT_0 {
-        return (STATUS_PENDING, 0);
-    }
-    (status_block.status, status_block.information)
+    Ok(completion.settle(call, timeout_ms))
 }
 
 /// A read left pending so it can be cancelled from user mode (B5).
-fn read_pending(
-    handle: Handle,
-    event: Handle,
-    buffer: &mut [u8],
-) -> Result<Box<IoStatusBlock>, String> {
-    let mut status_block = Box::new(IoStatusBlock::default());
-    // SAFETY: the handle and event are live; the buffer outlives the request.
-    let status = unsafe {
+///
+/// The completion object is returned rather than dropped: its `IO_STATUS_BLOCK` is what
+/// `NtCancelIoFileEx` names, and its event is what the cancel's completion signals.
+fn read_pending(handle: Handle, buffer: &mut [u8]) -> Result<Completion, String> {
+    let mut completion = Completion::new()?;
+    // SAFETY: the handle is live; the buffer outlives the request.
+    let call = unsafe {
         win32::NtReadFile(
             handle,
-            event,
+            completion.event,
             core::ptr::null(),
             core::ptr::null(),
-            &mut *status_block,
+            &mut *completion.status_block,
             buffer.as_mut_ptr().cast(),
             buffer.len() as u32,
-            core::ptr::null_mut(),
+            &mut completion.byte_offset,
             core::ptr::null_mut(),
         )
     };
-    if status == STATUS_PENDING {
-        Ok(status_block)
+    if call == STATUS_PENDING {
+        Ok(completion)
     } else {
-        Err(format!("expected STATUS_PENDING, got {status:#x}"))
+        Err(format!("expected STATUS_PENDING, got {call:#x}"))
     }
+}
+
+/// Opens `\\.\COMx` for overlapped I/O, with the port named in the error.
+fn open_port(port: &str) -> Result<Handle, String> {
+    win32::open_port(port).map_err(|error| format!("cannot open the port {port:?}: {error}"))
 }
 
 /// `datapath transfer`: 10 MB (by default) through the port and back, compared byte for byte.
@@ -301,13 +339,10 @@ fn read_pending(
 /// (`baseline-perf.json`: "a 4 KB-at-a-time reader … any Rust comparison must use the same
 /// 4096-byte read size").
 fn transfer(options: &Options, results: &mut Results) -> Result<(), String> {
-    let handle = win32::open_port(&options.port)
-        .map_err(|error| format!("cannot open \\\\\\\\.\\\\{}: {error}", options.port))?;
-    let event = win32::create_event().map_err(|error| format!("CreateEvent: {error}"))?;
-    configure_client(handle, event, options.socket_port)?;
+    let handle = open_port(&options.port)?;
+    configure_client(handle, options.socket_port)?;
     set_timeouts(
         handle,
-        event,
         SERIAL_TIMEOUTS {
             ReadIntervalTimeout: 0,
             ReadTotalTimeoutMultiplier: 0,
@@ -332,7 +367,7 @@ fn transfer(options: &Options, results: &mut Results) -> Result<(), String> {
         for (index, byte) in buffer.iter_mut().take(want).enumerate() {
             *byte = pattern[index % pattern.len()];
         }
-        let count = write_all(handle, event, &mut buffer[..want])?;
+        let count = write_all(handle, &mut buffer[..want])?;
         if count != want {
             return Err(format!("write returned {count} of {want}"));
         }
@@ -346,7 +381,7 @@ fn transfer(options: &Options, results: &mut Results) -> Result<(), String> {
     let mut first_mismatch = None;
     while received < total {
         let want = chunk.min(total - received);
-        let (status, count) = read_exact(handle, event, &mut readback[..want], 10_000);
+        let (status, count) = read_exact(handle, &mut readback[..want], 10_000)?;
         if status != STATUS_SUCCESS {
             return Err(format!(
                 "read at {received} of {total} completed {status:#x} with {count} bytes"
@@ -390,7 +425,7 @@ fn transfer(options: &Options, results: &mut Results) -> Result<(), String> {
         format!("{mismatches} mismatching byte(s)"),
     );
 
-    if let Some(report) = read_report(handle, event) {
+    if let Some(report) = read_report(handle) {
         println!(
             "DP-REPORT bytesRead={} bytesWritten={} sockRecvData={} sockReadEvents={} readDequeue={} readQueueEvents={} totalSocketEvents={} waitTimeouts={} peerDisconnects={} queueDrains={} transportState={}",
             report.bytesRead,
@@ -420,23 +455,19 @@ fn transfer(options: &Options, results: &mut Results) -> Result<(), String> {
     // SAFETY: both handles are live and this is the last use.
     unsafe {
         win32::CloseHandle(handle);
-        win32::CloseHandle(event);
     }
     Ok(())
 }
 
 /// `datapath timeouts`: B1 (no timers), B2 (interval timer), B3 (total timer).
 fn timeouts(options: &Options, results: &mut Results) -> Result<(), String> {
-    let handle = win32::open_port(&options.port)
-        .map_err(|error| format!("cannot open \\\\\\\\.\\\\{}: {error}", options.port))?;
-    let event = win32::create_event().map_err(|error| format!("CreateEvent: {error}"))?;
-    configure_client(handle, event, options.socket_port)?;
+    let handle = open_port(&options.port)?;
+    configure_client(handle, options.socket_port)?;
 
     // B1: no timeouts at all. The driver polls in 500 ms steps and gives up after
     // `WaitUnits` (3) of them: STATUS_TIMEOUT, 0 bytes, ~1.5 s.
     set_timeouts(
         handle,
-        event,
         SERIAL_TIMEOUTS {
             ReadIntervalTimeout: 0,
             ReadTotalTimeoutMultiplier: 0,
@@ -447,7 +478,7 @@ fn timeouts(options: &Options, results: &mut Results) -> Result<(), String> {
     )?;
     let mut buffer = vec![0u8; 64];
     let started = Instant::now();
-    let (status, count) = read_exact(handle, event, &mut buffer, 10_000);
+    let (status, count) = read_exact(handle, &mut buffer, 10_000)?;
     let elapsed = started.elapsed();
     println!(
         "DP-B1 status={status:#x} bytes={count} elapsedMs={}",
@@ -468,7 +499,6 @@ fn timeouts(options: &Options, results: &mut Results) -> Result<(), String> {
     // line has been quiet for `ReadIntervalTimeout`.
     set_timeouts(
         handle,
-        event,
         SERIAL_TIMEOUTS {
             ReadIntervalTimeout: 300,
             ReadTotalTimeoutMultiplier: 0,
@@ -478,10 +508,10 @@ fn timeouts(options: &Options, results: &mut Results) -> Result<(), String> {
         },
     )?;
     let mut payload = *b"INTERVAL";
-    write_all(handle, event, &mut payload)?;
+    write_all(handle, &mut payload)?;
     let mut buffer = vec![0u8; 4096];
     let started = Instant::now();
-    let (status, count) = read_exact(handle, event, &mut buffer, 10_000);
+    let (status, count) = read_exact(handle, &mut buffer, 10_000)?;
     let elapsed = started.elapsed();
     println!(
         "DP-B2 status={status:#x} bytes={count} elapsedMs={}",
@@ -501,7 +531,6 @@ fn timeouts(options: &Options, results: &mut Results) -> Result<(), String> {
     // B3: a total timer with bytes present: STATUS_CANCELLED carrying what arrived.
     set_timeouts(
         handle,
-        event,
         SERIAL_TIMEOUTS {
             ReadIntervalTimeout: 0,
             ReadTotalTimeoutMultiplier: 0,
@@ -511,10 +540,10 @@ fn timeouts(options: &Options, results: &mut Results) -> Result<(), String> {
         },
     )?;
     let mut payload = *b"TOTAL-TM";
-    write_all(handle, event, &mut payload)?;
+    write_all(handle, &mut payload)?;
     let mut buffer = vec![0u8; 4096];
     let started = Instant::now();
-    let (status, count) = read_exact(handle, event, &mut buffer, 10_000);
+    let (status, count) = read_exact(handle, &mut buffer, 10_000)?;
     let elapsed = started.elapsed();
     println!(
         "DP-B3 status={status:#x} bytes={count} elapsedMs={}",
@@ -535,7 +564,6 @@ fn timeouts(options: &Options, results: &mut Results) -> Result<(), String> {
     // out, which is B1's status again — proof that the timer paths did not wedge the path.
     set_timeouts(
         handle,
-        event,
         SERIAL_TIMEOUTS {
             ReadIntervalTimeout: 0,
             ReadTotalTimeoutMultiplier: 0,
@@ -545,7 +573,7 @@ fn timeouts(options: &Options, results: &mut Results) -> Result<(), String> {
         },
     )?;
     let mut buffer = vec![0u8; 8];
-    let (status, count) = read_exact(handle, event, &mut buffer, 10_000);
+    let (status, count) = read_exact(handle, &mut buffer, 10_000)?;
     results.check(
         "b3_path_recovers",
         status == STATUS_CANCELLED && count == 0,
@@ -555,7 +583,6 @@ fn timeouts(options: &Options, results: &mut Results) -> Result<(), String> {
     // SAFETY: both handles are live and this is the last use.
     unsafe {
         win32::CloseHandle(handle);
-        win32::CloseHandle(event);
     }
     Ok(())
 }
@@ -564,20 +591,18 @@ fn timeouts(options: &Options, results: &mut Results) -> Result<(), String> {
 /// exactly once, over the requested number of iterations.
 ///
 /// "Exactly once" is asserted the only way user mode can: the request is issued with its own
-/// `IO_STATUS_BLOCK` and event, `NtCancelIoFileEx` is asked to cancel that one request, and the
-/// completion is waited for. A second completion of the same request would either complete the
-/// same IOSB again (the framework rejects that with a bugcheck, which the payload sees as a
-/// dead host) or leave the event signalled for the next iteration — so the loop also asserts the
-/// event is clear before each new read, and the driver's `queueDrains` counter is compared with
-/// the number of cancels that actually returned `STATUS_CANCELLED`.
+/// completion object (`IO_STATUS_BLOCK`, auto-reset event and `ByteOffset` all its own),
+/// `NtCancelIoFileEx` is asked to cancel that one request, and the completion is waited for.
+/// Because the event belongs to that one request, a signal cannot survive into the next
+/// iteration — a fresh event is the only thing its request can signal. A second completion of
+/// the same request would complete the same `IO_STATUS_BLOCK` twice, which the framework
+/// rejects with a bugcheck (a dead host in the payload), so the driver's `queueDrains` counter
+/// is also compared with the number of cancels that actually returned `STATUS_CANCELLED`.
 fn cancel(options: &Options, results: &mut Results) -> Result<(), String> {
-    let handle = win32::open_port(&options.port)
-        .map_err(|error| format!("cannot open \\\\\\\\.\\\\{}: {error}", options.port))?;
-    let event = win32::create_event().map_err(|error| format!("CreateEvent: {error}"))?;
-    configure_client(handle, event, options.socket_port)?;
+    let handle = open_port(&options.port)?;
+    configure_client(handle, options.socket_port)?;
     set_timeouts(
         handle,
-        event,
         SERIAL_TIMEOUTS {
             ReadIntervalTimeout: 0,
             ReadTotalTimeoutMultiplier: 0,
@@ -587,39 +612,34 @@ fn cancel(options: &Options, results: &mut Results) -> Result<(), String> {
         },
     )?;
 
-    let before = read_report(handle, event);
+    let before = read_report(handle);
     let mut cancelled = 0u32;
     let mut not_cancelled = 0u32;
     let mut pending_timeouts = 0u32;
     let mut buffer = vec![0u8; 64];
     for iteration in 0..options.iterations {
-        // The event must be clear before the request: a completion that signalled it twice (or
-        // left it signalled) would show up here.
-        // SAFETY: the event is live.
-        unsafe { win32::ResetEvent(event) };
-        let status_block = read_pending(handle, event, &mut buffer)?;
+        // A fresh completion object per iteration: a signal this request leaves behind cannot
+        // be read as the next one's, which a shared event could never rule out.
+        let completion = read_pending(handle, &mut buffer)?;
         let mut cancel_block = Box::new(IoStatusBlock::default());
-        // SAFETY: the request's IOSB is live (boxed) and the handle is live.
+        // SAFETY: the request's IOSB is live — `completion` owns it and outlives the cancel —
+        // and the handle is live.
         let status = unsafe {
             win32::NtCancelIoFileEx(
                 handle,
-                &*status_block as *const IoStatusBlock as *mut _,
+                &*completion.status_block as *const IoStatusBlock as *mut _,
                 &mut *cancel_block,
             )
         };
         if status != STATUS_SUCCESS {
             return Err(format!("iteration {iteration}: cancel status {status:#x}"));
         }
-        // SAFETY: the event is live; 5 s is far more than a cancel needs.
-        let wait = unsafe { win32::WaitForSingleObject(event, 5_000) };
-        if wait != win32::WAIT_OBJECT_0 {
+        if !completion.wait(5_000) {
             return Err(format!("iteration {iteration}: completion did not arrive"));
         }
-        // SAFETY: the request completed, so its IOSB is stable.
-        unsafe { win32::ResetEvent(event) };
-        if status_block.status == STATUS_CANCELLED {
+        if completion.status_block.status == STATUS_CANCELLED {
             cancelled += 1;
-        } else if status_block.status == STATUS_TIMEOUT {
+        } else if completion.status_block.status == STATUS_TIMEOUT {
             // A read that timed out before the cancel arrived is not a lost cancel, but it makes
             // this iteration's evidence weaker; counted separately so the pass condition is
             // honest.
@@ -629,7 +649,7 @@ fn cancel(options: &Options, results: &mut Results) -> Result<(), String> {
         }
     }
 
-    let after = read_report(handle, event);
+    let after = read_report(handle);
     println!(
         "DP-B5 iterations={} cancelled={cancelled} timeouts={pending_timeouts} other={not_cancelled}",
         options.iterations
@@ -652,9 +672,9 @@ fn cancel(options: &Options, results: &mut Results) -> Result<(), String> {
 
     // The port still reads after 1000 cancellations.
     let mut payload = *b"AFTER-CANCEL";
-    write_all(handle, event, &mut payload)?;
+    write_all(handle, &mut payload)?;
     let mut buffer = vec![0u8; 4096];
-    let (status, count) = read_exact(handle, event, &mut buffer, 10_000);
+    let (status, count) = read_exact(handle, &mut buffer, 10_000)?;
     results.check(
         "b5_path_recovers",
         status == STATUS_SUCCESS && count == payload.len(),
@@ -664,17 +684,14 @@ fn cancel(options: &Options, results: &mut Results) -> Result<(), String> {
     // SAFETY: both handles are live and this is the last use.
     unsafe {
         win32::CloseHandle(handle);
-        win32::CloseHandle(event);
     }
     Ok(())
 }
 
 /// `datapath report`: print the counters, for the payload's own comparisons.
 fn report(options: &Options, results: &mut Results) -> Result<(), String> {
-    let handle = win32::open_port(&options.port)
-        .map_err(|error| format!("cannot open \\\\\\\\.\\\\{}: {error}", options.port))?;
-    let event = win32::create_event().map_err(|error| format!("CreateEvent: {error}"))?;
-    match read_report(handle, event) {
+    let handle = open_port(&options.port)?;
+    match read_report(handle) {
         Some(report) => {
             println!(
                 "DP-REPORT bytesRead={} bytesWritten={} readDequeue={} sockRecvData={} waitTimeouts={} peerDisconnects={} queueDrains={} readsNoTransport={} transportState={}",
@@ -695,7 +712,6 @@ fn report(options: &Options, results: &mut Results) -> Result<(), String> {
     // SAFETY: both handles are live and this is the last use.
     unsafe {
         win32::CloseHandle(handle);
-        win32::CloseHandle(event);
     }
     Ok(())
 }

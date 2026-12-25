@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Stage the M5 payload's inputs on the DUT over SMB: the Rust package the framework built
 # (build.ps1 -buildSystem cargo -platforms x64 -buildNumber 87), the probe (now with the
-# `datapath` harness), vspControl.exe (the echo peer), devcon.exe and the C++ baseline package
-# for phase 1 and the restore step.
+# `datapath` harness), vspControl.exe (the echo peer), devcon.exe, probe-read.exe (the
+# positive control: the client that is known to move bytes on this driver) and the C++
+# baseline package for phase 1 and the restore step.
 set -eu
 BASE='//192.168.1.33/C$/ProgramData/hermes-lc/m5'
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 DEVCON="/c/Program Files (x86)/Windows Kits/10/Tools/x64/devcon.exe"
+PROBE_READ="$ROOT/bin/tools/probe-read.exe"
 
 mkdir -p "$BASE/rust" "$BASE/cpp"
 cp "$ROOT/bin/Release/x64/htsvsp/htsvsp.dll" \
@@ -17,6 +19,13 @@ cp "$ROOT/bin/Release/x64/htsvsp/htsvsp.dll" \
    "$BASE/rust/"
 cp "$ROOT/rust/target/release/htsvsp-probe.exe" "$BASE/"
 cp "$DEVCON" "$BASE/devcon.exe"
+# The positive control is a *build artefact*, not a source file the payload compiles: a run
+# whose control is missing must say so rather than silently measure nothing.
+if [ ! -f "$PROBE_READ" ]; then
+  echo "ERROR: no probe-read.exe at $PROBE_READ (build it with scripts/dut-smoke/build-probe-read.sh)" >&2
+  exit 4
+fi
+cp "$PROBE_READ" "$BASE/"
 
 # The C++ baseline package: the copy the M4 run left on the guest, which is the build the golden
 # transcript was captured against. Phase 1 measures against it, so it has to be the same binary
@@ -27,7 +36,8 @@ if [ ! -f "$BASE/cpp/HtsVsp.dll" ]; then
 fi
 
 for f in "$BASE/rust/htsvsp.dll" "$BASE/rust/htsvsp.inf" "$BASE/rust/vspControl.exe" \
-         "$BASE/htsvsp-probe.exe" "$BASE/cpp/HtsVsp.dll" "$BASE/cpp/htsvsp.inf" "$BASE/devcon.exe"; do
+         "$BASE/htsvsp-probe.exe" "$BASE/probe-read.exe" "$BASE/cpp/HtsVsp.dll" \
+         "$BASE/cpp/htsvsp.inf" "$BASE/devcon.exe"; do
   if [ -f "$f" ]; then
     printf '%-24s %s\n' "$(basename "$f")" "$(sha256sum "$f" | cut -c1-32)"
   else

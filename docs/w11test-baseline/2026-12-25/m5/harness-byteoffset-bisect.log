@@ -1,0 +1,71 @@
+Harness bisect: why every M5 read answered STATUS_INVALID_PARAMETER (0xc000000d)
+=================================================================================
+Where:   the dev host (markr's Windows 11 desktop), NOT the DUT. This is a
+         mechanism experiment, run against drivers that are known to work.
+When:    2026-12-25, after the M5 review asked for the probe's completion
+         handling to be fixed and for a positive control.
+Program: a throwaway binary that declares NtReadFile/NtWriteFile exactly as
+         rust/htsvsp-probe/src/win32.rs did at 80db2d5 and varies one argument
+         at a time. It is not committed; the declarations it uses are the
+         probe's own.
+
+Why this experiment exists
+--------------------------
+M5's DUT run (dut-run-m5-2.log) showed every read completing STATUS_INVALID_PARAMETER
+in ~0 ms and every write completing STATUS_SUCCESS with 0 bytes, identically on
+the Rust build and on the C++ baseline. Two drivers failing the same way, with
+every driver counter at zero and no EvtIoRead ever entered, is not a driver
+symptom: it is a request that never reaches a driver.
+
+Result
+------
+On a handle opened with FILE_FLAG_OVERLAPPED, NtReadFile/NtWriteFile require
+BOTH a non-NULL Event and a non-NULL ByteOffset. A NULL ByteOffset is rejected
+by the I/O manager with STATUS_INVALID_PARAMETER before the request is
+dispatched, so no driver sees it. The probe passed Event but a NULL ByteOffset,
+so both builds looked equally broken. ReadFile/WriteFile hide the difference by
+taking the offset from OVERLAPPED.Offset instead of from a pointer.
+
+Target 1: \\.\NUL (a device, no hardware behind it)
+---------------------------------------------------
+target=\\.\NUL event=176
+overlapped handle=180
+  write [event, no offset, no key] call=0xc000000d iosb=0x0/0
+  read  [event, no offset, no key] call=0xc000000d iosb=0x0/0
+  write [event, offset=0, no key] call=0x0 iosb=0x0/4
+  read  [event, offset=0, no key] call=0xc0000011 iosb=0x0/0
+  write [event, offset=0, key=0] call=0x0 iosb=0x0/4
+  read  [event, offset=0, key=0] call=0xc0000011 iosb=0x0/0
+  write [no event, offset=0, no key] call=0xc000000d iosb=0x0/0
+  read  [no event, offset=0, no key] call=0xc000000d iosb=0x0/0
+kernel32 WriteFile ret=1 err=6 written=4
+
+Reading it: the first line pair is the probe's shape and reproduces the DUT
+failure exactly (0xc000000d, 0 bytes). With `offset=0` the same call on the same
+handle completes with information=4. With `offset=0` but no event it fails again
+— both arguments are required. 0xc0000011 on the NUL read is NUL's own
+end-of-file, i.e. the request reached the driver this time.
+
+Target 2: \\.\COM3 (a real USB serial port on this host, Silabs driver)
+-----------------------------------------------------------------------
+target=\\.\COM3 event=176
+overlapped handle=180
+  write [event, no offset, no key] call=0xc000000d iosb=0x0/0
+  read  [event, no offset, no key] call=0xc000000d iosb=0x0/0
+  write [event, offset=0, no key] call=0x103 iosb=0x0/4
+  read  [event, offset=0, no key] call=0x103 iosb=0x0/0
+kernel32 WriteFile ret=0 err=997 written=0
+  GetOverlappedResult=1 got=4
+
+Reading it: with `offset=0` the write is genuinely asynchronous (0x103 pending)
+and completes with 4 bytes in its own IO_STATUS_BLOCK; the read stays pending
+because nothing is sending, which is what an idle port should do.
+
+What was changed in response
+----------------------------
+rust/htsvsp-probe/src/datapath.rs now has a `Completion` type — its own boxed
+IO_STATUS_BLOCK, its own auto-reset event, its own live ByteOffset — created per
+request and dropped with it, and every read/write/IOCTL goes through it. The
+same commit adds scripts/dut-smoke/probe-read.c as a positive control to the M5
+payload, so the next "both drivers failed" line carries the evidence that the
+harness can move a byte at all.

@@ -633,21 +633,43 @@ next milestone does not have to rediscover it.
 9. **`ConfigureService` still answers `STATUS_UNSUCCESSFUL`**, as at M4 — M6 owns the listener.
    B7 (`CONFIGURE` to an unreachable endpoint) is measured by the probe as `STATUS_UNSUCCESSFUL`,
    which is what a failed `connect` maps to.
-10. **The DoD is NOT met: the DUT data-path run fails, identically on the C++ baseline.** The
-   build, unit-test, lint and install gates are green (framework build status 0, staged DLL
-   `2a53a217…`, DUT loads it by sha256 as `1.0.0.87-d9a1e0e`), but the harness that is supposed to
-   assert bullets 1–3 answers `STATUS_INVALID_PARAMETER` (0xc000000d) to **every** read, in ~0 ms,
-   and completes every write with 0 bytes — on the Rust build **and** on the C++ baseline in the same
-   boot (`docs/w11test-baseline/2026-12-25/m5/dut-run-m5-2.log`, `M5-SCENARIOS FAIL`, `VERDICT=FAIL`).
-   The IOCTL path on the same handle works, and `CONFIGURE` reaches `transportState=2`
-   (`HTS_VSP_TRANSPORT_CLIENT_UP`) on both builds, so the port is configured and connected and the
-   divergence is in the probe's user-mode `NtReadFile`/`NtWriteFile` call, not in either driver.
-   Consequences: bullet 1's transfer comparison, bullets 2 and 3 (the timeout/cancel statuses and the
-   1,000-iteration cancel loop) and §7.4's throughput/CPU numbers are **unverified** — deviation 2's
-   claim that the probe "meets" bullet 1 is a claim about the harness design, not a measured result
-   until the harness is fixed. `M5-G6-THROUGHPUT` reports `ratio=0` for the same reason (no bytes
-   moved), not as a throughput shortfall. Fixing the probe and re-running the payload is the open
-   item before M5 can be called done, and it must be settled before M8's parity sign-off.
+10. **Review round 1: the harness was the M5 failure, and fixing it exposed a real one in the driver.**
+   The first DUT run (deviation 10 as originally written) had every read answer
+   `STATUS_INVALID_PARAMETER` (0xc000000d) in ~0 ms and every write complete with 0 bytes on **both**
+   builds. Round 1 fixed the harness and added a positive control, and the picture is now different in
+   the way that matters:
+
+   * **The harness was broken, and it is fixed.** `NtReadFile`/`NtWriteFile` reject a NULL
+     `ByteOffset` with `STATUS_INVALID_PARAMETER` **before the request reaches any driver** on a
+     handle opened with `FILE_FLAG_OVERLAPPED`; the probe passed one. Reproduced on the dev host
+     against a real serial port and NUL (`docs/w11test-baseline/2026-12-25/m5/harness-byteoffset-bisect.log`):
+     same call, same handle, `offset=0` instead of NULL, and the write goes `STATUS_PENDING` →
+     `information=4`. `datapath.rs` now gives every request its own `Completion` (boxed
+     `IO_STATUS_BLOCK`, own auto-reset event, own live `ByteOffset`), which is also what the review
+     asked for independently of the offset defect.
+   * **`probe-read.exe` is now the payload's positive control**, run first in each phase
+     (`stage-m5.sh` stages the build, `payload-m5.ps1` prints `M5-CONTROL`/`M5-CONTROL-PARITY` and
+     fails the verdict without it). On the C++ baseline it is 5/5, exit 0.
+   * **With the harness fixed, the C++ baseline meets the DoD numbers exactly**
+     (`docs/w11test-baseline/2026-12-25/m5/dut-run-m5-3.log`): B1 `STATUS_TIMEOUT` in 1502 ms
+     (3 × 500 ms), B2 `STATUS_SUCCESS` with the 8 bytes after 599 ms, B3 `STATUS_CANCELLED` with
+     8 bytes after 399 ms, B5 1000/1000 cancels, `readDequeue=1303`, `sockRecvData=1126`.
+   * **The Rust build's read path is dead, and it is the driver, not the harness.** In the same boot,
+     same probe, same peer: the positive control connects (the driver dials and the listener accepts)
+     and every read never completes; `datapath` reads all return `STATUS_PENDING` for the full 10 s
+     wait; `REPORT` ends with `readDequeue=0 sockRecvData=0 waitTimeouts=0 peerDisconnects=0
+     transportState=2` while `readQueueEvents` climbs one per parked read. Writes work
+     (`bytesWritten=4583471`), cancels work (1000/1000 `STATUS_CANCELLED` through
+     `EvtIoCanceledOnQueue`), IOCTLs work, and `CONFIGURE` reaches `CLIENT_UP` — so the socket is up,
+     the requests are parked in the read queue, the queue-ready notification fires, and **the reader
+     thread never dequeues one**. Either the thread is not running or it is not being woken; the
+     counters cannot tell those apart and that is the next measurement (R-26's debugger attach, or
+     `IOCTL_HTSVSP_SET_LOGLEVEL` plus an `OutputDebugString` capture).
+   * **Consequences.** DoD bullets 1–3 and §7.4's numbers are **unverified on the Rust build** — that
+     is now a measured statement, not a harness excuse. `M5-G6-THROUGHPUT` fails for the same reason
+     (reads never return, so the round trip cannot complete). M5 is **not** done, and the next cycle
+     is a driver-defect fix inside M5, not a new milestone.
+
 
 ### M6 — Server mode, shutdown and teardown
 

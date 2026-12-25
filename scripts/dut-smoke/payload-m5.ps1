@@ -6,11 +6,15 @@
 
     Two phases, on the same workload, so the comparison means something:
 
+      0. the **positive control** `probe-read.exe` runs first in each phase, on the build that
+         phase is about. It is the client proven to move bytes on this driver (runbook R-22),
+         so a datapath failure in step 1 cannot be blamed on "the harness cannot read" — and
+         if it fails, the phase's datapath numbers are not evidence of anything;
       1. the **C++ baseline** currently bound to the devnode runs `htsvsp-probe datapath
          timeouts|transfer|cancel|report` - the behaviours B1/B2/B3/B5 and the throughput /
          CPU figures on *this* boot, with *this* echo peer;
       2. the **Rust package** is installed (the framework's 1.0.0.87 build) and the identical
-         four runs are repeated.
+         control + four runs are repeated.
 
     The peer is `vspControl.exe --echoservice <socket-port>`, so a byte written to the port
     comes back on the read side and a transfer can be compared byte for byte without a second
@@ -34,6 +38,8 @@ $rust = Join-Path $base 'rust'
 $cpp = Join-Path $base 'cpp'
 $devcon = Join-Path $base 'devcon.exe'
 $probe = Join-Path $base 'htsvsp-probe.exe'
+$probeRead = Join-Path $base 'probe-read.exe'
+$controlPort = 19200
 $vspControl = Join-Path $rust 'vspControl.exe'
 $instance = 'ROOT\PORTS\0000'
 $hwid = 'UMDF\HtsVsp'
@@ -141,6 +147,24 @@ function Invoke-Scenario([string]$label, [string]$port) {
     return $results
 }
 
+function Invoke-Control([string]$label, [string]$port) {
+    # The positive control: probe-read.exe is the client that is known to move bytes on this
+    # driver (runbook R-22). It runs first in each phase, so a datapath failure afterwards
+    # cannot be blamed on "the harness cannot read" without contradicting this line.
+    $log = Join-Path $base ($label + '-probe-read.log')
+    $name = '\\.\' + $port
+    if (-not (Test-Path $probeRead)) {
+        Write-Output ('M5-CONTROL ' + $label + ' FAIL probe-read.exe not staged at ' + $probeRead)
+        return 127
+    }
+    Write-Host ('control ' + $label + ': ' + $probeRead + ' ' + $name + ' ' + $controlPort)
+    & $probeRead $name $controlPort 2>&1 | Tee-Object -FilePath $log | ForEach-Object { Write-Host $_ }
+    $exit = $LASTEXITCODE
+    Write-Output ('M5-CONTROL ' + $label + ' ' + $(if ($exit -eq 0) { 'PASS' } else { 'FAIL' }) +
+        ' exit=' + $exit + ' (0 = every read pattern worked)')
+    return $exit
+}
+
 function Read-Marker([string]$path, [string]$pattern) {
     if (-not (Test-Path $path)) { return $null }
     $match = Select-String -Path $path -Pattern $pattern | Select-Object -First 1
@@ -220,6 +244,11 @@ if (-not $port) {
 }
 Write-Output ('port=' + $port)
 
+# The positive control comes before the datapath scenarios, on the build that is already
+# bound: it proves *this boot* can move a byte through *this driver* with a client that is
+# not the probe. If it fails here, nothing the probe reports afterwards means anything.
+$cppControl = Invoke-Control 'cpp' $port
+
 $cppRun = $null
 if ($cppPhaseOk) {
     $cppRun = Invoke-Scenario 'cpp' $port
@@ -280,8 +309,13 @@ if (-not $peer.Listening) {
     Stop-EchoPeer $peer
     exit 6
 }
+$rustControl = Invoke-Control 'rust' $port
 $rustRun = Invoke-Scenario 'rust' $port
 Stop-EchoPeer $peer
+
+Step 'positive control (probe-read) on both builds'
+Write-Output ('M5-CONTROL-PARITY ' + $(if (($cppControl -eq 0) -and ($rustControl -eq 0)) { 'PASS' } else { 'FAIL' }) +
+    ' cppExit=' + $cppControl + ' rustExit=' + $rustControl + ' (0 = the known-good client moved bytes on that build)')
 
 Step 'behavioural parity: B1, B2, B3, B5 on both builds'
 $compareRows = @(
@@ -377,6 +411,6 @@ if (Test-Path $cppInf) {
 
 Step 'verdict'
 $ok = ($addRc -eq 0) -and $started -and $isRust -and $rustAllPass -and $parityOk -and $restoredOk -and
-      ($throughputRatio -ge 0.95) -and $cpuOk
+      ($throughputRatio -ge 0.95) -and $cpuOk -and ($cppControl -eq 0) -and ($rustControl -eq 0)
 if ($ok) { Write-Output 'VERDICT=PASS' } else { Write-Output 'VERDICT=FAIL' }
 Step 'done'
