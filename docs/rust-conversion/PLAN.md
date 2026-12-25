@@ -698,6 +698,12 @@ next milestone does not have to rediscover it.
      `WdfRequestUnmarkCancelable`, `WdfRequestCompleteWithInformation`) or QPC stamps around the wait
      and the recv in `process_request`. Until that number moves, M5 is not certifiable and the pull
      request must not be merged as M5 done.
+     **— Superseded 2026-12-25 16:12 EST, numbers unchanged:** `HtsVsp#32` was merged as
+     `76be3a6` and that merge is Mark's M5 approval (approval paragraph at the end of this
+     section), so the last sentence no longer governs the milestone. The measurement and the
+     ruled-out causes above stand as the record of *why* G6 was short; G6 itself is still unmet
+     and the round-4 work is carried in the follow-up pull request on
+     `feature-rust-m5-followup`.
    * **Review round 3's directed test — the trace gate — is measured, and it is not the cost.**
      The release C++ gates every trace line on `Globals.TraceLevel` (`internal.h:65-71`): at the
      default 0 only `TRACE_LEVEL_ERROR` prints, so its per-request VERBOSE/INFO lines cost nothing
@@ -731,6 +737,8 @@ next milestone does not have to rediscover it.
      (`Microsoft-Windows-DriverFrameworks-UserMode`) of the reader thread's
      mark → wait → `recv` → complete cycle, which is a source this repository has not used yet.
      Until that trace names the wait, G6 is unmet and M5 is not certifiable.
+     **— Superseded by the merge recorded below:** M5 is approved with G6 unmet; the missing
+     WDF/UMDF trace is a follow-up instrument, not a gate on the milestone.
 
 
 11. **The per-request trace lines now honour `Globals.TraceLevel` (review round 3).** `lib.rs`
@@ -742,6 +750,18 @@ next milestone does not have to rediscover it.
     is deliberately narrower than the plan's M7 `log.rs` item: M7 still owns the level filter as
     a module and the sweep of every lifecycle/IOCTL line, which stay at ERROR level until then.
     No throughput figure moved (5.410 → 5.171/5.370 MB/s), so this is recorded as a fidelity fix.
+
+**Approved by merge — and one bullet short of its own DoD at the time.** `HtsVsp#32` was merged to
+`main` as `76be3a6` on 2026-12-25 16:12 EST (`merged_by` HollisTech), after the review note *"Fix the
+harness before merging this branch"*, which review rounds 1-3 did. The merge is Mark's approval for
+M5 — the mechanism he defined on the M2/M3/M4 cards — so M5 is closed. §7.4's G6 bullet was **not**
+green when it merged (ratio 0.683/0.735 against a 0.95 bar; the numbers and the ruled-out causes are
+in deviation 10 above), and the round-4 work that followed the merge — the per-request trace gate and
+the phase-order control — rides in the follow-up pull request on
+`feature-rust-m5-followup` (rebased onto this merge commit; it supersedes `HtsVsp#33`, whose
+head still carried the pre-squash commits and could not merge) rather than claiming the bullet
+passed. M6 starts from
+`main` `76be3a6`, not from that follow-up branch.
 
 ### M6 — Server mode, shutdown and teardown
 
