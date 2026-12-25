@@ -38,7 +38,7 @@ use htsvsp_wdf::unicode::{
 use htsvsp_wdf::win32::{close_handle, create_event, set_event};
 use wdk_sys::{
     HANDLE, NTSTATUS, ULONG, WDF_NO_HANDLE, WDF_OBJECT_ATTRIBUTES, WDF_TIMER_CONFIG, WDFDEVICE,
-    WDFDEVICE_INIT, WDFDRIVER, WDFOBJECT, WDFTIMER, call_unsafe_wdf_function_binding,
+    WDFDEVICE_INIT, WDFDRIVER, WDFOBJECT, WDFQUEUE, WDFTIMER, call_unsafe_wdf_function_binding,
 };
 
 use crate::driver::GLOBALS;
@@ -95,6 +95,18 @@ pub struct DeviceContext {
     total_timer: Option<wdk::wdf::Timer>,
     /// Auto-reset event the total timer signals.
     total_timer_event: HANDLE,
+
+    // -- the IOCTL surface's state (M4) ---------------------------------------------
+    /// The manual queue `IOCTL_SERIAL_WAIT_ON_MASK` parks its request in
+    /// (`queue.cpp:163`). WDF owns the object; this only borrows the handle.
+    wait_mask_queue: WDFQUEUE,
+    /// The counters `IOCTL_HTSVSP_REPORT` copies out. At M4 only the three live
+    /// fields are ever non-zero; the byte counters are the data path's (M5), which is
+    /// what PLAN.md M4 means by "counter plumbing (values may stay zero until M5)".
+    stats: htsvsp_abi::HTS_VSP_REPORT,
+    /// `HTS_VSP_TRANSPORT_*` — the render state `IOCTL_HTSVSP_CONFIGURE` owns until
+    /// the socket exists (M5/M6).
+    transport_state: u32,
 }
 
 htsvsp_wdf::wdf_declare_context_type!(pub static DEVICE_CONTEXT: DeviceContext);
@@ -125,6 +137,9 @@ impl DeviceContext {
             interval_timer_event: ptr::null_mut(),
             total_timer: None,
             total_timer_event: ptr::null_mut(),
+            wait_mask_queue: WDF_NO_HANDLE.cast(),
+            stats: zeroed_report(),
+            transport_state: htsvsp_abi::HTS_VSP_TRANSPORT_NONE,
         }
     }
 
@@ -187,6 +202,67 @@ impl DeviceContext {
     #[must_use]
     pub fn pdo_name(&self) -> &FixedUnicodeString<MAX_PDO_NAME_LENGTH> {
         &self.pdo_name
+    }
+
+    /// The wait-mask manual queue `IOCTL_SERIAL_WAIT_ON_MASK` parks into
+    /// (`queue.cpp:163`, `queueContext->WaitMaskQueue`).
+    #[must_use]
+    pub fn wait_mask_queue(&self) -> WDFQUEUE {
+        self.wait_mask_queue
+    }
+
+    /// Recorded once by `QueueCreate`.
+    pub fn set_wait_mask_queue(&mut self, queue: WDFQUEUE) {
+        self.wait_mask_queue = queue;
+    }
+
+    /// The counters `IOCTL_HTSVSP_REPORT` copies out (`deviceContext->Stats`).
+    #[must_use]
+    pub fn stats(&self) -> htsvsp_abi::HTS_VSP_REPORT {
+        self.stats
+    }
+
+    /// Mutable access for the code that updates the counters — M4 only reads them,
+    /// the data path (M5) writes them.
+    pub fn stats_mut(&mut self) -> &mut htsvsp_abi::HTS_VSP_REPORT {
+        &mut self.stats
+    }
+
+    /// `deviceContext->TransportState`.
+    #[must_use]
+    pub fn transport_state(&self) -> u32 {
+        self.transport_state
+    }
+
+    /// Set by `IOCTL_HTSVSP_CONFIGURE` (M4) and by the socket lifecycle (M5/M6).
+    pub fn set_transport_state(&mut self, state: u32) {
+        self.transport_state = state;
+    }
+}
+
+/// The C++ `RtlZeroMemory(&deviceContext->Stats, …)`: the bindings derive no
+/// `Default`, so every field is named here once.
+fn zeroed_report() -> htsvsp_abi::HTS_VSP_REPORT {
+    htsvsp_abi::HTS_VSP_REPORT {
+        bytesWritten: 0,
+        bytesRead: 0,
+        intervalTimerEvents: 0,
+        totalTimerEvents: 0,
+        totalSocketEvents: 0,
+        sockReadEvents: 0,
+        sockRecvData: 0,
+        readQueueEvents: 0,
+        readDequeue: 0,
+        waitTimeouts: 0,
+        traceLevel: 0,
+        waitUnits: 0,
+        peerDisconnects: 0,
+        reconnects: 0,
+        reconnectGiveUps: 0,
+        readsNoTransport: 0,
+        queueDrains: 0,
+        fileCleanups: 0,
+        transportState: 0,
     }
 }
 
@@ -297,6 +373,12 @@ unsafe fn device_configure(device: WDFDEVICE) -> NTSTATUS {
         if let Some(context) = unsafe { DEVICE_CONTEXT.get(device.cast()) } {
             context.created_legacy_device_map = true;
         }
+    }
+
+    // SAFETY: `device` is live.
+    let status = unsafe { crate::queue::create(device) };
+    if !nt_success(status) {
+        return status;
     }
 
     // SAFETY: `device` is live.

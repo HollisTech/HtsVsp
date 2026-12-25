@@ -1,0 +1,4 @@
+counts 44 44 44
+[run1 vs run2] differing records: 0
+[run2 vs C++ fixture] differing records: 0
+[run1 vs C++ fixture] differing records: 0
