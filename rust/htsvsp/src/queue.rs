@@ -282,7 +282,10 @@ unsafe extern "C" fn evt_io_read(queue: WDFQUEUE, request: WDFREQUEST, length: u
     // SAFETY: the read queue is a live manual queue owned by this device.
     match unsafe { owned.forward_to(context.read_queue()) } {
         Ok(()) => {
-            crate::trace!("read request {request:p} queued (length {length})");
+            crate::trace_at!(
+                crate::TRACE_LEVEL_VERBOSE,
+                "read request {request:p} queued (length {length})"
+            );
         }
         Err((owned, status)) => {
             crate::trace!("read request {request:p}: forward failed {status:#x}");
@@ -366,7 +369,10 @@ pub(crate) unsafe extern "C" fn evt_read_request_cancel(request: WDFREQUEST) {
         // SAFETY: the event is device lifetime and closed only in `evt_device_cleanup`.
         unsafe { set_event(event) };
     }
-    crate::trace!("read request {request:p}: cancel event signalled");
+    crate::trace_at!(
+        crate::TRACE_LEVEL_INFO,
+        "read request {request:p}: cancel event signalled"
+    );
 }
 
 /// Complete the request the read path currently owns, if any — `CompleteCurrentRequest`

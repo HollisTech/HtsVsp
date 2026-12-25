@@ -13,17 +13,57 @@
 // lib name is `HtsVsp` and the non_snake_case lint does not apply.
 #![allow(non_snake_case)]
 
-/// A driver trace line — `DbgPrintEx` through `wdk::println!` in a driver build, and a
-/// type-checked no-op under `cargo test`.
+/// Trace levels — `ComPort/internal.h:56-60`. A line prints when its level is at or below
+/// `Globals.TraceLevel`, which a release build starts at `TRACE_LEVEL_ERROR` (0), so
+/// `TRACE_LEVEL_INFO` and `TRACE_LEVEL_VERBOSE` lines cost nothing unless a log level is set.
+pub const TRACE_LEVEL_ERROR: u32 = 0;
+/// `DPFLTR_TRACE_LEVEL` (`internal.h:58`).
+pub const TRACE_LEVEL_INFO: u32 = 2;
+/// `DPFLTR_INFO_LEVEL` (`internal.h:59`).
+pub const TRACE_LEVEL_VERBOSE: u32 = 3;
+
+/// A driver trace line at `$level`, gated on the driver's trace level the way the C++'s
+/// `Trace(Level, …)` macro is (`ComPort/internal.h:65-71`).
 ///
-/// The test build links `wdk-sys`'s `test-stubs`, which have no `DbgPrint`, and the code around
-/// every trace line reads better than a pile of `#[cfg(not(test))]` blocks. The no-op still
-/// type-checks the arguments (so a trace line cannot rot) and still marks its variables used.
+/// The gate matters for cost, not tidiness: the C++ only formats and prints a per-request
+/// `TRACE_LEVEL_VERBOSE` line when a log level has been asked for, while an ungated `trace!`
+/// in UMDF pays a `format!`, a `CString` and an `OutputDebugStringA` on **every** queued read,
+/// every `recv` and every completion. The default level is 0, so the hot path is silent unless
+/// `IOCTL_HTSVSP_SET_LOGLEVEL` raises it — the same shape as the reference.
+#[cfg(not(test))]
+#[macro_export]
+macro_rules! trace_at {
+    ($level:expr, $($arg:tt)*) => {{
+        let level: u32 = $level;
+        if level <= $crate::driver::GLOBALS.trace_level() {
+            wdk::println!($($arg)*);
+        }
+    }};
+}
+
+#[cfg(test)]
+#[macro_export]
+macro_rules! trace_at {
+    ($level:expr, $($arg:tt)*) => {{
+        let _ = $level;
+        let _ = format_args!($($arg)*);
+    }};
+}
+
+/// An ungated trace line — `TRACE_LEVEL_ERROR`, which is what `internal.h:57` maps
+/// `TRACE_LEVEL_ALWAYS` to: a release build prints it without any log level being set.
+///
+/// # Examples
+///
+/// ```
+/// // The gated form is what the per-request data path uses:
+/// // crate::trace_at!(crate::TRACE_LEVEL_VERBOSE, "recv {received} bytes");
+/// ```
 #[cfg(not(test))]
 #[macro_export]
 macro_rules! trace {
     ($($arg:tt)*) => {
-        wdk::println!($($arg)*)
+        $crate::trace_at!($crate::TRACE_LEVEL_ERROR, $($arg)*)
     };
 }
 
