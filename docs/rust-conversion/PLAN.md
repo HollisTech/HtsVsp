@@ -1036,7 +1036,13 @@ tree, `54673e31…` with `INF UmdfLibraryVersion=2.33.0`.
       `WindowsSDKVersion`, and only failing all of those a depth-3 search of the program roots. It
       prints the rule that answered, and on failure prints every rule it tried. The workflow now
       states `TOOLSET: VS2026` in `env:` and runs `.\BuildTools\cargoEnv.ps1 -toolset ${{ env.TOOLSET }} -githubEnv`
-      — one step where there were two, and no path in the YAML that is expected to exist.
+      — one step where there were two, and no path in the YAML that is expected to exist. Proven on
+      the runner, run `52012890924` on `70fdccd`: `cargoEnv: evaluated …\Microsoft Visual Studio\18\Enterprise\Common7\Tools\vsdevcmd.bat`,
+      `libclang C:\Program Files\LLVM\bin (resolved by: PATH entry …)`,
+      `sdk tools …\Windows Kits\10\bin\10.0.26100.0\x64 (resolved by: WindowsSdkDir/WindowsSDKVersion)`,
+      then `Release x64 Build Complete Status 0` (1m34s), signtool signing of dll and cat, 72 tests,
+      clippy/fmt 0, artifact `rust-driver-bin.zip` 983,932 bytes. `BuildTools/tests/test-rust.ps1`
+      is 30 of 30.
     * **The C1–C9 contract table, "deliberately not covered" and "what the fixture does not prove"
       moved from `BuildTools/docs/build.md` to `BuildTools/docs/internal/cargo-contract.md`.** Every
       page in `BuildTools/docs/` other than the new internal one is the help page for one script;
