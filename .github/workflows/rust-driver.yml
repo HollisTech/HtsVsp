@@ -37,6 +37,10 @@ env:
   # that job builds Debug (its own concern), while this package is measured on Release.
   BUILD_CONFIGURATION: Release
   BUILD_PLATFORM: x64
+  # The toolchain hint, the same value and the same mechanism as wdkbuild.yml's TOOLSET:
+  # the command line says which toolchain to use and the toolchain says where its parts
+  # are. Nothing downstream of this file assumes an install path.
+  TOOLSET: VS2026
 
 jobs:
   build:
@@ -80,56 +84,20 @@ jobs:
         "WDKContentRoot=$root" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
         Write-Host "WDKContentRoot=$root"
 
-    - name: Locate libclang
+    - name: Resolve the cargo toolchain environment
       shell: pwsh
-      # bindgen (wdk-sys, htsvsp-abi) aborts without libclang.dll, and its location is an
-      # image detail rather than something this repo controls. Resolved instead of
-      # hard-coded: the image's LLVM first, then the toolset's LLVM component, then a
-      # search of the Visual Studio installs. Exported through GITHUB_ENV so the build and
-      # the test/clippy steps all bindgen against the same dll.
-      run: |
-        $roots = @(
-          (Join-Path $env:ProgramFiles 'LLVM\bin'),
-          (Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\2022\Enterprise\VC\Tools\Llvm\x64\bin')
-        )
-        $hit = $roots | Where-Object { Test-Path (Join-Path $_ 'libclang.dll') } | Select-Object -First 1
-        if (-not $hit) {
-          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
-          if (Test-Path $vswhere) {
-            foreach ($vs in @(& $vswhere -all -property installationPath)) {
-              $found = Get-ChildItem -Path $vs -Filter 'libclang.dll' -Recurse -ErrorAction SilentlyContinue |
-                Select-Object -First 1
-              if ($found) { $hit = $found.DirectoryName; break }
-            }
-          }
-        }
-        if (-not $hit) {
-          throw "libclang.dll not found - bindgen cannot run. Searched: $($roots -join ', ') and every Visual Studio install reported by vswhere."
-        }
-        "LIBCLANG_PATH=$hit" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-        Write-Host "LIBCLANG_PATH=$hit"
-
-    - name: Locate SDK signing tools
-      shell: pwsh
-      # cargo-wdk signs the package with the repo's test certificate: it checks the store with
-      # certmgr.exe and signs htsvsp.dll/.cat with signtool.exe. Both are Windows SDK tools
-      # that the framework's MSBuild path inherits from vcvars but the cargo path does not
-      # import, so a fresh runner cannot find them ("Command 'certmgr.exe' ... program not
-      # found"). Newest SDK servicing that has both is prepended to PATH.
-      run: |
-        $root = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
-        $dir = Get-ChildItem -Path $root -Directory -ErrorAction SilentlyContinue |
-          Sort-Object Name -Descending |
-          ForEach-Object { Join-Path $_.FullName 'x64' } |
-          Where-Object {
-            (Test-Path (Join-Path $_ 'certmgr.exe')) -and (Test-Path (Join-Path $_ 'signtool.exe'))
-          } |
-          Select-Object -First 1
-        if (-not $dir) {
-          throw "no Windows SDK x64 tools directory holding certmgr.exe and signtool.exe under $root"
-        }
-        $dir | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-        Write-Host "SDK signing tools: $dir"
+      # Two of this build's inputs live in a Visual Studio environment that the cargo
+      # path deliberately does not import (C2): libclang.dll, without which bindgen
+      # aborts in wdk-sys and htsvsp-abi, and certmgr.exe/signtool.exe, with which
+      # cargo-wdk signs the package.
+      #
+      # The toolset is the hint, the same one the C++ job passes to build.ps1 - this
+      # file states which toolchain to use and knows nothing else about where it is
+      # installed, what year it is, or where LLVM and the SDK landed. BuildTools resolves
+      # both inputs from the toolset's own environment script and reports the rule that
+      # answered, so a failure names what was looked for rather than only that it failed.
+      # See BuildTools/docs/cargoEnv.md.
+      run: .\BuildTools\cargoEnv.ps1 -toolset ${{ env.TOOLSET }} -githubEnv
 
     - name: Install cargo-wdk
       # Pinned to the version PLAN.md §2.5.2 was checked against (0.2.0); the cargo path's

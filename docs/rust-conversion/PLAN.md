@@ -1018,6 +1018,35 @@ tree, `54673e31…` with `INF UmdfLibraryVersion=2.33.0`.
    file. The test inventory is **72**, not 71: `htsvsp` is 42, whose `log.rs` suite is five tests
    (it also carries `a_higher_level_admits_more_lines`), plus `contract.rs`'s three. Corrected in
    this section, in `05-parity-report.md` §5/§6/§8 and on the wiki milestone log.
+10. **Review round 2 removed the last hardcoded toolchain paths from this repository, and moved the
+    contract out of the framework's help page.** Mark's review of `HtsVsp#37`
+    (`pullrequestreview-6516180880`) said the two literal candidate directories the workflow probed
+    for `libclang.dll` (`%ProgramFiles%\LLVM\bin`, `…\Microsoft Visual Studio\2022\Enterprise\VC\Tools\Llvm\x64\bin`)
+    were the wrong mechanism — "the approach BuildTools takes is for the command line to provide a
+    hint for where the msbuild/msvc toolchain is (see the toolset parameter), that hint is then used
+    to run the environment configuration script(s) associated with the specified toolchain" — and
+    that `BuildTools/docs/build.md`'s "Contract elements" table is internal documentation that does
+    not belong in a help file for `build.ps1`. Both are now done in the framework, not in this
+    repository's YAML:
+    * **`BuildTools/cargoEnv.ps1`** takes the same `-toolset` hint `build.ps1` and `wdkEnv.ps1`
+      take, evaluates that toolset's own environment script (`getVsCmdScripts` → `vsdevcmd.bat` →
+      `Invoke-CmdScript`), and then resolves `libclang.dll` and the SDK signing tools from what the
+      toolchain reports about itself: `-libclangPath`/`LIBCLANG_PATH` first, then
+      `VCToolsInstallDir\Llvm\x64\bin`, then the resolved `PATH`, then `WindowsSdkDir`/
+      `WindowsSDKVersion`, and only failing all of those a depth-3 search of the program roots. It
+      prints the rule that answered, and on failure prints every rule it tried. The workflow now
+      states `TOOLSET: VS2026` in `env:` and runs `.\BuildTools\cargoEnv.ps1 -toolset ${{ env.TOOLSET }} -githubEnv`
+      — one step where there were two, and no path in the YAML that is expected to exist.
+    * **The C1–C9 contract table, "deliberately not covered" and "what the fixture does not prove"
+      moved from `BuildTools/docs/build.md` to `BuildTools/docs/internal/cargo-contract.md`.** Every
+      page in `BuildTools/docs/` other than the new internal one is the help page for one script;
+      the contract is maintainer material. `build.md` keeps the caller-facing description, the
+      prerequisite (libclang, signing tools), the examples and a link to the internal page, and
+      `build.ps1`'s help and refusal messages now name the internal file for the contract.
+    Deviation 7's second half is superseded by this: the SDK signing tools no longer come from a
+    step that guesses the newest `Windows Kits\10\bin\*\x64`, and the WDK content root still comes
+    from `packages.config` (Q11's follow-up, unchanged).
+
 
 
 
