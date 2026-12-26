@@ -892,7 +892,9 @@ The Rust phase also reaches `M6-RUST-INSTALL PASS` (`Status: Started`) and `M6-R
 * `README.md` gains a Rust build/install section; `docs/rust-conversion/05-parity-report.md` is written.
 
 **Status 2026-12-26: IMPLEMENTED — awaiting review. Every DoD bullet is measured; one is met as an
-accepted fail with a follow-up (ARM64 through the framework).** Package `1.0.0.98` built through
+accepted fail with a follow-up (ARM64 through the framework).** The CI job this milestone adds was
+broken when it landed and is now green on the runner (`51962524524`) — four defects, listed under
+DoD 5 below, none of which any read-through had caught. Package `1.0.0.98` built through
 the framework from `272f184`, `Release x64 Build Complete Status 0`
 (`framework-build-rust-x64.log`), staged DLL sha256 `95c09c63…`; the ARM64 package from the same
 tree, `54673e31…` with `INF UmdfLibraryVersion=2.33.0`.
@@ -928,8 +930,28 @@ tree, `54673e31…` with `INF UmdfLibraryVersion=2.33.0`.
 * **CI (DoD 5).** `.github/workflows/rust-driver.yml` — a second job in `wdkbuild.yml`'s shape,
   path-filtered on `rust/**` plus the files the Rust package consumes (`ComPort/htsvsp.inx`,
   `ComPort/htsvsp.rc`, `inc/**`, the BuildTools pin), running the framework build with
-  `-buildSystem cargo`, then `cargo test --workspace`, clippy and fmt, with the WDK NuGet restore
-  Q11 needs and no egress beyond crates.io (cargo-wdk does not timestamp). The C++ job is untouched.
+  `-buildSystem cargo -configurations Release -platforms x64`, then `cargo test --workspace`,
+  clippy and fmt, with the WDK NuGet restore Q11 needs and no egress beyond crates.io
+  (cargo-wdk does not timestamp). The C++ job is untouched.
+
+  **The job is green on the real runner. Getting there took four defects out of the file**, all
+  found by running it rather than by reading it. The first run (`51949299131`) failed at step 3
+  with `error: no such command: wdk`: `cargo wdk --version` was reported *before* the step that
+  installs it, so every build, test, clippy and fmt step was skipped and the job had never built
+  the package at all. Fixing the order exposed three more:
+
+  | Run | Failure | Cause, and what changed |
+  |---|---|---|
+  | `51959286855` | `cannot find directory: …\Windows Kits\10\Include\10.0.26100.0\km/crt` (wdk-sys bindgen) | the runner image has the Windows SDK but no WDK headers; `WDKContentRoot` is now exported from the WDK NuGet package `packages.config` pins (deviation 7) |
+  | `51960449503` | `no MSVC include directory found; set HTSPVSP_MSVC_INCLUDE` | `htsvsp-abi`'s `msvc_roots()` looked only under `…/Microsoft Visual Studio/{2022,2019}`; the image carries VS2026 under `…/18`, so it now asks `vswhere` (deviation 8) |
+  | `51961677125` | `Command 'certmgr.exe' … program not found` | cargo-wdk signs with the repo's test certificate; the SDK signing tools reach the MSBuild path through vcvars, not the cargo path, so a step now prepends the newest SDK `x64` tools directory (deviation 7) |
+
+  `51962524524` (head `e75344b`) is green end to end: `Release x64 Build Complete Status 0` in
+  2m19s, `Signing htsvsp.dll using signtool`, `Signing htsvsp.cat using signtool`, staged to
+  `bin\Release\x64\htsvsp`, then `cargo test --workspace` **72 passed** (42+7+3+20, 1 ignored
+  doctest), clippy `-D warnings` and `fmt --check` exit 0, artifact `rust-driver-bin.zip`
+  989,556 bytes. With no `-buildNumber` the INF is clock-stamped (`build number 0: no
+  STAMPINF_VERSION`), which is what the C++ job does too.
 * **Docs (DoD 6).** `README.md` gains the Rust build/install section, prerequisites and the level
   table §5 #11 asked for; `docs/rust-conversion/05-parity-report.md` is the three-layer roll-up with
   the gates, the open G6 shortfall and the test inventory.
@@ -969,6 +991,22 @@ tree, `54673e31…` with `INF UmdfLibraryVersion=2.33.0`.
    minutes later; both transcripts are committed, and the report says which one is the pass. The
    check is timing-dependent (a 4 KB peer→port read), so the honest statement is "intermittent on
    this guest, not reproduced", not "green".
+7. **CI supplies the WDK content root and the SDK signing tools itself, and that duplication is
+   the follow-up rather than the design.** The runner has the Windows SDK, no WDK headers, and no
+   `certmgr.exe`/`signtool.exe` on the cargo path's environment. Both are environment facts about
+   using `cargo wdk build` outside a vcvars shell, and both belong in the framework's cargo path —
+   the same Q11 follow-up deviation 1 records for ARM64. Until that lands the workflow derives the
+   content root from `packages.config` (so the WDK version is named in exactly one place) and
+   prepends the newest SDK `x64` tools directory from the installed kit. Nothing about the C++
+   path changed, and the two jobs still build from one WDK servicing.
+8. **`htsvsp-abi`'s MSVC discovery now asks `vswhere` instead of listing VS year folders.** This
+   edits a file M2 delivered, which is why it is recorded rather than folded in silently: the CI
+   image installs VS2026 under `…/Microsoft Visual Studio/18`, the list named only `2022` and
+   `2019`, so the build script panicked with `no MSVC include directory found` on a machine that
+   had a perfectly good C++ toolset (the C++ job on that runner builds with `-toolset VS2026`).
+   A hardcoded year list is a second source of truth that goes stale; `vswhere` is the supported
+   one, the explicit list stays as a fallback and now names `18`, and every candidate is still
+   validated by the presence of `include/vcruntime.h`.
 
 
 
