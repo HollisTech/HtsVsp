@@ -891,6 +891,87 @@ The Rust phase also reaches `M6-RUST-INSTALL PASS` (`Status: Started`) and `M6-R
 * CI: the new job is one more line in the same shape as the C++ job — `.\BuildTools\build.ps1 -buildSystem cargo -configurations Release -platforms x64` (it regenerates the gitignored `inc/ntverp.h` that `ComPort/htsvsp.rc` includes, then builds, packages and stages into `bin/`), followed by `cargo test --workspace` and `cargo clippy --workspace -- -D warnings`. HTTP egress is available (R17) or timestamping is disabled with a note. The existing C++ job is untouched.
 * `README.md` gains a Rust build/install section; `docs/rust-conversion/05-parity-report.md` is written.
 
+**Status 2026-12-26: IMPLEMENTED — awaiting review. Every DoD bullet is measured; one is met as an
+accepted fail with a follow-up (ARM64 through the framework).** Package `1.0.0.98` built through
+the framework from `272f184`, `Release x64 Build Complete Status 0`
+(`framework-build-rust-x64.log`), staged DLL sha256 `95c09c63…`; the ARM64 package from the same
+tree, `54673e31…` with `INF UmdfLibraryVersion=2.33.0`.
+
+**Evidence** in `docs/w11test-baseline/2026-12-26/m7/`, plus
+[`inf-parity.md`](inf-parity.md) (the generated INF table) and
+[`05-parity-report.md`](05-parity-report.md) (the roll-up the DoD asks for).
+
+* **Gates 1–3 (tests, fmt, clippy).** `cargo test --workspace` **72 passed** (htsvsp 42, wdf 20,
+  abi 7, probe 3; 1 ignored doctest) — the htsvsp count now includes four `log.rs` tests (the level
+  table, "0 is errors only", B8's range rule, the sink's path budget) and three `contract.rs` tests
+  (D5's byte copy, D11's placeholder and `$UMDFVERSION$` token, the binary name agreeing across
+  `[SourceDisksFiles]`, `UmdfService` and `[lib] name`). `cargo fmt --all --check` and
+  `cargo clippy --workspace --all-targets -- -D warnings` both exit 0.
+* **INF field parity (DoD 3), generated.** `scripts/parity/inf_parity.py` compares the staged C++
+  and Rust INFs at the same build number: **47 fields per platform; x64 47/47 identical; ARM64 46
+  identical + 1 justified** (`UmdfLibraryVersion` 2.15 vs 2.33 — and the 2.15 side is the **C++**
+  ARM64 configuration, whose x64 sibling is already at 2.33). `DriverVer` is no longer an accepted
+  difference: both platforms declare `12/26/2026,1.0.0.98`. The `n = 0` row is measured too, and it
+  corrects §2.4 (deviation 2). Byte-level the INFs differ in 2,268 bytes of whitespace — the bar is
+  field identity, which is what `infverif` and PnP read.
+* **ARM64 build gate (DoD 4) — package produced, framework path recorded as an accepted fail.**
+  `cargo wdk build --target-arch arm64` produces a signed package: PE machine `0xaa64`, 310,272
+  bytes, INF `UmdfLibraryVersion=2.33.0` (`arm64-cargo-wdk-build.log`). It needs the content root
+  `scripts/parity/m7-wdk-root.py` assembles, because `build.ps1 -buildSystem cargo -platforms ARM64`
+  fails in `wdk-sys`' bindgen: the *installed* kit is `10.0.26100.0`, whose `km/crt/intrin.h`
+  declares `__prefetch(const void *)` unguarded, while the NuGet WDK packages (`…26100.3323`,
+  `…28000.2526`) carry the "Clang 18 has an incorrect definition" branch
+  (`framework-build-rust-arm64.log`, 74 KB of the bindgen failure). x64 is unaffected because those
+  headers are only compiled for the ARM64 target. **Follow-up card: BuildTools should export
+  `WDKContentRoot`/`WDKBinRoot`/`WDKToolRoot` from the project's WDK NuGet package (Q11's pin), which
+  would make the framework path work and stop two artefacts being built from two WDK servicings.**
+* **CI (DoD 5).** `.github/workflows/rust-driver.yml` — a second job in `wdkbuild.yml`'s shape,
+  path-filtered on `rust/**` plus the files the Rust package consumes (`ComPort/htsvsp.inx`,
+  `ComPort/htsvsp.rc`, `inc/**`, the BuildTools pin), running the framework build with
+  `-buildSystem cargo`, then `cargo test --workspace`, clippy and fmt, with the WDK NuGet restore
+  Q11 needs and no egress beyond crates.io (cargo-wdk does not timestamp). The C++ job is untouched.
+* **Docs (DoD 6).** `README.md` gains the Rust build/install section, prerequisites and the level
+  table §5 #11 asked for; `docs/rust-conversion/05-parity-report.md` is the three-layer roll-up with
+  the gates, the open G6 shortfall and the test inventory.
+* **G4 re-measured on this package** (the driver changed in `log.rs`/`driver.rs`, so the last M6
+  measurement was not good enough to inherit). The M6 payload ran twice on the `272f184` package
+  (`dut-run-m7-2.log`, `M6-PAYLOAD VERDICT=PASS checks=21 failures=0`; loaded module `95c09c63…`
+  `1.0.0.98-272f184` proven per phase): server parity 5/7 vs 5/7 per-check identical, unload
+  297 ms C++ / 328 ms Rust, ten cycles 0/10 failed, `\KernelObjects` 23→23, `WSACleanup` 10/10.
+  **The first of the two runs failed one check** (`M6-SERVER-PARITY`: `DOWN` 4/7 on the Rust build,
+  `dut-run-m7-1.log`); the re-run on the same package restored 5/7, so it is recorded as an
+  intermittent peer-read timing on this guest, not reproduced, rather than as a pass.
+
+**Deviations, recorded because they are decisions rather than oversights.**
+
+1. **The ARM64 package is built by `cargo wdk build` directly, not by the framework.** The DoD
+   allows "recorded as an accepted fail with the reason and a follow-up card"; the reason is the
+   installed kit's servicing level, the follow-up is Q11's content-root pin in BuildTools. The
+   package itself is real (signed, `infverif`-clean, PE `0xaa64`), so the INF parity row and R20's
+   "build-only" claim are measured — just not through `build.ps1` yet.
+2. **`n = 0` does not leave the `.inx` placeholder — §2.4's claim was wrong.** Measured: with no
+   build number **both** packaging tools clock-stamp `DriverVer` as `h.m.s.millis` (C++
+   `12/26/2026,7.26.2.742`, Rust `12/26/2026,7.26.30.128`), so the row cannot agree and is excluded
+   from the equality claim. Recorded in `inf-parity.md` next to the row rather than in a footnote.
+3. **`UmdfLibraryVersion` is recorded per platform, not per package name.** The C++ x64 INF is
+   `2.33.0` (same as the Rust package), and only the C++ ARM64 INF is `2.15.0`. Treating "2.15" as
+   the reference's value would have been a wrong generalisation from the ARM64 row.
+4. **The trace surface keeps a file sink; ETW stays out.** M6's deviation 2 handed M7 "a real sink";
+   §1.2 makes ETW a non-goal, so `log::persist` is the sink — the same marker line, now with the
+   buffer arithmetic and path budget in `log.rs` instead of inline in the unload callback, and a
+   `false` return instead of a silently dropped write.
+5. **The `log.rs` level word moved out of `driver::Globals`.** `SET_LOGLEVEL`, `GET_LOGLEVEL`,
+   `REPORT` and the `trace_at!` gate all read `log::level()`; `Globals` keeps the two methods the
+   call sites already had. One atomic, one owner — a second copy is what let the range rule be
+   stated twice (M4's `TRACE_LEVEL_MAX` is now `log::MAX_LEVEL`, used only by `log::request_level`).
+6. **The DUT check that failed on the first run was re-run rather than explained away.** One
+   transport sub-check (`DOWN`) failed once on the Rust build and passed on the identical package
+   minutes later; both transcripts are committed, and the report says which one is the pass. The
+   check is timing-dependent (a 4 KB peer→port read), so the honest statement is "intermittent on
+   this guest, not reproduced", not "green".
+
+
+
 ### M8 — Parity sign-off and retirement of the C++ driver
 
 **Changes.** Delete `ComPort/*.cpp` (already-dropped `ringbuffer.*` included), remove `htsVsp` from `htsvsp.sln`, update CI/CodeQL paths, archive the C++ tree if the reviewer prefers that over deletion.
