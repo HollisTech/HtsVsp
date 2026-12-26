@@ -775,8 +775,10 @@ passed. M6 starts from
 
 **Evidence (measured 2026-12-25 on w11test; `docs/w11test-baseline/2026-12-25/m6/`).** One boot,
 both builds, one payload: `dut-run-m6-9.log`, `M6-PAYLOAD VERDICT=PASS checks=21 failures=0`, in
-133 s. Package `1.0.0.97` built through the framework from `2868eeb` — the head of this branch, so the
-tree this transcript measures is the tree under review (`framework-build-97.log`, `Release x64 Build
+126.3 s (`TOTAL_SECONDS=126.3` in the log's footer; the payload itself is `PAYLOAD_SECONDS=125.9`).
+Package `1.0.0.97` built through the framework from `2868eeb`, the branch head **at build time**; the
+current head `33d8086` adds only this transcript, its build log and this paragraph, so the driver
+sources measured are exactly those under review (`framework-build-97.log`, `Release x64 Build
 Complete Status 0`), staged DLL sha256 `40dfd495…`, loaded as `version=1.0.0.97-2868eeb`. **Each
 phase now proves which package answered** (`M6-CPP-HOSTLOAD` / `M6-RUST-HOSTLOAD`): the module mapped
 in the host is that phase's staged DLL — C++ `777957de…` `1.0.0.84-35bf7c9`, Rust `40dfd495…`
@@ -808,8 +810,9 @@ The Rust phase also reaches `M6-RUST-INSTALL PASS` (`Status: Started`) and `M6-R
   `WSACleanup completed status 0` line per unload.
 * **`cargo test` covers the shutdown state machine (DoD 4).** `network/shutdown.rs` runs the
   protocol (stop flag → wake every event → shut the sockets down → bounded joins → stop the timers
-  → F9 drain) through `SocketLayer`/`ThreadLayer` traits, so 34 crate tests exercise the ordering,
-  the missed 5 s join (detached and reported) and the no-`TerminateThread` rule with a mock socket.
+  → F9 drain) through `SocketLayer`/`ThreadLayer` traits: **6 tests in `network/shutdown.rs`**
+  exercise the ordering, the missed 5 s join (detached and reported) and the no-`TerminateThread`
+  rule with a mock socket, inside a crate whose 34 tests are all green.
 
 **Deviations, recorded because they are decisions rather than oversights.**
 
