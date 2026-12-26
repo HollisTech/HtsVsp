@@ -698,7 +698,70 @@ next milestone does not have to rediscover it.
      `WdfRequestUnmarkCancelable`, `WdfRequestCompleteWithInformation`) or QPC stamps around the wait
      and the recv in `process_request`. Until that number moves, M5 is not certifiable and the pull
      request must not be merged as M5 done.
+     **— Superseded 2026-12-25 16:12 EST, numbers unchanged:** `HtsVsp#32` was merged as
+     `76be3a6` and that merge is Mark's M5 approval (approval paragraph at the end of this
+     section), so the last sentence no longer governs the milestone. The measurement and the
+     ruled-out causes above stand as the record of *why* G6 was short; G6 itself is still unmet
+     and the round-4 work is carried in the follow-up pull request on
+     `feature-rust-m5-followup`.
+   * **Review round 3's directed test — the trace gate — is measured, and it is not the cost.**
+     The release C++ gates every trace line on `Globals.TraceLevel` (`internal.h:65-71`): at the
+     default 0 only `TRACE_LEVEL_ERROR` prints, so its per-request VERBOSE/INFO lines cost nothing
+     on the shipping driver. The port's `trace!` was ungated `wdk::println!` — a `format!`, a
+     `CString` and an `OutputDebugStringA` on every queued read, every `recv` and every completion.
+     `trace_at!` now carries the same gate with the three levels `internal.h:56-60` names, and the
+     data path's lines moved to the levels the reference uses (queued read and the `recv`/complete
+     lines VERBOSE, timers and the cancel notification INFO, the `STATUS_TIMEOUT` line picking
+     INFO vs VERBOSE on `Information` exactly as `network.cpp:822` does). Measured on `1.0.0.90`
+     in two boots (`dut-run-m5-8.log`, `dut-run-m5-9.log`): Rust **5.171** and **5.370 MB/s**
+     against 5.410 in the ungated boot — inside the same-build spread, so the gate is a fidelity
+     fix, not a performance one. The hypothesis is closed; the gate stays.
+   * **The phase order was the next suspect, and it is measured too.** Phase 1 always runs the C++
+     baseline first, and in `dut-run-m5-8.log` the baseline's own 64 KB figure collapsed to
+     **35.161 MB/s** (67.150 the boot before, 67.059 again in `m5-9`) — no change on our side can
+     explain that, so the payload now re-measures the baseline *late* in the same boot (phase 3,
+     7 samples, same devnode and peer). `dut-run-m5-9.log`: `M5-ORDER cppEarly=7.862
+     cppLate=7.311 rust=5.370`, `cppLate/cppEarly=0.93`. That is a 7 % drift, not the 30 % gap:
+     the early ratio 0.683 becomes 0.735 against the late baseline. Phase order is not the
+     mechanism either.
+   * **What is left is a per-exchange wait on the 4096-byte path, and the numbers now bound it.**
+     Same boot, same window (8), same peer: WUDFHost CPU per MB is **0.0578 (C++) vs 0.0557
+     (Rust)** — the port does not spend more CPU per byte. At 64 KB chunks the builds are level:
+     **67.059 (early) / 63.738 (late) C++ against 66.098 Rust**. At 4096 bytes one exchange costs
+     **497 µs (C++, window 8) / 730 µs (lockstep)** against **727 µs / 1067 µs** for Rust — and
+     Rust's 4 KB exchange (~1.05 ms) is nearly its own 64 KB exchange (~0.99 ms), while the C++'s
+     scales with the payload (0.73 → 0.98 ms). So the deficit is a ~1 ms floor **per exchange**
+     that is neither CPU nor per byte and does not appear at 64 KB. Black-box timing has now
+     ruled out the three things it can rule out (CPU, byte count, phase order); the next
+     instrument is a timestamped WDF/UMDF event trace
+     (`Microsoft-Windows-DriverFrameworks-UserMode`) of the reader thread's
+     mark → wait → `recv` → complete cycle, which is a source this repository has not used yet.
+     Until that trace names the wait, G6 is unmet and M5 is not certifiable.
+     **— Superseded by the merge recorded below:** M5 is approved with G6 unmet; the missing
+     WDF/UMDF trace is a follow-up instrument, not a gate on the milestone.
 
+
+11. **The per-request trace lines now honour `Globals.TraceLevel` (review round 3).** `lib.rs`
+    defines `trace_at!(level, …)` with the same gate the C++'s `Trace(Level, …)` macro
+    (`internal.h:65-71`) applies, plus the levels `internal.h:56-60` names; `trace!` is
+    `TRACE_LEVEL_ERROR`, which is what `TRACE_LEVEL_ALWAYS` maps to. The data path's lines were
+    moved to the levels the reference uses, so at the default level 0 the hot path is silent and
+    an operator who raises the level gets the same diagnostics the C++ emits at that level. This
+    is deliberately narrower than the plan's M7 `log.rs` item: M7 still owns the level filter as
+    a module and the sweep of every lifecycle/IOCTL line, which stay at ERROR level until then.
+    No throughput figure moved (5.410 → 5.171/5.370 MB/s), so this is recorded as a fidelity fix.
+
+**Approved by merge — and one bullet short of its own DoD at the time.** `HtsVsp#32` was merged to
+`main` as `76be3a6` on 2026-12-25 16:12 EST (`merged_by` HollisTech), after the review note *"Fix the
+harness before merging this branch"*, which review rounds 1-3 did. The merge is Mark's approval for
+M5 — the mechanism he defined on the M2/M3/M4 cards — so M5 is closed. §7.4's G6 bullet was **not**
+green when it merged (ratio 0.683/0.735 against a 0.95 bar; the numbers and the ruled-out causes are
+in deviation 10 above), and the round-4 work that followed the merge — the per-request trace gate and
+the phase-order control — rides in the follow-up pull request on
+`feature-rust-m5-followup` (rebased onto this merge commit; it supersedes `HtsVsp#33`, whose
+head still carried the pre-squash commits and could not merge) rather than claiming the bullet
+passed. M6 starts from
+`main` `76be3a6`, not from that follow-up branch.
 
 ### M6 — Server mode, shutdown and teardown
 

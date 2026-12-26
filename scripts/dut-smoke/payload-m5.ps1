@@ -169,6 +169,21 @@ function Invoke-Control([string]$label, [string]$port) {
     return $exit
 }
 
+function Invoke-ThroughputOnly([string]$label, [string]$port, [int]$repeat = 7) {
+    # One scenario, more samples, no re-install: used for the *second* baseline measurement at
+    # the end of the boot. The phase order is fixed (C++ first, Rust second), so a baseline that
+    # is measured only once, first, cannot distinguish "the Rust driver is slower" from "the first
+    # phase ran on a colder/ busier machine". This pass is the control for that.
+    $log = Join-Path $base ($label + '-throughput.log')
+    $cpuBefore = WudfCpuSeconds
+    & $probe datapath throughput --port $port --socket-port $sockPort --mb 10 --chunk 4096 --repeat $repeat 2>&1 |
+        Tee-Object -FilePath $log | ForEach-Object { Write-Host $_ }
+    $exit = $LASTEXITCODE
+    $cpuAfter = WudfCpuSeconds
+    Write-Host ('SCENARIO ' + $label + ' throughput exit=' + $exit + ' wudfCpuSec=' + [math]::Round($cpuAfter - $cpuBefore, 3))
+    return $log
+}
+
 function Read-Marker([string]$path, [string]$pattern) {
     if (-not (Test-Path $path)) { return $null }
     $match = Select-String -Path $path -Pattern $pattern | Select-Object -First 1
@@ -447,6 +462,49 @@ if (Test-Path $cppInf) {
 } else {
     Write-Output ('M5-RESTORE SKIP baseline package not staged at ' + $cppInf)
 }
+
+Step 'phase 3: the baseline again, late in the boot (the phase-order control)'
+# The boot order is fixed: the C++ baseline runs first, the Rust package second. Both the true
+# cost and the machine's own drift land on that one comparison, and boot-to-boot the baseline's
+# own 64 KB figure has moved 2x (67.150 -> 35.161 MB/s) while the Rust figure barely moved, which
+# is not a property of either driver. This pass re-measures the *baseline* at the end of the boot,
+# on the same devnode and the same echo peer, so "early baseline vs late baseline" (drift) can be
+# separated from "baseline vs Rust" (the thing G6 is about).
+$cppLateSummary = $null
+if ($restoredOk) {
+    $peerLate = Start-EchoPeer
+    if ($peerLate.Listening) {
+        $portLate = Get-ComPort
+        if ($portLate) {
+            $lateLog = Invoke-ThroughputOnly 'cpp-late' $portLate 7
+            $cppLateSummary = Read-Marker $lateLog '^DP-THROUGHPUT-SUMMARY'
+        } else {
+            Write-Output 'M5-ORDER FAIL the restored baseline has no COM name'
+        }
+        Stop-EchoPeer $peerLate
+    } else {
+        Write-Output ('M5-ORDER FAIL the echo peer did not start for the late pass: ' + $peerLate.Error)
+        Stop-EchoPeer $peerLate
+    }
+} else {
+    Write-Output 'M5-ORDER SKIP the baseline was not restored'
+}
+$cppLate = if ($cppLateSummary) { Field $cppLateSummary 'mbpsMedian' } else { $null }
+$cppLate64k = if ($cppLateSummary) { Field $cppLateSummary 'mbpsMedian64k' } else { $null }
+$cppLateWindow = if ($cppLateSummary) { Field $cppLateSummary 'window' } else { $null }
+$lateRatio = 0.0
+if ($cppLate -and $rustThroughput -and [double]$cppLate -gt 0) {
+    $lateRatio = [math]::Round([double]$rustThroughput / [double]$cppLate, 3)
+}
+$drift = 0.0
+if ($cppLate -and $cppThroughput -and [double]$cppThroughput -gt 0) {
+    $drift = [math]::Round([double]$cppLate / [double]$cppThroughput, 3)
+}
+Write-Output ('M5-ORDER cppEarly=' + $cppThroughput + ' cppLate=' + $cppLate + ' rust=' + $rustThroughput +
+    ' MB/s (4096-byte reads, window ' + $cppWindow + '/' + $cppLateWindow + ')')
+Write-Output ('M5-ORDER-64K cppEarly=' + $cpp64k + ' cppLate=' + $cppLate64k + ' rust=' + $rust64k + ' MB/s')
+Write-Output ('M5-ORDER-RATIO rust/cppLate=' + $lateRatio + ' rust/cppEarly=' + $throughputRatio +
+    ' cppLate/cppEarly=' + $drift + ' (1.0 = no drift; the G6 ratio is only a driver property if this is close to 1)')
 
 Step 'verdict'
 $ok = ($addRc -eq 0) -and $started -and $isRust -and $rustAllPass -and $cppAllPass -and $parityOk -and $restoredOk -and
