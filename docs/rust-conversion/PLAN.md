@@ -904,8 +904,9 @@ tree, `54673e31…` with `INF UmdfLibraryVersion=2.33.0`.
 [`05-parity-report.md`](05-parity-report.md) (the roll-up the DoD asks for).
 
 * **Gates 1–3 (tests, fmt, clippy).** `cargo test --workspace` **72 passed** (htsvsp 42, wdf 20,
-  abi 7, probe 3; 1 ignored doctest) — the htsvsp count now includes four `log.rs` tests (the level
-  table, "0 is errors only", B8's range rule, the sink's path budget) and three `contract.rs` tests
+  abi 7, probe 3; 1 ignored doctest) — the htsvsp count now includes five `log.rs` tests (the level
+  table, "0 is errors only", the filter admitting a higher level's lines, B8's range rule, the
+  sink's path budget) and three `contract.rs` tests
   (D5's byte copy, D11's placeholder and `$UMDFVERSION$` token, the binary name agreeing across
   `[SourceDisksFiles]`, `UmdfService` and `[lib] name`). `cargo fmt --all --check` and
   `cargo clippy --workspace --all-targets -- -D warnings` both exit 0.
@@ -917,8 +918,10 @@ tree, `54673e31…` with `INF UmdfLibraryVersion=2.33.0`.
   corrects §2.4 (deviation 2). Byte-level the INFs differ in 2,268 bytes of whitespace — the bar is
   field identity, which is what `infverif` and PnP read.
 * **ARM64 build gate (DoD 4) — package produced, framework path recorded as an accepted fail.**
-  `cargo wdk build --target-arch arm64` produces a signed package: PE machine `0xaa64`, 310,272
-  bytes, INF `UmdfLibraryVersion=2.33.0` (`arm64-cargo-wdk-build.log`). It needs the content root
+  `cargo wdk build --target-arch arm64` produces a signed package: PE machine `0xaa64`, 312,320
+  bytes — the **signed** `htsvsp_package/htsvsp.dll`, sha256 `54673e31…`; the pre-signing
+  `target/aarch64-pc-windows-msvc/release/HtsVsp.dll` is 305,152 — with INF
+  `UmdfLibraryVersion=2.33.0` (`arm64-cargo-wdk-build.log`). It needs the content root
   `scripts/parity/m7-wdk-root.py` assembles, because `build.ps1 -buildSystem cargo -platforms ARM64`
   fails in `wdk-sys`' bindgen: the *installed* kit is `10.0.26100.0`, whose `km/crt/intrin.h`
   declares `__prefetch(const void *)` unguarded, while the NuGet WDK packages (`…26100.3323`,
@@ -1007,6 +1010,14 @@ tree, `54673e31…` with `INF UmdfLibraryVersion=2.33.0`.
    A hardcoded year list is a second source of truth that goes stale; `vswhere` is the supported
    one, the explicit list stays as a fallback and now names `18`, and every candidate is still
    validated by the presence of `include/vcruntime.h`.
+9. **Three numbers in the M7 record were wrong; they are corrected here** — a record fix, no code
+   change, found in review round 1 by measuring the artefacts instead of re-reading the prose.
+   The ARM64 package's DLL is **312,320 bytes**, not 310,272: that is the signed
+   `htsvsp_package/htsvsp.dll` (sha256 `54673e31…`), while the pre-signing
+   `target/aarch64-pc-windows-msvc/release/HtsVsp.dll` is 305,152 — 310,272 is the size of neither
+   file. The test inventory is **72**, not 71: `htsvsp` is 42, whose `log.rs` suite is five tests
+   (it also carries `a_higher_level_admits_more_lines`), plus `contract.rs`'s three. Corrected in
+   this section, in `05-parity-report.md` §5/§6/§8 and on the wiki milestone log.
 
 
 

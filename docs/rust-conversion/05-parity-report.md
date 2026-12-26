@@ -121,14 +121,14 @@ the data path's per-request lines sit behind `TRACE_LEVEL_VERBOSE`, so a release
 |---|---|---|
 | **G1** | `build.ps1 -buildSystem cargo` succeeds; clippy + fmt clean | **green** — build number 98, `Release x64 Build Complete Status 0` (`m7/framework-build-rust-x64.log`); clippy `-D warnings` and `fmt --check` exit 0 |
 | **G2** | package without `--sample`, strict `infverif`, `inf2cat` signability `Errors: None`, staged under `bin/<config>/<platform>/`, no `VCRUNTIME140.dll` in the imports | **green** — `cargo wdk build` runs `stampinf`, `inf2cat`, `infverif` and signs both files; staged to `bin/Release/x64/htsvsp/` |
-| **G3** | `cargo test --workspace` green (includes the ABI size assertions) | **green** — 71 tests, 0 failed, 1 ignored doctest |
+| **G3** | `cargo test --workspace` green (includes the ABI size assertions) | **green** — 72 tests, 0 failed, 1 ignored doctest |
 | **G4** | install on the DUT, device Started, uninstall clean, no `WUDFHost` crash | **green at M6** — `dut-run-m6-9.log`, 21/21 checks, ten cycles |
 | **G5** | probe diff against the golden transcript: zero unexplained deltas | **green at M4** — 44/44 records |
 | **G6** | throughput ≥ 95 % of baseline and no idle-CPU regression | **OPEN — throughput 0.683/0.735, idle CPU fine (§4). A blocker for M8.** |
 
 ## 6. Test inventory (M7's "test suite consolidated")
 
-One command, `cargo test --workspace`, covers all four crates. The 71 tests and what each suite
+One command, `cargo test --workspace`, covers all four crates. The 72 tests and what each suite
 is responsible for:
 
 | Crate / module | Tests | What it pins |
@@ -141,7 +141,7 @@ is responsible for:
 | `htsvsp::network::shutdown` | 6 | teardown ordering: wake every event, bounded join, no `TerminateThread`, the 5 s bound |
 | `htsvsp::queue` | 3 | queue creation, the read manual queue, cancel ownership |
 | `htsvsp::device` | 3 | the device context, interface/PDO naming, `REPORT` snapshot |
-| `htsvsp::log` | 4 | the level table, "0 is errors only", the `SET_LOGLEVEL` range rule (B8) |
+| `htsvsp::log` | 5 | the level table, "0 is errors only", `a_higher_level_admits_more_lines`, the `SET_LOGLEVEL` range rule (B8), the sink's path budget |
 | `htsvsp::contract` | 3 | **D5** the INF is a byte copy of the `.inx`; **D11** the placeholder `DriverVer` and `$UMDFVERSION$` token survive; the binary name agrees across INF, `UmdfService` and `[lib] name` |
 | `htsvsp-wdf` | 20 | the raw layer: contexts, request ownership (double completion is a compile error), registry key close-on-drop, unicode string limits, queue/`WDFMEMORY` wrappers, the SDK layout assertions |
 | `htsvsp-abi` | 7 | ABI sizes/offsets: `HTS_VSP_CONFIG` 260, `address` at offset 4, `HTS_VSP_REPORT` 144 with the 88-byte legacy prefix, `SERIAL_TIMEOUTS` 20, `SERIAL_LINE_CONTROL` 3 |
@@ -170,8 +170,11 @@ The ones that change how this report should be read:
 ## 8. The ARM64 build gate (M7's fourth bullet)
 
 `cargo wdk build --target-arch arm64` **produces a package**: PE machine `0xaa64` (ARM64),
-310,272 bytes, INF `UmdfLibraryVersion=2.33.0`, `DriverVer 12/26/2026,1.0.0.98`, signed with
-the same test certificate (`rust/target/aarch64-pc-windows-msvc/release/htsvsp_package/`).
+**312,320 bytes** — the signed DLL at
+`rust/target/aarch64-pc-windows-msvc/release/htsvsp_package/htsvsp.dll`, sha256 `54673e31…`
+(the raw pre-signing `release/HtsVsp.dll` is 305,152 bytes; the earlier 310,272 figure in this
+report matched neither file and is corrected here) — INF `UmdfLibraryVersion=2.33.0`,
+`DriverVer 12/26/2026,1.0.0.98`, signed with the same test certificate.
 
 Getting there exposed a real toolchain defect, which is why the framework invocation is recorded
 as **failed** rather than quietly replaced:
