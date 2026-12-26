@@ -16,6 +16,7 @@
 
 use std::env;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 fn main() {
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
@@ -153,13 +154,37 @@ fn sdk_roots() -> Vec<PathBuf> {
 }
 
 fn msvc_roots() -> Vec<PathBuf> {
+    // Ask, rather than guess. `vswhere.exe` ships with every VS 2017+ installation and
+    // reports the install directory whatever the folder is named: VS 2022 lives under
+    // `.../2022`, VS 2026 under `.../18`. A hardcoded year list therefore stops working
+    // the moment the toolchain moves - which is exactly what happened on the CI runner,
+    // whose image carries VS2026 and nothing under `.../2022`. The explicit list stays as
+    // a fallback for a machine without vswhere, and now names 18 (VS2026) as well.
     let mut roots = Vec::new();
-    for year in ["2022", "2019"] {
+    let vswhere =
+        PathBuf::from("C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe");
+    let vswhere_output = if vswhere.exists() {
+        Command::new(&vswhere)
+            .args(["-all", "-products", "*", "-property", "installationPath"])
+            .output()
+            .ok()
+    } else {
+        None
+    };
+    if let Some(output) = vswhere_output {
+        for line in String::from_utf8_lossy(&output.stdout).lines() {
+            let path = PathBuf::from(line.trim());
+            if !line.trim().is_empty() && path.is_dir() && !roots.contains(&path) {
+                roots.push(path);
+            }
+        }
+    }
+    for year in ["2022", "18", "2019"] {
         for edition in ["Enterprise", "Professional", "Community", "BuildTools"] {
             let path = PathBuf::from(format!(
                 "C:/Program Files/Microsoft Visual Studio/{year}/{edition}"
             ));
-            if path.exists() {
+            if path.exists() && !roots.contains(&path) {
                 roots.push(path);
             }
         }

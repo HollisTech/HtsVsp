@@ -23,10 +23,6 @@ use crate::device::DeviceContext;
 use crate::driver::GLOBALS;
 use crate::ioctl::{bytes_of, bytes_of_mut};
 
-/// `TRACE_LEVEL_MAX` — `TRACE_LEVEL_VERBOSE` = `DPFLTR_INFO_LEVEL` = 3
-/// (`ComPort/internal.h:62`). `SET_LOGLEVEL` above this is silently ignored.
-pub const TRACE_LEVEL_MAX: u32 = 3;
-
 /// The switch for the vendor half.
 ///
 /// # Safety
@@ -57,12 +53,14 @@ pub unsafe fn handle(mut request: Request, device: &mut DeviceContext, code: u32
             // SAFETY: a `u32` is padding-free.
             let input = unsafe { bytes_of_mut(&mut level) };
             // SAFETY: the caller's contract.
+            // SAFETY: the caller's contract.
             let status = unsafe { request.read_input(input) };
             // The C++ quirk: no `nt_success` guard here, so a failed copy applies
-            // the zero the local started with (`queue.cpp:432-437`).
-            if level <= TRACE_LEVEL_MAX {
-                GLOBALS.set_trace_level(level);
-            }
+            // the zero the local started with (`queue.cpp:432-437`). The range rule — a level
+            // above `TRACE_LEVEL_MAX` is silently ignored and the level does not move — is
+            // `log::request_level`'s, so this call site cannot restate it; probe case B8 measures
+            // it against the C++ transcript.
+            GLOBALS.set_trace_level(level);
             // SAFETY: as above.
             unsafe { request.complete(status) }
         }
