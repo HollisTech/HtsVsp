@@ -774,25 +774,36 @@ passed. M6 starts from
 * `cargo test` covers the shutdown state machine with the socket layer mocked.
 
 **Evidence (measured 2026-12-25 on w11test; `docs/w11test-baseline/2026-12-25/m6/`).** One boot,
-both builds, one payload: `dut-run-m6-6.log`, `M6-PAYLOAD VERDICT=PASS checks=19 failures=0`, in
-138 s. Package `1.0.0.95` built through the framework (`framework-build-95.log` — `Release x64
-Build Complete Status 0`), staged DLL sha256 `130fecd4…`; the Rust phase reaches `M6-RUST-INSTALL
-PASS` (`Status: Started`) and `M6-RUST-CONFIGURE PASS` (`htsvsp at \\.\COM3 configured`).
+both builds, one payload: `dut-run-m6-8.log`, `M6-PAYLOAD VERDICT=PASS checks=21 failures=0`, in
+133 s. Package `1.0.0.96` built through the framework from commit `e0efe1b`
+(`framework-build-96.log` — `Release x64 Build Complete Status 0`), staged DLL sha256 `97cbb398…`,
+loaded as `version=1.0.0.96-e0efe1b`. **Each phase now proves which package answered**
+(`M6-CPP-HOSTLOAD` / `M6-RUST-HOSTLOAD`): the module mapped in the host is that phase's staged DLL
+— C++ `777957de…` `1.0.0.84-35bf7c9`, Rust `97cbb398…` `1.0.0.96-e0efe1b`.
+The Rust phase also reaches `M6-RUST-INSTALL PASS` (`Status: Started`) and `M6-RUST-CONFIGURE PASS` (`htsvsp at \\.\COM3 configured`).
 
 * **Server mode, one client at a time (DoD 1).** `service-peer flow` drives the port against a TCP
-  peer. `OPEN`, `CONNECT`, `DOWN` (peer bytes → port read), `UP` (port write → peer) and
-  `ONE-CLIENT` (a read while peer 1 is active completes 0 bytes) PASS on **both** builds;
-  `HANDOVER` and `HANDOVER-UP` FAIL on **both**. "Handled as today" is therefore graded as
-  `M6-SERVER-PARITY`: the two builds' seven per-check outcomes are compared in the same boot and
-  are identical — PASS.
+  peer. **The flow is 5/7 on both builds**: `OPEN`, `CONNECT`, `DOWN` (peer bytes → port read), `UP`
+  (port write → peer) and `ONE-CLIENT` (a read while peer 1 is active completes 0 bytes) PASS;
+  `HANDOVER` and `HANDOVER-UP` FAIL on **both**, so the flow's own verdict line is `FAIL` on the
+  reference too. "Handled as today" is therefore graded as `M6-SERVER-PARITY`, not as an absolute
+  pass count: the two builds' seven per-check outcomes are compared in the same boot, the key sets
+  must match in both directions, and the line prints both counts (`cpp 5/7 pass, rust 5/7 pass`) so
+  the result cannot read as "all checks green".
 * **Uninstall with a pending read and a connected peer (DoD 2).** `M6-RUST-HOLD PASS` puts the
-  pending read and the connected peer in place; `M6-CPP-UNLOAD PASS` **299 ms** and
-  `M6-RUST-UNLOAD PASS` **223 ms** from "removal asked for" to "device and `WUDFHost` gone"
+  pending read and the connected peer in place; `M6-CPP-UNLOAD PASS` **240 ms** and
+  `M6-RUST-UNLOAD PASS` **210 ms** from "removal asked for" to "device and `WUDFHost` gone"
   (DoD < 5000); `M6-CPP-NO-CRASH` / `M6-RUST-NO-CRASH PASS` (no WerFault or Application-Error event
-  naming `WUDFHost`) on both.
+  naming `WUDFHost`) on both. The form is the one deviation 3 records: the application's handle
+  closes 500 ms after the removal request, as a real uninstall does, with the pending read still
+  parked. The strict synchronous form measures **25.6 s on both builds** — PnP waiting for the
+  application, not the driver's teardown.
 * **Ten install/uninstall cycles in one session (DoD 3).** `M6-CYCLES PASS 0 failed cycle(s) out of
-  10`, `M6-HANDLES PASS 253,253,…,253 spread=0`, `M6-KERNELOBJECTS PASS before=23 after=23`,
-  `M6-NO-WUDFHOST PASS 0 processes left`, and `M6-WSACLEANUP PASS marker=10 debug=0` — one
+  10` with no `M6-ISOLATE` line; `M6-HANDLES PASS` on two instruments — per-cycle `WUDFHost`
+  handles `253,253,…,253` (spread 0) and the machine-wide total, which a fresh host per cycle
+  cannot otherwise expose (`56384 → 55293`, delta **−1091** against a 2000 tripwire);
+  `M6-KERNELOBJECTS PASS count=<digits> required on both sides; before=23 after=23`;
+  `M6-NO-WUDFHOST PASS 0 processes left`; and `M6-WSACLEANUP PASS marker=10 debug=0` — exactly one
   `WSACleanup completed status 0` line per unload.
 * **`cargo test` covers the shutdown state machine (DoD 4).** `network/shutdown.rs` runs the
   protocol (stop flag → wake every event → shut the sockets down → bounded joins → stop the timers
@@ -840,6 +851,22 @@ PASS` (`Status: Started`) and `M6-RUST-CONFIGURE PASS` (`htsvsp at \\.\COM3 conf
 8. **`EvtDeviceAdd`/`DeviceConfigure` failures now name their step.** Each failing step traces its
    name and status (`device.rs`), which is what turned `0xC0000001` into a locateable defect; the
    trace is part of the diagnostic surface M7 consolidates.
+9. **Three DoD-3 checks were made discriminating after review round 1** (`e0efe1b`, evidence
+   `dut-run-m6-8.log`). `KERNELOBJECTS` compared two raw tool strings, so two identical
+   `KERNELOBJECTS ERROR …` readings counted as a stable count; the number is now extracted and
+   `count=<digits>` is required on both sides. `WSACLEANUP` accepted `>= 10` lines although the
+   marker is deleted before the loop, so a double cleanup would have hidden in 11+; it is now
+   exactly 10. `HANDLES` watched only `WUDFHost`, and each cycle starts a fresh host, so a
+   per-cycle leak could not show; the machine-wide total is now recorded per cycle and bounded.
+   **That tripwire is calibrated, not guessed**: the first run measured `56177 → 55504` (delta
+   −673) and the second `56384 → 55293` (delta −1091) over ten cycles, i.e. process churn of the
+   same order, so the bar is 2000 and the line says so. It catches gross accumulation only — the
+   sensitive instruments for "handle count stable" remain the per-cycle host counts and
+   `\KernelObjects`.
+10. **Each phase proves which package answered** (`Get-LoadedDriver`, `M6-<PHASE>-HOSTLOAD`). Both
+    packages ship `htsvsp.dll`, so before this the transcript could not distinguish the C++ baseline
+    from the Rust build by inspection; the check reads the module mapped inside `WUDFHost`, prints
+    its sha256 and `FileVersion`, and passes only when it equals that phase's staged DLL.
 
 ### M7 — Tracing, tests, CI, packaging parity, ARM64 build gate
 
