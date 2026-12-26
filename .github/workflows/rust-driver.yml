@@ -53,7 +53,32 @@ jobs:
         fetch-depth: 0 # the version generator reads the commit for the build stamp
 
     - name: Setup NuGet
-      run: nuget restore .\packages.config -PackagesDirectory .\packages\
+      shell: pwsh
+      # Q11: the cargo path pins the same WDK the C++ build imports, so the same packages
+      # are restored here.
+      #
+      # It is also the WDK content root. The runner image ships the Windows SDK without the
+      # WDK headers - the first build attempt died inside wdk-sys's bindgen on
+      # `...\Windows Kits\10\Include\10.0.26100.0\km\crt` - and `wdk-build` honours
+      # `WDKContentRoot` before it looks at the registry (wdk-build-0.6.0/src/utils.rs,
+      # detect_wdk_content_root). The rest of the directory is a complete root: Include/<ver>/
+      # {km,um,shared}, Lib/<ver>/{km,um} and bin/<ver>/x64/stampinf.exe. Microsoft's own
+      # Microsoft.Windows.WDK.*.props sets WDKContentRoot to exactly this `<package>\c` for
+      # the MSBuild path, so the two build systems work from one WDK servicing.
+      #
+      # Derived from packages.config rather than written out, so a version bump there is the
+      # only place to change. Retired when BuildTools exports the content root itself for the
+      # cargo path (M7 follow-up, Q11).
+      run: |
+        nuget restore .\packages.config -PackagesDirectory .\packages\
+        [xml]$cfg = Get-Content .\packages.config
+        $pkg = $cfg.packages.package | Where-Object { $_.id -eq 'Microsoft.Windows.WDK.x64' }
+        if (-not $pkg) { throw "packages.config does not pin Microsoft.Windows.WDK.x64" }
+        $dir = ".\packages\$($pkg.id).$($pkg.version)\c"
+        if (-not (Test-Path (Join-Path $dir 'Include'))) { throw "no WDK Include tree at $dir" }
+        $root = (Resolve-Path $dir).Path
+        "WDKContentRoot=$root" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        Write-Host "WDKContentRoot=$root"
 
     - name: Locate libclang
       shell: pwsh
@@ -101,6 +126,7 @@ jobs:
         rustc --version
         cargo wdk --version
         Write-Host "LIBCLANG_PATH=$env:LIBCLANG_PATH"
+        Write-Host "WDKContentRoot=$env:WDKContentRoot"
 
     - name: Build (cargo)
       working-directory: ${{github.workspace}}
