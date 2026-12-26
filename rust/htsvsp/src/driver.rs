@@ -24,11 +24,9 @@ pub struct Globals {
     /// How many times the driver object's cleanup callback ran — one `WSACleanup` each (M6).
     pub driver_cleanups: AtomicU64,
     pub unloads: AtomicU64,
-    /// `Globals.TraceLevel` (`driver.cpp:37-40`): `TRACE_LEVEL_ERROR` in a release
-    /// build, `TRACE_LEVEL_INFO` under `DBG`. `IOCTL_HTSVSP_SET_LOGLEVEL` writes it
-    /// and `IOCTL_HTSVSP_GET_LOGLEVEL`/`REPORT` read it, from any device's callback,
-    /// which is why it is an atomic rather than a plain field.
-    trace_level: AtomicU32,
+    // `Globals.TraceLevel` (`driver.cpp:37-40`) lives in `crate::log`, because
+    // `IOCTL_HTSVSP_SET_LOGLEVEL` writes it from any device's callback and the gate reads it on
+    // the reader thread; the methods below delegate.
     /// `Globals.WaitUnits` (`driver.cpp:41`): 3. How many 500 ms waits a read serves
     /// before it gives up (the read path is M5; the IOCTLs that read and write it are
     /// M4's).
@@ -41,22 +39,21 @@ pub static GLOBALS: Globals = Globals {
     cleanups: AtomicU64::new(0),
     driver_cleanups: AtomicU64::new(0),
     unloads: AtomicU64::new(0),
-    // `TRACE_LEVEL_ERROR` is `DPFLTR_ERROR_LEVEL` = 0, the non-DBG startup value
-    // (`driver.cpp:39-40`).
-    trace_level: AtomicU32::new(0),
     wait_units: AtomicU32::new(3),
 };
 
 impl Globals {
-    /// The current trace level.
+    /// The current trace level — `log::level()`; the startup value is `TRACE_LEVEL_ERROR`
+    /// (`driver.cpp:39-40`).
     #[must_use]
     pub fn trace_level(&self) -> u32 {
-        self.trace_level.load(Ordering::SeqCst)
+        crate::log::level()
     }
 
-    /// `IOCTL_HTSVSP_SET_LOGLEVEL` (`queue.cpp:429-438`).
+    /// `IOCTL_HTSVSP_SET_LOGLEVEL` (`queue.cpp:429-438`) — out-of-range requests leave the level
+    /// alone; the whole rule is `log::request_level`, so no call site can restate it.
     pub fn set_trace_level(&self, level: u32) {
-        self.trace_level.store(level, Ordering::SeqCst);
+        crate::log::request_level(level);
     }
 
     /// `Globals.WaitUnits`.

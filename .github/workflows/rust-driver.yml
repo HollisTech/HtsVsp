@@ -1,0 +1,101 @@
+name: "Rust driver build"
+
+# M7 (PLAN.md §3 M7, Q7/R17): the Rust half of the build, on every push that can change it.
+#
+# Deliberately a second job in the same shape as `wdkbuild.yml` rather than a matrix
+# built out of it: the C++ job must stay untouched (§3 M7), and the two build systems
+# share the framework script, not the steps. The path filter is `rust/**` plus the files
+# the Rust package actually consumes - `ComPort/htsvsp.inx` and `ComPort/htsvsp.rc` (D5,
+# D11: build.rs copies/compiles them, so a change there can break this package without
+# touching rust/), the version generator under `inc/`, and the BuildTools submodule pin.
+#
+# Egress: crates.io for the pinned dependencies, and nothing else. cargo-wdk signs the
+# package with the repo's test certificate and does not call a timestamp server, so no
+# HTTP egress to a timestamp authority is needed here (R17's "available" is not used).
+
+on:
+  push:
+    paths:
+      - 'rust/**'
+      - 'ComPort/htsvsp.inx'
+      - 'ComPort/htsvsp.rc'
+      - 'inc/**'
+      - 'BuildTools'
+      - '.github/workflows/rust-driver.yml'
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  # bindgen (wdk-sys, htsvsp-abi) aborts without libclang; the runner image has LLVM here.
+  LIBCLANG_PATH: 'C:\Program Files\LLVM\bin'
+  RUST_BACKTRACE: '1'
+
+jobs:
+  build:
+    runs-on: [windows-latest]
+    permissions:
+      actions: read
+      contents: read
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        submodules: 'true'
+        fetch-depth: 0 # the version generator reads the commit for the build stamp
+
+    - name: Report toolchain
+      run: |
+        rustup show active-toolchain
+        # rust-toolchain.toml pins the compiler and the aarch64 target; a runner without
+        # rustup would silently build with whatever is on PATH, so this makes it visible.
+        cargo --version
+        rustc --version
+        cargo wdk --version
+
+    - name: Install cargo-wdk
+      # Pinned to the version PLAN.md §2.5.2 was checked against (0.2.0); the cargo path's
+      # vocabulary mapping (C1) and the packaging behaviour (C8) are that version's.
+      run: cargo install cargo-wdk --version 0.2.0 --locked
+
+    - name: Setup NuGet
+      # The cargo path pins the same WDK the C++ build imports (Q11): the framework exports
+      # WDKContentRoot/WDKBinRoot/WDKToolRoot from these packages, so they have to be restored
+      # before the Rust package is built, not after.
+      run: nuget restore .\packages.config -PackagesDirectory .\packages\
+
+    - name: Build (cargo)
+      working-directory: ${{env.GITHUB_WORKSPACE}}
+      run: >
+        .\BuildTools\build.ps1 -buildSystem cargo
+        -configurations ${{env.BUILD_CONFIGURATION}}
+        -platforms ${{env.BUILD_PLATFORM}}
+        -libclangPath "${{env.LIBCLANG_PATH}}"
+
+    - name: Test
+      working-directory: ${{env.GITHUB_WORKSPACE}}\rust
+      # G3: `cargo test --workspace` needs the generated inc/ntverp.h, which the framework
+      # build step above created - so this runs after the build, not before it.
+      run: cargo test --workspace
+
+    - name: Clippy
+      working-directory: ${{env.GITHUB_WORKSPACE}}\rust
+      run: cargo clippy --workspace --all-targets -- -D warnings
+
+    - name: Format
+      working-directory: ${{env.GITHUB_WORKSPACE}}\rust
+      run: cargo fmt --all --check
+
+    - name: Archive logs
+      if: ${{ always() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: rust-driver-logs
+        path: logs/**/*.log
+
+    - name: Archive package
+      if: ${{ always() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: rust-driver-bin
+        path: bin/**/*.*

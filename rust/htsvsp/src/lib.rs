@@ -13,14 +13,10 @@
 // lib name is `HtsVsp` and the non_snake_case lint does not apply.
 #![allow(non_snake_case)]
 
-/// Trace levels — `ComPort/internal.h:56-60`. A line prints when its level is at or below
-/// `Globals.TraceLevel`, which a release build starts at `TRACE_LEVEL_ERROR` (0), so
-/// `TRACE_LEVEL_INFO` and `TRACE_LEVEL_VERBOSE` lines cost nothing unless a log level is set.
-pub const TRACE_LEVEL_ERROR: u32 = 0;
-/// `DPFLTR_TRACE_LEVEL` (`internal.h:58`).
-pub const TRACE_LEVEL_INFO: u32 = 2;
-/// `DPFLTR_INFO_LEVEL` (`internal.h:59`).
-pub const TRACE_LEVEL_VERBOSE: u32 = 3;
+/// The trace level table lives in [`log`] (PLAN.md §5 #11 — 0 is *errors only*, not
+/// everything, and the documentation now says so). Re-exported here because `crate::TRACE_LEVEL_*`
+/// is how the data path names its lines.
+pub use log::{MAX_LEVEL, TRACE_LEVEL_ERROR, TRACE_LEVEL_INFO, TRACE_LEVEL_VERBOSE};
 
 /// A driver trace line at `$level`, gated on the driver's trace level the way the C++'s
 /// `Trace(Level, …)` macro is (`ComPort/internal.h:65-71`).
@@ -35,7 +31,7 @@ pub const TRACE_LEVEL_VERBOSE: u32 = 3;
 macro_rules! trace_at {
     ($level:expr, $($arg:tt)*) => {{
         let level: u32 = $level;
-        if level <= $crate::driver::GLOBALS.trace_level() {
+        if $crate::log::enabled_at(level, $crate::log::level()) {
             wdk::println!($($arg)*);
         }
     }};
@@ -79,12 +75,18 @@ macro_rules! trace {
 // references these modules, so their items would read as dead code. They are still
 // compiled - that is the point of `cargo test -p htsvsp`: the driver code has to
 // type-check against the same bindings the DLL is built with.
+/// The packaging contract (D5/D11/D6) as tests — see the module docs. Test-only, because its
+/// subject is the build's artefacts rather than the driver's behaviour.
+#[cfg(test)]
+mod contract;
 #[cfg_attr(test, allow(dead_code))]
 mod device;
 #[cfg_attr(test, allow(dead_code))]
 mod driver;
 #[cfg_attr(test, allow(dead_code))]
 mod ioctl;
+#[cfg_attr(test, allow(dead_code))]
+mod log;
 #[cfg_attr(test, allow(dead_code))]
 mod network;
 #[cfg_attr(test, allow(dead_code))]
