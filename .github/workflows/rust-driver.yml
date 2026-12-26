@@ -9,9 +9,14 @@ name: "Rust driver build"
 # D11: build.rs copies/compiles them, so a change there can break this package without
 # touching rust/), the version generator under `inc/`, and the BuildTools submodule pin.
 #
-# Egress: crates.io for the pinned dependencies, and nothing else. cargo-wdk signs the
-# package with the repo's test certificate and does not call a timestamp server, so no
-# HTTP egress to a timestamp authority is needed here (R17's "available" is not used).
+# Egress: crates.io (the pinned dependencies and cargo-wdk itself), NuGet (the same WDK
+# packages the C++ job restores), and nothing else. cargo-wdk signs the package with the
+# repo's test certificate and does not call a timestamp server, so no HTTP egress to a
+# timestamp authority is needed here (R17's "available" is not used).
+#
+# Order matters and is load-bearing: `cargo wdk --version` is only reported AFTER the
+# install step, because a fresh runner has no cargo-wdk and the report step is what the
+# first run of this job failed on (`error: no such command: wdk`).
 
 on:
   push:
@@ -26,9 +31,12 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
-  # bindgen (wdk-sys, htsvsp-abi) aborts without libclang; the runner image has LLVM here.
-  LIBCLANG_PATH: 'C:\Program Files\LLVM\bin'
   RUST_BACKTRACE: '1'
+  # §3 M7's DoD names the configuration and the platform, so they are stated once here
+  # and used by the build step. They are deliberately NOT inherited from wdkbuild.yml:
+  # that job builds Debug (its own concern), while this package is measured on Release.
+  BUILD_CONFIGURATION: Release
+  BUILD_PLATFORM: x64
 
 jobs:
   build:
@@ -44,46 +52,76 @@ jobs:
         submodules: 'true'
         fetch-depth: 0 # the version generator reads the commit for the build stamp
 
-    - name: Report toolchain
+    - name: Setup NuGet
+      run: nuget restore .\packages.config -PackagesDirectory .\packages\
+
+    - name: Locate libclang
+      shell: pwsh
+      # bindgen (wdk-sys, htsvsp-abi) aborts without libclang.dll, and its location is an
+      # image detail rather than something this repo controls. Resolved instead of
+      # hard-coded: the image's LLVM first, then the toolset's LLVM component, then a
+      # search of the Visual Studio installs. Exported through GITHUB_ENV so the build and
+      # the test/clippy steps all bindgen against the same dll.
       run: |
-        rustup show active-toolchain
-        # rust-toolchain.toml pins the compiler and the aarch64 target; a runner without
-        # rustup would silently build with whatever is on PATH, so this makes it visible.
-        cargo --version
-        rustc --version
-        cargo wdk --version
+        $roots = @(
+          (Join-Path $env:ProgramFiles 'LLVM\bin'),
+          (Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\2022\Enterprise\VC\Tools\Llvm\x64\bin')
+        )
+        $hit = $roots | Where-Object { Test-Path (Join-Path $_ 'libclang.dll') } | Select-Object -First 1
+        if (-not $hit) {
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          if (Test-Path $vswhere) {
+            foreach ($vs in @(& $vswhere -all -property installationPath)) {
+              $found = Get-ChildItem -Path $vs -Filter 'libclang.dll' -Recurse -ErrorAction SilentlyContinue |
+                Select-Object -First 1
+              if ($found) { $hit = $found.DirectoryName; break }
+            }
+          }
+        }
+        if (-not $hit) {
+          throw "libclang.dll not found - bindgen cannot run. Searched: $($roots -join ', ') and every Visual Studio install reported by vswhere."
+        }
+        "LIBCLANG_PATH=$hit" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        Write-Host "LIBCLANG_PATH=$hit"
 
     - name: Install cargo-wdk
       # Pinned to the version PLAN.md §2.5.2 was checked against (0.2.0); the cargo path's
       # vocabulary mapping (C1) and the packaging behaviour (C8) are that version's.
+      # --locked so the transitive set is the one in Cargo.lock at release, not today's.
       run: cargo install cargo-wdk --version 0.2.0 --locked
 
-    - name: Setup NuGet
-      # The cargo path pins the same WDK the C++ build imports (Q11): the framework exports
-      # WDKContentRoot/WDKBinRoot/WDKToolRoot from these packages, so they have to be restored
-      # before the Rust package is built, not after.
-      run: nuget restore .\packages.config -PackagesDirectory .\packages\
+    - name: Report toolchain
+      run: |
+        rustup show active-toolchain
+        # rust-toolchain.toml pins the compiler and the aarch64 target; the repository
+        # root has no toolchain file, so this reports the runner default. The build step
+        # runs in rust/ and therefore picks up the pin - the versions are printed again
+        # by the framework's log.
+        cargo --version
+        rustc --version
+        cargo wdk --version
+        Write-Host "LIBCLANG_PATH=$env:LIBCLANG_PATH"
 
     - name: Build (cargo)
-      working-directory: ${{env.GITHUB_WORKSPACE}}
+      working-directory: ${{github.workspace}}
       run: >
         .\BuildTools\build.ps1 -buildSystem cargo
         -configurations ${{env.BUILD_CONFIGURATION}}
         -platforms ${{env.BUILD_PLATFORM}}
-        -libclangPath "${{env.LIBCLANG_PATH}}"
+        -libclangPath "$env:LIBCLANG_PATH"
 
     - name: Test
-      working-directory: ${{env.GITHUB_WORKSPACE}}\rust
+      working-directory: ${{github.workspace}}\rust
       # G3: `cargo test --workspace` needs the generated inc/ntverp.h, which the framework
       # build step above created - so this runs after the build, not before it.
       run: cargo test --workspace
 
     - name: Clippy
-      working-directory: ${{env.GITHUB_WORKSPACE}}\rust
+      working-directory: ${{github.workspace}}\rust
       run: cargo clippy --workspace --all-targets -- -D warnings
 
     - name: Format
-      working-directory: ${{env.GITHUB_WORKSPACE}}\rust
+      working-directory: ${{github.workspace}}\rust
       run: cargo fmt --all --check
 
     - name: Archive logs
