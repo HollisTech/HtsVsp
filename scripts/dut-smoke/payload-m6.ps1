@@ -387,9 +387,13 @@ Check 'KERNELOBJECTS' ($kobjStart -ge 0 -and $kobjEnd -ge 0 -and $kobjStart -eq 
     ("count=<digits> required on both sides; before=$kobjStart after=$kobjEnd (raw before='" + $kobjStartText + "' after='" + $kobjEndText + "')")
 $spread = ($handles | Measure-Object -Maximum).Maximum - ($handles | Measure-Object -Minimum).Minimum
 $machineDelta = $machineHandles[-1] - $machineHandles[0]
-Check 'HANDLES' ($spread -le 8 -and $machineDelta -le 500) `
+# The machine-wide total is dominated by unrelated process churn: the first run of this check
+# measured 56177 -> 55504, a swing of -673 across the ten cycles (dut-run-m6-7.log). The bar is
+# therefore set above that noise floor as a gross-accumulation tripwire; the sensitive instruments
+# for the DoD's "handle count stable" are the per-cycle host counts above and \KernelObjects.
+Check 'HANDLES' ($spread -le 8 -and $machineDelta -le 2000) `
     ("WUDFHost handle counts: " + ($handles -join ',') + " spread=$spread; machine-wide handles: " + ($machineHandles -join ',') +
-     " first=$($machineHandles[0]) last=$($machineHandles[-1]) delta=$machineDelta (per-cycle host spread <= 8, machine-wide delta <= 500 gross-leak tripwire)")
+     " first=$($machineHandles[0]) last=$($machineHandles[-1]) delta=$machineDelta (per-cycle host spread <= 8; machine-wide delta <= 2000 = gross-leak tripwire, above the measured ~700 churn)")
 Check 'NO-WUDFHOST' ((WudfHosts).Count -eq 0) ("WUDFHost processes after the last uninstall: " + (WudfHosts).Count)
 
 Stop-Process -Id $capture.Id -Force -ErrorAction SilentlyContinue
