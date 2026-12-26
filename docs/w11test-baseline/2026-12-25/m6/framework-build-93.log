@@ -1,0 +1,75 @@
+12.25:19:20:44: Building C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\Cargo.toml with logging to: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\logs
+12.25:19:20:44: build system: cargo
+12.25:19:20:44: Using specified build number: 93
+12.25:19:20:44: version props C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc\version.props says 1.0.0
+12.25:19:20:44: version files: incPath C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc version 1.0.0 build number 93
+12.25:19:20:44: build string f2d5d5d
+12.25:19:20:44: include file directory is C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc
+12.25:19:20:44: created mutex C-Users-markr-localdocs-git-gitHub-VirtualSerial-inc
+12.25:19:20:44: creating C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc\ntverp.h current: 3064 new: 3064
+12.25:19:20:44: New C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc\ntverp.h length  3064
+12.25:19:20:44: updating C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc\buildnumber.props
+12.25:19:20:44: mutex released.
+12.25:19:20:44: STAMPINF_VERSION=1.0.0.93
+12.25:19:20:44:  ===================== Starting Release x64 Build =====================
+
+12.25:19:20:44: cargo wdk build --target-arch amd64 --profile release
+12.25:19:20:51: staged htsvsp_package to C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsvsp
+$ cargo wdk build --target-arch amd64 --profile release
+$ STAMPINF_VERSION=1.0.0.93
+ INFO Running cargo build
+   Compiling htsvsp v1.0.0 (C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\htsvsp)
+warning: field `driver_cleanups` is never read
+  --> htsvsp\src\driver.rs:25:9
+   |
+15 | pub struct Globals {
+   |            ------- field in this struct
+...
+25 |     pub driver_cleanups: AtomicU64,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `evt_driver_context_cleanup` is never used
+  --> htsvsp\src\driver.rs:97:26
+   |
+97 | pub unsafe extern "C" fn evt_driver_context_cleanup(_driver: wdk_sys::WDFOBJECT) {
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `htsvsp` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 3.33s
+ INFO Packaging driver htsvsp (amd64)
+ INFO Copying files to package folder: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\x86_64-pc-windows-msvc\release\htsvsp_package
+ INFO Running stampinf
+ INFO Running inf2cat
+ INFO Running infverif
+ INFO Signing htsvsp.dll using signtool
+ INFO Signing htsvsp.cat using signtool
+ INFO Exporting WDRLocalTestCert from WDRTestCertStore using certmgr
+ INFO Finished packaging driver htsvsp (amd64)
+$ exit code 0
+staged htsvsp_package to C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsvsp
+ There were unexpected warnings in the Release x64 Build Build.
+ Warnings:
+warning: field `driver_cleanups` is never read
+  --> htsvsp\src\driver.rs:25:9
+   |
+warning: function `evt_driver_context_cleanup` is never used
+  --> htsvsp\src\driver.rs:97:26
+   |
+warning: `htsvsp` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 3.33s
+ INFO Packaging driver htsvsp (amd64)
+ INFO Copying files to package folder: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\x86_64-pc-windows-msvc\release\htsvsp_package
+ INFO Running stampinf
+ INFO Running inf2cat
+ INFO Running infverif
+ INFO Signing htsvsp.dll using signtool
+ INFO Signing htsvsp.cat using signtool
+ INFO Exporting WDRLocalTestCert from WDRTestCertStore using certmgr
+ INFO Finished packaging driver htsvsp (amd64)
+12.25:19:20:51:  ===================== Release x64 Build Complete Status 1 Time 0:00:06.3385671 =====================
+
+ There were errors in the Release x64 Build. Error: 1.
+___BUILD_EXIT=1
+___STATE=Completed

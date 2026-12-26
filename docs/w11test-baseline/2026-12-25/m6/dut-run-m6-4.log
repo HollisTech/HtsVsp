@@ -1,0 +1,182 @@
+onboard: staged from /c/Users/markr/localdocs/git/gitHub/VirtualSerial/scripts/dut-smoke/onboard/hermes-onboard.exe
+onboard: sha256 3a65fa5c134507672ca7b7a89aa9edeab1b46ca6702643d329ab90044617766e
+winrm:  one call to 192.168.1.33 as dut (guest-runsvc.ps1 drives the SCM locally)
+host=W11TEST whoami=W11TEST\dut session=0
+create: [SC] CreateService SUCCESS
+start:  SERVICE_NAME: hermes-smoke          TYPE               : 10  WIN32_OWN_PROCESS           STATE              : 2  START_PENDING              
+SERVICE_EXIT_MARKER=ExitCode=7
+ONBOARD_EXIT=ExitCode=0 Reason=payload-exit ElapsedSeconds=150.5 ChildPid=1332
+CREATE_SECONDS=0.05
+START_SECONDS=0.49
+PAYLOAD_SECONDS=150.4
+WRAPPER_SECONDS=0.3
+TEARDOWN_SECONDS=0.03
+TOTAL_SECONDS=151.5
+--- winrm transport: 153s wall clock from tryst (one winrs call; winrs exit 0) ---
+guest exit marker: ExitCode=7 
+guest start mark:  started Fri 12/25/2026 19:23:55.86 
+--- onboard.exit (wrapper) ---
+ExitCode=0
+Reason=payload-exit
+ElapsedSeconds=150.5
+ChildPid=1332
+--- guest log: \\192.168.1.33\\C$/ProgramData/hermes-smoke/m6run4.log ---
+
+=== environment ===
+host: WindowsProductName    OsVersion 
+------------------    --------- 
+Windows 10 Enterprise 10.0.22631
+peer/exe: C:\ProgramData\hermes-lc\m6\service-peer.exe
+tool: dbgcap.exe sha256=272A48310D6D7C39
+tool: devcon.exe sha256=A2F47F0800E328B6
+tool: kobjcount.exe sha256=5E2B8FF60B85864B
+tool: service-peer.exe sha256=F51751F897E41AFC
+KERNELOBJECTS count=23
+
+=== CPP - install and server-mode flow ===
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m6\cpp\htsvsp.inf.
+Drivers installed successfully.
+devcon install exit=0
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem12.inf
+M6-CPP-INSTALL PASS devnode: Microsoft PnP Utility  Instance ID:                ROOT\PORTS\0000
+found htsvsp at \\.\COM3
+htsvsp at \\.\COM3 configured
+M6-CPP-CONFIGURE PASS exit=0
+M6-CPP-FLOW FAIL verdict line: M6-FLOW VERDICT=FAIL passed=5 failed=2
+
+=== CPP - uninstall with a pending read and a connected peer ===
+M6-CPP-HOLD PASS pending read + peer in place
+M6-CPP-UNLOAD FAIL devnode removed in 25770 ms, device+WUDFHost gone in -1 ms (DoD < 5000)
+--- hold log ---
+M6-FLOW-OPEN PASS \\.\COM3
+M6-HOLD-PARKED com=3 peer=19201 holdMs=20000
+M6-HOLD-EXIT com=3
+
+M6-CPP-NO-CRASH PASS WerFault/Application-Error events naming WUDFHost: 0
+
+=== RUST - install and server-mode flow ===
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m6\rust\htsvsp.inf.
+Drivers installed successfully.
+devcon install exit=0
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0001
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Problem
+Problem Code:               31 (0x1F) [CM_PROB_FAILED_ADD]
+Problem Status:             0xC0000001
+Driver Name:                oem17.inf
+M6-RUST-INSTALL FAIL devnode: Microsoft PnP Utility  Instance ID:                ROOT\PORTS\0001
+OpenCommPort failed error 2
+no htsvsp ports found
+M6-RUST-CONFIGURE FAIL exit=2
+M6-RUST-FLOW FAIL verdict line: M6-FLOW VERDICT=FAIL passed=0 failed=1
+
+=== RUST - uninstall with a pending read and a connected peer ===
+M6-RUST-HOLD FAIL pending read + peer in place
+M6-RUST-UNLOAD PASS devnode removed in 437 ms, device+WUDFHost gone in 42 ms (DoD < 5000)
+--- hold log ---
+M6-FLOW-OPEN FAIL CreateFile(\\.\COM3) error 2
+
+M6-RUST-NO-CRASH PASS WerFault/Application-Error events naming WUDFHost: 0
+
+=== RUST - ten install/uninstall cycles in one session ===
+KERNELOBJECTS count=23
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m6\rust\htsvsp.inf.
+Drivers installed successfully.
+devcon install exit=0
+M6-CYCLE-1 install started=True wudfHosts=1 handles=253
+M6-CYCLE-1 remove devnodeIn=489ms goneIn=36ms wudfHostsLeft=0
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m6\rust\htsvsp.inf.
+Drivers installed successfully.
+devcon install exit=0
+M6-CYCLE-2 install started=True wudfHosts=1 handles=253
+M6-CYCLE-2 remove devnodeIn=403ms goneIn=37ms wudfHostsLeft=0
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m6\rust\htsvsp.inf.
+Drivers installed successfully.
+devcon install exit=0
+M6-CYCLE-3 install started=True wudfHosts=1 handles=253
+M6-CYCLE-3 remove devnodeIn=423ms goneIn=39ms wudfHostsLeft=0
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m6\rust\htsvsp.inf.
+Drivers installed successfully.
+devcon install exit=0
+M6-CYCLE-4 install started=True wudfHosts=1 handles=253
+M6-CYCLE-4 remove devnodeIn=460ms goneIn=38ms wudfHostsLeft=0
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m6\rust\htsvsp.inf.
+Drivers installed successfully.
+devcon install exit=0
+M6-CYCLE-5 install started=True wudfHosts=1 handles=253
+M6-CYCLE-5 remove devnodeIn=426ms goneIn=37ms wudfHostsLeft=0
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m6\rust\htsvsp.inf.
+Drivers installed successfully.
+devcon install exit=0
+M6-CYCLE-6 install started=True wudfHosts=1 handles=253
+M6-CYCLE-6 remove devnodeIn=489ms goneIn=42ms wudfHostsLeft=0
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m6\rust\htsvsp.inf.
+Drivers installed successfully.
+devcon install exit=0
+M6-CYCLE-7 install started=True wudfHosts=1 handles=253
+M6-CYCLE-7 remove devnodeIn=463ms goneIn=37ms wudfHostsLeft=0
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m6\rust\htsvsp.inf.
+Drivers installed successfully.
+devcon install exit=0
+M6-CYCLE-8 install started=True wudfHosts=1 handles=253
+M6-CYCLE-8 remove devnodeIn=411ms goneIn=45ms wudfHostsLeft=0
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m6\rust\htsvsp.inf.
+Drivers installed successfully.
+devcon install exit=0
+M6-CYCLE-9 install started=True wudfHosts=1 handles=253
+M6-CYCLE-9 remove devnodeIn=517ms goneIn=40ms wudfHostsLeft=0
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m6\rust\htsvsp.inf.
+Drivers installed successfully.
+devcon install exit=0
+M6-CYCLE-10 install started=True wudfHosts=1 handles=253
+M6-CYCLE-10 remove devnodeIn=422ms goneIn=46ms wudfHostsLeft=0
+KERNELOBJECTS count=23
+M6-CYCLES PASS 0 failed cycle(s) out of 10
+M6-KERNELOBJECTS PASS before='KERNELOBJECTS count=23' after='KERNELOBJECTS count=23'
+M6-HANDLES PASS WUDFHost handle counts: 253,253,253,253,253,253,253,253,253,253 spread=0
+M6-NO-WUDFHOST PASS WUDFHost processes after the last uninstall: 0
+--- debug output (WSACleanup lines and their context) ---
+M6-WSACLEANUP FAIL WSACleanup trace lines captured: 0 (>= 10 expected: one per unload)
+
+=== restore the C++ baseline ===
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m6\cpp\htsvsp.inf.
+Drivers installed successfully.
+devcon install exit=0
+M6-RESTORE PASS devnode: Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem12.inf
+
+M6-PAYLOAD VERDICT=FAIL checks=18 failures=7
+--- exit: payload ExitCode=7 ---

@@ -550,14 +550,19 @@ pub unsafe extern "C" fn evt_driver_device_add(
         .fetch_add(1, core::sync::atomic::Ordering::SeqCst);
 
     // SAFETY: `device_init` is the framework's pointer, valid for this callback.
+    crate::trace!("EvtDeviceAdd: device_create");
     let device = match unsafe { device_create(&mut device_init) } {
         Ok(device) => device,
-        Err(status) => return status,
+        Err(status) => {
+            crate::trace!("EvtDeviceAdd: device_create failed {status:#x}");
+            return status;
+        }
     };
 
     // SAFETY: `device` was just created and is live until this callback returns.
     let status = unsafe { device_configure(device) };
     if !nt_success(status) {
+        crate::trace!("EvtDeviceAdd: device_configure failed {status:#x}");
         return status;
     }
 
@@ -661,6 +666,7 @@ unsafe fn device_configure(device: WDFDEVICE) -> NTSTATUS {
         )
     };
     if !nt_success(status) {
+        crate::trace!("DeviceConfigure: device interface failed {status:#x}");
         return status;
     }
 
@@ -668,12 +674,14 @@ unsafe fn device_configure(device: WDFDEVICE) -> NTSTATUS {
     // SAFETY: `device` is live; the key guard closes itself.
     let status = unsafe { create_symbolic_link(device) };
     if !nt_success(status) {
+        crate::trace!("DeviceConfigure: symbolic link failed {status:#x}");
         return status;
     }
 
     // SAFETY: as above.
     let status = unsafe { device_get_pdo_name(device) };
     if !nt_success(status) {
+        crate::trace!("DeviceConfigure: pdo name failed {status:#x}");
         return status;
     }
 
@@ -692,17 +700,23 @@ unsafe fn device_configure(device: WDFDEVICE) -> NTSTATUS {
     // SAFETY: `device` is live.
     let status = unsafe { crate::queue::create(device) };
     if !nt_success(status) {
+        crate::trace!("DeviceConfigure: queue create failed {status:#x}");
         return status;
     }
 
     // SAFETY: `device` is live.
     let status = unsafe { create_timers(device) };
     if !nt_success(status) {
+        crate::trace!("DeviceConfigure: timers failed {status:#x}");
         return status;
     }
 
     // SAFETY: as above.
-    unsafe { create_thread_primitives(device) }
+    let status = unsafe { create_thread_primitives(device) };
+    if !nt_success(status) {
+        crate::trace!("DeviceConfigure: thread primitives failed {status:#x}");
+    }
+    status
 }
 
 /// Read `PortName` from the hardware key and create the DOS symbolic link
