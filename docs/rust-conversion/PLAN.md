@@ -774,12 +774,13 @@ passed. M6 starts from
 * `cargo test` covers the shutdown state machine with the socket layer mocked.
 
 **Evidence (measured 2026-12-25 on w11test; `docs/w11test-baseline/2026-12-25/m6/`).** One boot,
-both builds, one payload: `dut-run-m6-8.log`, `M6-PAYLOAD VERDICT=PASS checks=21 failures=0`, in
-133 s. Package `1.0.0.96` built through the framework from commit `e0efe1b`
-(`framework-build-96.log` — `Release x64 Build Complete Status 0`), staged DLL sha256 `97cbb398…`,
-loaded as `version=1.0.0.96-e0efe1b`. **Each phase now proves which package answered**
-(`M6-CPP-HOSTLOAD` / `M6-RUST-HOSTLOAD`): the module mapped in the host is that phase's staged DLL
-— C++ `777957de…` `1.0.0.84-35bf7c9`, Rust `97cbb398…` `1.0.0.96-e0efe1b`.
+both builds, one payload: `dut-run-m6-9.log`, `M6-PAYLOAD VERDICT=PASS checks=21 failures=0`, in
+133 s. Package `1.0.0.97` built through the framework from `2868eeb` — the head of this branch, so the
+tree this transcript measures is the tree under review (`framework-build-97.log`, `Release x64 Build
+Complete Status 0`), staged DLL sha256 `40dfd495…`, loaded as `version=1.0.0.97-2868eeb`. **Each
+phase now proves which package answered** (`M6-CPP-HOSTLOAD` / `M6-RUST-HOSTLOAD`): the module mapped
+in the host is that phase's staged DLL — C++ `777957de…` `1.0.0.84-35bf7c9`, Rust `40dfd495…`
+`1.0.0.97-2868eeb`.
 The Rust phase also reaches `M6-RUST-INSTALL PASS` (`Status: Started`) and `M6-RUST-CONFIGURE PASS` (`htsvsp at \\.\COM3 configured`).
 
 * **Server mode, one client at a time (DoD 1).** `service-peer flow` drives the port against a TCP
@@ -791,8 +792,8 @@ The Rust phase also reaches `M6-RUST-INSTALL PASS` (`Status: Started`) and `M6-R
   must match in both directions, and the line prints both counts (`cpp 5/7 pass, rust 5/7 pass`) so
   the result cannot read as "all checks green".
 * **Uninstall with a pending read and a connected peer (DoD 2).** `M6-RUST-HOLD PASS` puts the
-  pending read and the connected peer in place; `M6-CPP-UNLOAD PASS` **240 ms** and
-  `M6-RUST-UNLOAD PASS` **210 ms** from "removal asked for" to "device and `WUDFHost` gone"
+  pending read and the connected peer in place; `M6-CPP-UNLOAD PASS` **154 ms** and
+  `M6-RUST-UNLOAD PASS` **45 ms** from "removal asked for" to "device and `WUDFHost` gone"
   (DoD < 5000); `M6-CPP-NO-CRASH` / `M6-RUST-NO-CRASH PASS` (no WerFault or Application-Error event
   naming `WUDFHost`) on both. The form is the one deviation 3 records: the application's handle
   closes 500 ms after the removal request, as a real uninstall does, with the pending read still
@@ -801,7 +802,7 @@ The Rust phase also reaches `M6-RUST-INSTALL PASS` (`Status: Started`) and `M6-R
 * **Ten install/uninstall cycles in one session (DoD 3).** `M6-CYCLES PASS 0 failed cycle(s) out of
   10` with no `M6-ISOLATE` line; `M6-HANDLES PASS` on two instruments — per-cycle `WUDFHost`
   handles `253,253,…,253` (spread 0) and the machine-wide total, which a fresh host per cycle
-  cannot otherwise expose (`56384 → 55293`, delta **−1091** against a 2000 tripwire);
+  cannot otherwise expose (`56820 → 56088`, delta **−732** against a 2000 tripwire);
   `M6-KERNELOBJECTS PASS count=<digits> required on both sides; before=23 after=23`;
   `M6-NO-WUDFHOST PASS 0 processes left`; and `M6-WSACLEANUP PASS marker=10 debug=0` — exactly one
   `WSACleanup completed status 0` line per unload.
@@ -867,6 +868,13 @@ The Rust phase also reaches `M6-RUST-INSTALL PASS` (`Status: Started`) and `M6-R
     packages ship `htsvsp.dll`, so before this the transcript could not distinguish the C++ baseline
     from the Rust build by inspection; the check reads the module mapped inside `WUDFHost`, prints
     its sha256 and `FileVersion`, and passes only when it equals that phase's staged DLL.
+11. **Build and measure the tree that is actually under review.** The first green run of this round
+    was produced from a package stamped `e0efe1b`, a commit that the rebase onto `main` `22156a6`
+    replaced — so its version string named no commit on the branch and, because the rebase also
+    brought in the M5 trace gate, it did not contain the reviewed source. Caught by diffing the
+    stamped commit against `HEAD`; the answer is the standard order — rebase, then build
+    (`1.0.0.97-2868eeb`), then run (`dut-run-m6-9.log`) — and `M6-<PHASE>-HOSTLOAD` now makes the
+    build's `FileVersion` visible in the transcript, so the next reader can spot the same drift.
 
 ### M7 — Tracing, tests, CI, packaging parity, ARM64 build gate
 
