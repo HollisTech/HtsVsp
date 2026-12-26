@@ -1,0 +1,37 @@
+12.26:07:27:45: Building C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\Cargo.toml with logging to: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\logs
+12.26:07:27:45: build system: cargo
+12.26:07:27:45: Using specified build number: 98
+12.26:07:27:46: version props C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc\version.props says 1.0.0
+12.26:07:27:46: version files: incPath C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc version 1.0.0 build number 98
+12.26:07:27:46: build string b230c7f
+12.26:07:27:46: include file directory is C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc
+12.26:07:27:46: created mutex C-Users-markr-localdocs-git-gitHub-VirtualSerial-inc
+12.26:07:27:46: creating C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc\ntverp.h current: 3062 new: 3064
+12.26:07:27:46: New C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc\ntverp.h length  3064
+12.26:07:27:46: updating C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc\buildnumber.props
+12.26:07:27:46: mutex released.
+12.26:07:27:46: STAMPINF_VERSION=1.0.0.98
+12.26:07:27:46:  ===================== Starting Release x64 Build =====================
+
+12.26:07:27:46: cargo wdk build --target-arch amd64 --profile release
+12.26:07:27:54: staged htsvsp_package to C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsvsp
+$ cargo wdk build --target-arch amd64 --profile release
+$ LIBCLANG_PATH=C:/Users/markr/AppData/Roaming/Python/Python314/site-packages/clang/native
+$ STAMPINF_VERSION=1.0.0.98
+ INFO Running cargo build
+   Compiling htsvsp v1.0.0 (C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\htsvsp)
+    Finished `release` profile [optimized] target(s) in 4.96s
+ INFO Packaging driver htsvsp (amd64)
+ INFO Copying files to package folder: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\x86_64-pc-windows-msvc\release\htsvsp_package
+ INFO Running stampinf
+ INFO Running inf2cat
+ INFO Running infverif
+ INFO Signing htsvsp.dll using signtool
+ INFO Signing htsvsp.cat using signtool
+ INFO Exporting WDRLocalTestCert from WDRTestCertStore using certmgr
+ INFO Finished packaging driver htsvsp (amd64)
+$ exit code 0
+staged htsvsp_package to C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsvsp
+12.26:07:27:54:  ===================== Release x64 Build Complete Status 0 Time 0:00:08.5317147 =====================
+
+ Total Build Time 0:00:08.5695899 

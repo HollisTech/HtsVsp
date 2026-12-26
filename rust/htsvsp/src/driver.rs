@@ -109,21 +109,17 @@ pub unsafe extern "C" fn evt_driver_context_cleanup(_driver: wdk_sys::WDFOBJECT)
     // `OutputDebugStringA` listener cannot capture a UMDF host's debug output on this guest
     // (measured on w11test 2026-12-25: 0 driver lines in 300 s across ten install/unload cycles),
     // so the DoD's "proven by a debug-trace line" is met by emitting the line *and* leaving it
-    // readable. `C:\ProgramData\HtsVsp\` is created by the DUT payload, not by the driver.
-    let path = "C:\\ProgramData\\HtsVsp\\wsacleanup.log";
-    let mut wide = [0u16; 64];
-    let mut len = 0usize;
-    for unit in path.encode_utf16() {
-        wide[len] = unit;
-        len += 1;
-    }
-    wide[len] = 0;
+    // readable. `C:\ProgramData\HtsVsp\` is created by the DUT payload, not by the driver; the
+    // sink itself (buffer, path budget, write) is `log::persist`'s, so the trace surface stays in
+    // one module (M6 deviation 2, closed at M7).
     let line: &[u8] = if status == htsvsp_wdf::win32::NO_ERROR {
         b"WSACleanup completed status 0\r\n"
     } else {
         b"WSACleanup failed\r\n"
     };
-    // SAFETY: `wide` is a NUL-terminated UTF-16 path built just above. A write failure is not
-    // fatal: the trace line above is the primary evidence and this is its readable copy.
-    let _ = unsafe { htsvsp_wdf::win32::append_line(&wide[..=len], line) };
+    if !crate::log::persist("C:\\ProgramData\\HtsVsp\\wsacleanup.log", line) {
+        // Not fatal: the trace line above is the primary evidence, and the harness prints the
+        // marker-file count so a missing sink shows up as a failed check rather than silently.
+        crate::trace!("WSACleanup evidence line could not be persisted");
+    }
 }

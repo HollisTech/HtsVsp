@@ -79,9 +79,64 @@ pub fn request_level(requested: u32) -> bool {
     apply(&LEVEL, requested)
 }
 
+/// Longest persisted path, in UTF-16 code units including the NUL terminator.
+///
+/// A fixed-size stack buffer rather than an allocation: this runs on the unload path, where the
+/// process is being torn down and an allocator call has no business being.
+pub const MAX_PERSISTED_PATH: usize = 64;
+
+/// The driver's **evidence sink**: one line appended to a fixed path, so a session-0 harness can
+/// read what the driver traced after the host process has gone.
+///
+/// This is the half of M6's deviation 2 that M7 promised to own. A UMDF host's
+/// `OutputDebugStringA` output is not visible to a session-0 listener on the DUT (measured: 0
+/// driver lines in 300 s across ten unload cycles, `harness-dbgcap-empty.log`), so a trace line
+/// that only goes to the debug channel cannot be the evidence for "`WSACleanup` ran". §1.2 rules
+/// ETW out as a non-goal, so the persisted line is the sink: the trace is still emitted, and this
+/// is its readable copy. A caller that cannot persist (path too long, or a write failure) gets
+/// `false` and keeps the trace line as the primary evidence.
+///
+/// # Safety
+/// `path` must be NUL-terminated UTF-16 from this module's own buffer; `line` is a byte slice.
+pub fn persist(path: &str, line: &[u8]) -> bool {
+    if !fits(path) {
+        return false;
+    }
+    let mut wide = [0u16; MAX_PERSISTED_PATH];
+    let mut len = 0usize;
+    for unit in path.encode_utf16() {
+        wide[len] = unit;
+        len += 1;
+    }
+    wide[len] = 0;
+    // SAFETY: `wide[..=len]` is NUL-terminated and built just above; the path is absolute and
+    // its parent directory is created by the harness, not by the driver.
+    unsafe { htsvsp_wdf::win32::append_line(&wide[..=len], line).is_ok() }
+}
+
+/// Does `path` fit [`MAX_PERSISTED_PATH`] with its terminator? Split out because it is the only
+/// part of [`persist`] that can be tested without writing to the DUT's disk.
+#[must_use]
+pub fn fits(path: &str) -> bool {
+    // One unit is reserved for the NUL terminator, so the count must be strictly less.
+    path.encode_utf16().count() < MAX_PERSISTED_PATH
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    /// The sink's buffer arithmetic: the real path fits, one unit too many is refused rather than
+    /// written past the end of the stack buffer.
+    #[test]
+    fn the_persisted_path_budget_is_the_buffer() {
+        assert!(fits("C:\\ProgramData\\HtsVsp\\wsacleanup.log"));
+        assert!(fits(&"a".repeat(MAX_PERSISTED_PATH - 1)));
+        assert!(
+            !fits(&"a".repeat(MAX_PERSISTED_PATH)),
+            "terminator needs a slot"
+        );
+        assert!(!fits(&"a".repeat(MAX_PERSISTED_PATH + 1)));
+    }
 
     /// `internal.h:56-62`, digit for digit. If this ever fails, the wire values changed and the
     /// golden transcript's `GET_LOGLEVEL`/`REPORT` records are no longer describing this table.
