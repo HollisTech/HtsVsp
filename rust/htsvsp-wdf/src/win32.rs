@@ -85,6 +85,60 @@ pub unsafe fn close_handle(handle: HANDLE) -> bool {
     unsafe { CloseHandle(handle) != 0 }
 }
 
+/// `CreateFileW(..., OPEN_ALWAYS, FILE_APPEND_DATA, ...)` + one `WriteFile` + `CloseHandle`.
+///
+/// The driver's only file I/O, and it exists for exactly one reason: `EvtDriverContextCleanup`
+/// has to leave evidence that `WSACleanup` ran, and the channel the DoD names — a debug-trace
+/// line — cannot be captured from a UMDF host on the DUT. Measured on w11test 2026-12-25: a
+/// session-0 `OutputDebugStringA` listener (`scripts/dut-smoke/dbgcap.c`) attached for 300 s
+/// across ten install/unload cycles recorded **zero** driver lines, while the same host ran the
+/// same code. The line is still emitted (it reaches a kernel debugger / attached debugger), and
+/// this function persists it where the harness can read it after the host process has exited.
+///
+/// `path_utf16` must be NUL-terminated. Appending via `FILE_APPEND_DATA` keeps concurrent
+/// writers from overwriting each other.
+///
+/// # Safety
+/// `path_utf16` must be a NUL-terminated UTF-16 string.
+pub unsafe fn append_line(path_utf16: &[u16], line: &[u8]) -> Result<(), i32> {
+    const FILE_APPEND_DATA: u32 = 0x0004;
+    const FILE_SHARE_READ: u32 = 0x0000_0001;
+    const FILE_SHARE_WRITE: u32 = 0x0000_0002;
+    const OPEN_ALWAYS: u32 = 4;
+    const FILE_ATTRIBUTE_NORMAL: u32 = 0x0080;
+
+    // SAFETY: the caller guarantees a NUL-terminated UTF-16 path.
+    let handle = unsafe {
+        CreateFileW(
+            path_utf16.as_ptr(),
+            FILE_APPEND_DATA,
+            FILE_SHARE_READ | FILE_SHARE_WRITE,
+            core::ptr::null(),
+            OPEN_ALWAYS,
+            FILE_ATTRIBUTE_NORMAL,
+            core::ptr::null_mut(),
+        )
+    };
+    if handle as usize == usize::MAX {
+        return Err(last_error());
+    }
+    let mut written: u32 = 0;
+    // SAFETY: `handle` is a live file handle opened for append; `line` is a valid buffer.
+    let ok = unsafe {
+        WriteFile(
+            handle,
+            line.as_ptr(),
+            line.len() as u32,
+            &mut written,
+            core::ptr::null_mut(),
+        )
+    };
+    let error = if ok == 0 { last_error() } else { 0 };
+    // SAFETY: `handle` was created above and is closed exactly once, here.
+    unsafe { CloseHandle(handle) };
+    if error == 0 { Ok(()) } else { Err(error) }
+}
+
 #[link(name = "kernel32")]
 unsafe extern "system" {
     fn CreateEventW(
@@ -96,6 +150,22 @@ unsafe extern "system" {
     fn SetEvent(event: HANDLE) -> BOOL;
     fn ResetEvent(event: HANDLE) -> BOOL;
     fn CloseHandle(object: HANDLE) -> BOOL;
+    fn CreateFileW(
+        name: *const u16,
+        access: u32,
+        share: u32,
+        security: *const c_void,
+        disposition: u32,
+        attributes: u32,
+        template: HANDLE,
+    ) -> HANDLE;
+    fn WriteFile(
+        file: HANDLE,
+        buffer: *const u8,
+        length: u32,
+        written: *mut u32,
+        overlapped: *mut c_void,
+    ) -> BOOL;
 }
 
 // ---------------------------------------------------------------------------
@@ -120,6 +190,8 @@ pub const TCP_NODELAY: c_int = 0x0001;
 
 /// `FD_READ` — the only network event client mode selects.
 pub const FD_READ: i32 = 0x0001;
+/// `FD_ACCEPT` — the only network event service mode selects (M6).
+pub const FD_ACCEPT: i32 = 0x0008;
 /// `FD_CLOSE` — signalled even though client mode does not select it.
 pub const FD_CLOSE: i32 = 0x0020;
 /// `FD_MAX_EVENTS`: `WSANETWORKEVENTS.iErrorCode` is sized by it.
@@ -307,6 +379,59 @@ pub unsafe fn close_socket(socket: Socket) {
     if socket != INVALID_SOCKET {
         // SAFETY: the caller's contract.
         unsafe { closesocket(socket) };
+    }
+}
+
+/// `bind(AF_INET, INADDR_ANY, port)` — the listener half of service mode (`ConfigureService`,
+/// `network.cpp:1168-1173`).
+///
+/// # Safety
+/// `socket` must be live and not yet bound.
+pub unsafe fn bind_any(socket: Socket, port: u16) -> Result<(), i32> {
+    let address = SockaddrIn::any(port);
+    // SAFETY: a live socket and a live `sockaddr_in` of the matching family.
+    let status = unsafe {
+        bind(
+            socket,
+            (&raw const address).cast::<c_char>(),
+            core::mem::size_of::<SockaddrIn>() as c_int,
+        )
+    };
+    if status == 0 {
+        Ok(())
+    } else {
+        Err(last_error())
+    }
+}
+
+/// `listen(socket, backlog)`. The C++ listens with `2` (`network.cpp:1180`), which is also the
+/// one-client-at-a-time rule: a second peer waits in the backlog, it is not served early.
+///
+/// # Safety
+/// `socket` must be a live bound socket.
+pub unsafe fn listen_socket(socket: Socket, backlog: c_int) -> Result<(), i32> {
+    // SAFETY: the caller's contract.
+    let status = unsafe { listen(socket, backlog) };
+    if status == 0 {
+        Ok(())
+    } else {
+        Err(last_error())
+    }
+}
+
+/// `accept`, one connection. `Err` is the Win32 error the caller traces and ignores as the C++
+/// does (`network.cpp:980-985`).
+///
+/// # Safety
+/// `listener` must be a live listening socket.
+pub unsafe fn accept_socket(listener: Socket) -> Result<Socket, i32> {
+    // SAFETY: the caller's contract; a null address output is the documented "don't tell me
+    // who" form.
+    let accepted = unsafe { accept(listener, core::ptr::null_mut(), core::ptr::null_mut()) };
+    if accepted == INVALID_SOCKET {
+        Err(last_error())
+    } else {
+        Ok(accepted)
     }
 }
 
@@ -554,6 +679,9 @@ unsafe extern "system" {
     fn WSACleanup() -> c_int;
     fn WSAGetLastError() -> c_int;
     fn socket(af: c_int, socket_type: c_int, protocol: c_int) -> Socket;
+    fn bind(socket: Socket, name: *const c_char, name_length: c_int) -> c_int;
+    fn listen(socket: Socket, backlog: c_int) -> c_int;
+    fn accept(socket: Socket, address: *mut c_void, address_length: *mut c_int) -> Socket;
     fn connect(socket: Socket, name: *const c_char, name_length: c_int) -> c_int;
     fn recv(socket: Socket, buffer: *mut u8, length: c_int, flags: c_int) -> c_int;
     fn send(socket: Socket, buffer: *const u8, length: c_int, flags: c_int) -> c_int;
@@ -600,6 +728,7 @@ mod tests {
         assert_eq!(INVALID_SOCKET, usize::MAX);
         assert_eq!(WSAEWOULDBLOCK, 10035);
         assert_eq!(FD_READ, 1);
+        assert_eq!(FD_ACCEPT, 8);
         assert_eq!(FD_CLOSE, 0x20);
         assert_eq!(WSA_WAIT_TIMEOUT, 258);
         assert_eq!(WSA_WAIT_FAILED, u32::MAX);

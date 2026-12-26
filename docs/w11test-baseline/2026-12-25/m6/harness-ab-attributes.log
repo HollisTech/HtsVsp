@@ -1,0 +1,145 @@
+
+=== sweep ===
+sweep remove ROOT\PORTS\0000
+sweep remove ROOT\PORTS\0001
+sweep remove ROOT\PORTS\0002
+sweep remove ROOT\PORTS\0003
+sweep remove ROOT\PORTS\0004
+instances left: 0
+
+=== install variant B (build 93, WDF_NO_OBJECT_ATTRIBUTES) ===
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m6\ab\htsvsp.inf.
+Drivers installed successfully.
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem16.inf
+
+=== event logs ===
+EVENT-ERR Application: No events were found that match the specified selection criteria.
+EVENT System 19:21:26 Microsoft-Windows-UserPnp id=20003 Information
+  Driver Management has concluded the process to add Service WUDFRd for Device Instance ID ROOT\PORTS\0000 with the following status: 0.
+EVENT System 19:21:26 Microsoft-Windows-DriverFrameworks-UserMode id=10100 Information
+  The driver package installation has succeeded.
+EVENT System 19:21:26 Microsoft-Windows-DriverFrameworks-UserMode id=10002 Information
+  The UMDF service HtsVsp (CLSID {00000000-0000-0000-0000-000000000000}) was upgraded.  It requires framework version 2.33.0 or higher.
+EVENT System 19:21:26 Microsoft-Windows-DriverFrameworks-UserMode id=10000 Information
+  A driver package which uses user-mode driver framework version 2.33.0 is being installed on device ROOT\PORTS\0000.
+EVENT System 19:19:52 Microsoft-Windows-UserPnp id=20003 Information
+  Driver Management has concluded the process to add Service WUDFRd for Device Instance ID ROOT\PORTS\0004 with the following status: 0.
+EVENT System 19:19:52 Microsoft-Windows-DriverFrameworks-UserMode id=10100 Information
+  The driver package installation has succeeded.
+EVENT System 19:19:52 Microsoft-Windows-DriverFrameworks-UserMode id=10002 Information
+  The UMDF service HtsVsp (CLSID {00000000-0000-0000-0000-000000000000}) was upgraded.  It requires framework version 2.33.0 or higher.
+EVENT System 19:19:52 Microsoft-Windows-DriverFrameworks-UserMode id=10000 Information
+  A driver package which uses user-mode driver framework version 2.33.0 is being installed on device ROOT\PORTS\0004.
+EVENT System 19:19:50 Microsoft-Windows-UserPnp id=20003 Information
+  Driver Management has concluded the process to add Service WUDFRd for Device Instance ID ROOT\PORTS\0003 with the following status: 0.
+EVENT System 19:19:50 Microsoft-Windows-DriverFrameworks-UserMode id=10100 Information
+  The driver package installation has succeeded.
+EVENT System 19:19:50 Microsoft-Windows-DriverFrameworks-UserMode id=10002 Information
+  The UMDF service HtsVsp (CLSID {00000000-0000-0000-0000-000000000000}) was upgraded.  It requires framework version 2.33.0 or higher.
+EVENT System 19:19:50 Microsoft-Windows-DriverFrameworks-UserMode id=10000 Information
+  A driver package which uses user-mode driver framework version 2.33.0 is being installed on device ROOT\PORTS\0003.
+EVENT System 19:19:48 Microsoft-Windows-UserPnp id=20003 Information
+  Driver Management has concluded the process to add Service WUDFRd for Device Instance ID ROOT\PORTS\0002 with the following status: 0.
+EVENT System 19:19:48 Microsoft-Windows-DriverFrameworks-UserMode id=10100 Information
+  The driver package installation has succeeded.
+EVENT System 19:19:48 Microsoft-Windows-DriverFrameworks-UserMode id=10002 Information
+  The UMDF service HtsVsp (CLSID {00000000-0000-0000-0000-000000000000}) was upgraded.  It requires framework version 2.33.0 or higher.
+EVENT System 19:19:48 Microsoft-Windows-DriverFrameworks-UserMode id=10000 Information
+  A driver package which uses user-mode driver framework version 2.33.0 is being installed on device ROOT\PORTS\0002.
+EVENT System 19:19:46 Microsoft-Windows-UserPnp id=20003 Information
+  Driver Management has concluded the process to add Service WUDFRd for Device Instance ID ROOT\PORTS\0001 with the following status: 0.
+EVENT System 19:19:46 Microsoft-Windows-DriverFrameworks-UserMode id=10100 Information
+  The driver package installation has succeeded.
+EVENT System 19:19:46 Microsoft-Windows-DriverFrameworks-UserMode id=10002 Information
+  The UMDF service HtsVsp (CLSID {00000000-0000-0000-0000-000000000000}) was upgraded.  It requires framework version 2.33.0 or higher.
+EVENT System 19:19:46 Microsoft-Windows-DriverFrameworks-UserMode id=10000 Information
+  A driver package which uses user-mode driver framework version 2.33.0 is being installed on device ROOT\PORTS\0001.
+EVENT System 19:19:44 Microsoft-Windows-UserPnp id=20003 Information
+  Driver Management has concluded the process to add Service WUDFRd for Device Instance ID ROOT\PORTS\0000 with the following status: 0.
+EVENT System 19:19:44 Microsoft-Windows-DriverFrameworks-UserMode id=10100 Information
+  The driver package installation has succeeded.
+EVENT System 19:19:44 Microsoft-Windows-DriverFrameworks-UserMode id=10002 Information
+  The UMDF service HtsVsp (CLSID {00000000-0000-0000-0000-000000000000}) was upgraded.  It requires framework version 2.33.0 or higher.
+EVENT System 19:19:44 Microsoft-Windows-DriverFrameworks-UserMode id=10000 Information
+  A driver package which uses user-mode driver framework version 2.33.0 is being installed on device ROOT\PORTS\0000.
+EVENT System 19:19:33 Microsoft-Windows-UserPnp id=20003 Information
+  Driver Management has concluded the process to add Service WUDFRd for Device Instance ID ROOT\PORTS\0003 with the following status: 0.
+EVENT System 19:19:33 Microsoft-Windows-DriverFrameworks-UserMode id=10100 Information
+  The driver package installation has succeeded.
+EVENT System 19:19:33 Microsoft-Windows-DriverFrameworks-UserMode id=10002 Information
+  The UMDF service HtsVsp (CLSID {00000000-0000-0000-0000-000000000000}) was upgraded.  It requires framework version 2.33.0 or higher.
+EVENT System 19:19:33 Microsoft-Windows-DriverFrameworks-UserMode id=10000 Information
+  A driver package which uses user-mode driver framework version 2.33.0 is being installed on device ROOT\PORTS\0003.
+EVENT System 19:19:31 Microsoft-Windows-UserPnp id=20003 Information
+  Driver Management has concluded the process to add Service WUDFRd for Device Instance ID ROOT\PORTS\0002 with the following status: 0.
+EVENT System 19:19:31 Microsoft-Windows-DriverFrameworks-UserMode id=10100 Information
+  The driver package installation has succeeded.
+EVENT System 19:19:31 Microsoft-Windows-DriverFrameworks-UserMode id=10002 Information
+  The UMDF service HtsVsp (CLSID {00000000-0000-0000-0000-000000000000}) was upgraded.  It requires framework version 2.33.0 or higher.
+EVENT System 19:19:31 Microsoft-Windows-DriverFrameworks-UserMode id=10000 Information
+  A driver package which uses user-mode driver framework version 2.33.0 is being installed on device ROOT\PORTS\0002.
+EVENT System 19:19:29 Microsoft-Windows-UserPnp id=20003 Information
+  Driver Management has concluded the process to add Service WUDFRd for Device Instance ID ROOT\PORTS\0001 with the following status: 0.
+EVENT System 19:19:29 Microsoft-Windows-DriverFrameworks-UserMode id=10100 Information
+  The driver package installation has succeeded.
+EVENT System 19:19:29 Microsoft-Windows-DriverFrameworks-UserMode id=10002 Information
+  The UMDF service HtsVsp (CLSID {00000000-0000-0000-0000-000000000000}) was upgraded.  It requires framework version 2.33.0 or higher.
+EVENT System 19:19:29 Microsoft-Windows-DriverFrameworks-UserMode id=10000 Information
+  A driver package which uses user-mode driver framework version 2.33.0 is being installed on device ROOT\PORTS\0001.
+EVENT System 19:19:27 Microsoft-Windows-UserPnp id=20003 Information
+  Driver Management has concluded the process to add Service WUDFRd for Device Instance ID ROOT\PORTS\0000 with the following status: 0.
+EVENT System 19:19:27 Microsoft-Windows-DriverFrameworks-UserMode id=10100 Information
+  The driver package installation has succeeded.
+EVENT System 19:19:27 Microsoft-Windows-DriverFrameworks-UserMode id=10002 Information
+  The UMDF service HtsVsp (CLSID {00000000-0000-0000-0000-000000000000}) was upgraded.  It requires framework version 2.33.0 or higher.
+EVENT System 19:19:27 Microsoft-Windows-DriverFrameworks-UserMode id=10000 Information
+  A driver package which uses user-mode driver framework version 2.33.0 is being installed on device ROOT\PORTS\0000.
+EVENT System 19:14:08 Microsoft-Windows-UserPnp id=20003 Information
+  Driver Management has concluded the process to add Service WUDFRd for Device Instance ID ROOT\PORTS\0002 with the following status: 0.
+EVENT System 19:14:08 Microsoft-Windows-DriverFrameworks-UserMode id=10100 Information
+  The driver package installation has succeeded.
+EVENT System 19:14:07 Microsoft-Windows-DriverFrameworks-UserMode id=10002 Information
+  The UMDF service HtsVsp (CLSID {00000000-0000-0000-0000-000000000000}) was upgraded.  It requires framework version 2.33.0 or higher.
+EVENT System 19:14:07 Microsoft-Windows-DriverFrameworks-UserMode id=10000 Information
+  A driver package which uses user-mode driver framework version 2.33.0 is being installed on device ROOT\PORTS\0002.
+EVENT System 19:14:03 Microsoft-Windows-UserPnp id=20003 Information
+  Driver Management has concluded the process to add Service WUDFRd for Device Instance ID ROOT\PORTS\0001 with the following status: 0.
+EVENT System 19:14:03 Microsoft-Windows-DriverFrameworks-UserMode id=10100 Information
+  The driver package installation has succeeded.
+EVENT System 19:14:02 Microsoft-Windows-DriverFrameworks-UserMode id=10002 Information
+  The UMDF service HtsVsp (CLSID {00000000-0000-0000-0000-000000000000}) was upgraded.  It requires framework version 2.33.0 or higher.
+EVENT System 19:14:02 Microsoft-Windows-DriverFrameworks-UserMode id=10000 Information
+  A driver package which uses user-mode driver framework version 2.33.0 is being installed on device ROOT\PORTS\0001.
+EVENT System 19:13:57 Microsoft-Windows-UserPnp id=20003 Information
+  Driver Management has concluded the process to add Service WUDFRd for Device Instance ID ROOT\PORTS\0000 with the following status: 0.
+EVENT System 19:13:57 Microsoft-Windows-DriverFrameworks-UserMode id=10100 Information
+  The driver package installation has succeeded.
+EVENT System 19:13:56 Microsoft-Windows-DriverFrameworks-UserMode id=10002 Information
+  The UMDF service HtsVsp (CLSID {00000000-0000-0000-0000-000000000000}) was upgraded.  It requires framework version 2.33.0 or higher.
+EVENT System 19:13:56 Microsoft-Windows-DriverFrameworks-UserMode id=10000 Information
+  A driver package which uses user-mode driver framework version 2.33.0 is being installed on device ROOT\PORTS\0000.
+
+=== restore the C++ baseline ===
+sweep remove ROOT\PORTS\0000
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m6\cpp\htsvsp.inf.
+Drivers installed successfully.
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem12.inf
+AB-DONE

@@ -773,6 +773,112 @@ passed. M6 starts from
 * 10 install/uninstall cycles in one session: handle count and `\KernelObjects` stable; `WSACleanup` proven by a debug-trace line saying so (today it never runs).
 * `cargo test` covers the shutdown state machine with the socket layer mocked.
 
+**Evidence (measured 2026-12-25 on w11test; `docs/w11test-baseline/2026-12-25/m6/`).** One boot,
+both builds, one payload: `dut-run-m6-9.log`, `M6-PAYLOAD VERDICT=PASS checks=21 failures=0`, in
+126.3 s (`TOTAL_SECONDS=126.3` in the log's footer; the payload itself is `PAYLOAD_SECONDS=125.9`).
+Package `1.0.0.97` built through the framework from `2868eeb`, the branch head **at build time**; the
+current head `33d8086` adds only this transcript, its build log and this paragraph, so the driver
+sources measured are exactly those under review (`framework-build-97.log`, `Release x64 Build
+Complete Status 0`), staged DLL sha256 `40dfd495…`, loaded as `version=1.0.0.97-2868eeb`. **Each
+phase now proves which package answered** (`M6-CPP-HOSTLOAD` / `M6-RUST-HOSTLOAD`): the module mapped
+in the host is that phase's staged DLL — C++ `777957de…` `1.0.0.84-35bf7c9`, Rust `40dfd495…`
+`1.0.0.97-2868eeb`.
+The Rust phase also reaches `M6-RUST-INSTALL PASS` (`Status: Started`) and `M6-RUST-CONFIGURE PASS` (`htsvsp at \\.\COM3 configured`).
+
+* **Server mode, one client at a time (DoD 1).** `service-peer flow` drives the port against a TCP
+  peer. **The flow is 5/7 on both builds**: `OPEN`, `CONNECT`, `DOWN` (peer bytes → port read), `UP`
+  (port write → peer) and `ONE-CLIENT` (a read while peer 1 is active completes 0 bytes) PASS;
+  `HANDOVER` and `HANDOVER-UP` FAIL on **both**, so the flow's own verdict line is `FAIL` on the
+  reference too. "Handled as today" is therefore graded as `M6-SERVER-PARITY`, not as an absolute
+  pass count: the two builds' seven per-check outcomes are compared in the same boot, the key sets
+  must match in both directions, and the line prints both counts (`cpp 5/7 pass, rust 5/7 pass`) so
+  the result cannot read as "all checks green".
+* **Uninstall with a pending read and a connected peer (DoD 2).** `M6-RUST-HOLD PASS` puts the
+  pending read and the connected peer in place; `M6-CPP-UNLOAD PASS` **154 ms** and
+  `M6-RUST-UNLOAD PASS` **45 ms** from "removal asked for" to "device and `WUDFHost` gone"
+  (DoD < 5000); `M6-CPP-NO-CRASH` / `M6-RUST-NO-CRASH PASS` (no WerFault or Application-Error event
+  naming `WUDFHost`) on both. The form is the one deviation 3 records: the application's handle
+  closes 500 ms after the removal request, as a real uninstall does, with the pending read still
+  parked. The strict synchronous form measures **25.6 s on both builds** — PnP waiting for the
+  application, not the driver's teardown.
+* **Ten install/uninstall cycles in one session (DoD 3).** `M6-CYCLES PASS 0 failed cycle(s) out of
+  10` with no `M6-ISOLATE` line; `M6-HANDLES PASS` on two instruments — per-cycle `WUDFHost`
+  handles `253,253,…,253` (spread 0) and the machine-wide total, which a fresh host per cycle
+  cannot otherwise expose (`56820 → 56088`, delta **−732** against a 2000 tripwire);
+  `M6-KERNELOBJECTS PASS count=<digits> required on both sides; before=23 after=23`;
+  `M6-NO-WUDFHOST PASS 0 processes left`; and `M6-WSACLEANUP PASS marker=10 debug=0` — exactly one
+  `WSACleanup completed status 0` line per unload.
+* **`cargo test` covers the shutdown state machine (DoD 4).** `network/shutdown.rs` runs the
+  protocol (stop flag → wake every event → shut the sockets down → bounded joins → stop the timers
+  → F9 drain) through `SocketLayer`/`ThreadLayer` traits: **6 tests in `network/shutdown.rs`**
+  exercise the ordering, the missed 5 s join (detached and reported) and the no-`TerminateThread`
+  rule with a mock socket, inside a crate whose 34 tests are all green.
+
+**Deviations, recorded because they are decisions rather than oversights.**
+
+1. **The driver object's `WDF_OBJECT_ATTRIBUTES` has to carry the two inherited-scope members.**
+   The first M6 build passed a zeroed struct plus `EvtCleanupCallback`; `WdfDriverCreate` refuses
+   `WdfExecutionLevelInvalid` (0) / `WdfSynchronizationScopeInvalid` (0), so every install failed
+   `EvtDeviceAdd` with `CM_PROB_FAILED_ADD`, problem status `0xC0000001` (`dut-run-m6-3.log`,
+   `dut-run-m6-4.log`, and the ten-cycle loop that inherited it). `WDF_OBJECT_ATTRIBUTES_INIT`
+   writes `Size` **and** those two values; `lib.rs` now sets them, and the A/B that established it
+   is committed: `harness-ab-attributes.log` — the same tree with `WDF_NO_OBJECT_ATTRIBUTES` starts,
+   with the zeroed struct it does not.
+2. **`WSACleanup` is proven by a driver-persisted line, not by a captured debug line.** A session-0
+   `OutputDebugStringA` listener (`scripts/dut-smoke/dbgcap.c`) attached for the whole run records
+   **zero** driver lines (`harness-dbgcap-empty.log`), while the same code appends
+   `WSACleanup completed status 0` to `C:\ProgramData\HtsVsp\wsacleanup.log` once per unload (10/10
+   in `dut-run-m6-6.log`). The trace line is still emitted from `driver.rs`; `append_line`
+   (`htsvsp-wdf`) persists the same text because the DoD's evidence channel cannot see a
+   write-restricted UMDF host. M7's `log.rs` owns replacing this with a real sink.
+3. **"Uninstall with a pending read" is timed from the removal request, with the application's
+   handle closed 500 ms later.** A synchronous removal while the peer held its COM handle for its
+   own 20 s timer measured **25.6 s on both builds** (`dut-run-m6-4.log`, `dut-run-m6-5.log`):
+   that is PnP waiting for the application, not the driver's teardown, so it was replaced rather
+   than reported as a driver result. The pending read is still parked at the moment removal starts.
+4. **The server-mode DoD is graded as parity, not as an absolute.** `service-peer flow`'s
+   `HANDOVER`/`HANDOVER-UP` expectations do not hold on the C++ driver either (5/7 on both), so
+   asserting them would demand behaviour the reference does not have. `M6-SERVER-PARITY` compares
+   the builds' per-check outcomes and fails on any divergence.
+5. **A devnode whose add failed is swept before each install.** `devcon install` on a host that
+   still lists a problem instance creates a new instance (`ROOT\PORTS\0001`, `0002`, …), so a
+   payload watching `0000` reported the previous run's corpse; `payload-m6.ps1` now removes every
+   instance `pnputil` lists and answers `Started` per device block.
+6. **`Run` passes arguments as an array and returns one value.** The earlier payload handed
+   `"--port 19201 --selectPort 3"` to `vspControl` as a single token, which cxxopts rejects (exit
+   1) and which read as a driver failure; returning both the trimmed copy and the transcript made
+   `-match` yield `object[]`, so `Check`'s `[bool]` parameter threw instead of reporting.
+7. **Phase isolation.** When a phase's teardown leaves a host behind, the payload terminates
+   `WUDFHost.exe` before the next phase and prints `M6-ISOLATE`: a leftover host made the following
+   install fail `0xC0000001` (`dut-run-m6-4.log`), which is a measurement artefact of the harness,
+   not of the port.
+8. **`EvtDeviceAdd`/`DeviceConfigure` failures now name their step.** Each failing step traces its
+   name and status (`device.rs`), which is what turned `0xC0000001` into a locateable defect; the
+   trace is part of the diagnostic surface M7 consolidates.
+9. **Three DoD-3 checks were made discriminating after review round 1** (`e0efe1b`, evidence
+   `dut-run-m6-8.log`). `KERNELOBJECTS` compared two raw tool strings, so two identical
+   `KERNELOBJECTS ERROR …` readings counted as a stable count; the number is now extracted and
+   `count=<digits>` is required on both sides. `WSACLEANUP` accepted `>= 10` lines although the
+   marker is deleted before the loop, so a double cleanup would have hidden in 11+; it is now
+   exactly 10. `HANDLES` watched only `WUDFHost`, and each cycle starts a fresh host, so a
+   per-cycle leak could not show; the machine-wide total is now recorded per cycle and bounded.
+   **That tripwire is calibrated, not guessed**: the first run measured `56177 → 55504` (delta
+   −673) and the second `56384 → 55293` (delta −1091) over ten cycles, i.e. process churn of the
+   same order, so the bar is 2000 and the line says so. It catches gross accumulation only — the
+   sensitive instruments for "handle count stable" remain the per-cycle host counts and
+   `\KernelObjects`.
+10. **Each phase proves which package answered** (`Get-LoadedDriver`, `M6-<PHASE>-HOSTLOAD`). Both
+    packages ship `htsvsp.dll`, so before this the transcript could not distinguish the C++ baseline
+    from the Rust build by inspection; the check reads the module mapped inside `WUDFHost`, prints
+    its sha256 and `FileVersion`, and passes only when it equals that phase's staged DLL.
+11. **Build and measure the tree that is actually under review.** The first green run of this round
+    was produced from a package stamped `e0efe1b`, a commit that the rebase onto `main` `22156a6`
+    replaced — so its version string named no commit on the branch and, because the rebase also
+    brought in the M5 trace gate, it did not contain the reviewed source. Caught by diffing the
+    stamped commit against `HEAD`; the answer is the standard order — rebase, then build
+    (`1.0.0.97-2868eeb`), then run (`dut-run-m6-9.log`) — and `M6-<PHASE>-HOSTLOAD` now makes the
+    build's `FileVersion` visible in the transcript, so the next reader can spot the same drift.
+
 ### M7 — Tracing, tests, CI, packaging parity, ARM64 build gate
 
 **Changes.** `log.rs` with the level filter (0=errors only … 3=info, per §5 #11), the test suite consolidated, `.github/workflows/rust-driver.yml` (path-filtered on `rust/**`), docs.

@@ -1,0 +1,209 @@
+
+=== environment ===
+host: WindowsProductName    OsVersion 
+------------------    --------- 
+Windows 10 Enterprise 10.0.22631
+peer/exe: C:\ProgramData\hermes-lc\m6\service-peer.exe
+tool: dbgcap.exe sha256=272A48310D6D7C39
+tool: devcon.exe sha256=A2F47F0800E328B6
+tool: kobjcount.exe sha256=5E2B8FF60B85864B
+tool: service-peer.exe sha256=F51751F897E41AFC
+KERNELOBJECTS count=23
+
+=== CPP - install and server-mode flow ===
+Microsoft PnP Utility
+
+Adding driver package:  htsvsp.inf
+Driver package added successfully. (Already exists in the system)
+Published Name:         oem12.inf
+Driver package is up-to-date on device: ROOT\PORTS\0000
+
+Total driver packages:  1
+Added driver packages:  0
+No matching devices found.
+M6-CPP-INSTALL FAIL devnode: No matching devices found.
+M6-CPP-CONFIGURE FAIL exit=1
+Check : Cannot process argument transformation on parameter 'ok'. Cannot convert value "System.Object[]" to type 
+"System.Boolean". Boolean parameters accept only Boolean values and numbers, such as $True, $False, 1 or 0.
+At C:\ProgramData\hermes-smoke\m6run1.ps1:122 char:25
++     Check "$label-FLOW" ($flow -match 'M6-FLOW VERDICT=PASS') ("verdi ...
++                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (:) [Check], ParameterBindingArgumentTransformationException
+    + FullyQualifiedErrorId : ParameterArgumentTransformationError,Check
+ 
+
+=== CPP - uninstall with a pending read and a connected peer ===
+M6-CPP-HOLD FAIL pending read + peer in place
+M6-CPP-UNLOAD FAIL devnode removed in void IList.Remove(System.Object value) ms, device+WUDFHost gone in -1 ms (DoD < 5000)
+--- hold log ---
+M6-FLOW-OPEN PASS \\.\COM3
+M6-FLOW-READ-ERROR GetOverlappedResult error 1236
+M6-HOLD-READ-DONE status=-1 bytes=0
+M6-FLOW-CONNECT FAIL connect(127.0.0.1:19201) error 10061
+M6-HOLD-PARKED com=3 peer=0 holdMs=20000
+
+M6-CPP-NO-CRASH PASS WerFault/Application-Error events naming WUDFHost: 0
+
+=== RUST - install and server-mode flow ===
+Microsoft PnP Utility
+
+Adding driver package:  htsvsp.inf
+Driver package added successfully.
+Published Name:         oem14.inf
+Driver package installed on device: ROOT\PORTS\0000
+
+Total driver packages:  1
+Added driver packages:  1
+No matching devices found.
+M6-RUST-INSTALL FAIL devnode: No matching devices found.
+M6-RUST-CONFIGURE FAIL exit=1
+Check : Cannot process argument transformation on parameter 'ok'. Cannot convert value "System.Object[]" to type 
+"System.Boolean". Boolean parameters accept only Boolean values and numbers, such as $True, $False, 1 or 0.
+At C:\ProgramData\hermes-smoke\m6run1.ps1:122 char:25
++     Check "$label-FLOW" ($flow -match 'M6-FLOW VERDICT=PASS') ("verdi ...
++                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (:) [Check], ParameterBindingArgumentTransformationException
+    + FullyQualifiedErrorId : ParameterArgumentTransformationError,Check
+ 
+
+=== RUST - uninstall with a pending read and a connected peer ===
+M6-RUST-HOLD FAIL pending read + peer in place
+M6-RUST-UNLOAD PASS devnode removed in void IList.Remove(System.Object value) ms, device+WUDFHost gone in 34 ms (DoD < 5000)
+--- hold log ---
+M6-FLOW-OPEN FAIL CreateFile(\\.\COM3) error 2
+
+M6-RUST-NO-CRASH PASS WerFault/Application-Error events naming WUDFHost: 0
+
+=== RUST - ten install/uninstall cycles in one session ===
+KERNELOBJECTS count=23
+Microsoft PnP Utility
+
+Adding driver package:  htsvsp.inf
+Driver package added successfully. (Already exists in the system)
+Published Name:         oem14.inf
+Driver package is up-to-date on device: ROOT\PORTS\0000
+
+Total driver packages:  1
+Added driver packages:  0
+M6-CYCLE-1 install started=False wudfHosts=0 handles=
+M6-CYCLE-1 remove devnodeIn=void IList.Remove(System.Object value)ms goneIn=39ms wudfHostsLeft=0
+Microsoft PnP Utility
+
+Adding driver package:  htsvsp.inf
+Driver package added successfully. (Already exists in the system)
+Published Name:         oem14.inf
+Driver package is up-to-date on device: ROOT\PORTS\0000
+
+Total driver packages:  1
+Added driver packages:  0
+M6-CYCLE-2 install started=False wudfHosts=0 handles=
+M6-CYCLE-2 remove devnodeIn=void IList.Remove(System.Object value)ms goneIn=34ms wudfHostsLeft=0
+Microsoft PnP Utility
+
+Adding driver package:  htsvsp.inf
+Driver package added successfully. (Already exists in the system)
+Published Name:         oem14.inf
+Driver package is up-to-date on device: ROOT\PORTS\0000
+
+Total driver packages:  1
+Added driver packages:  0
+M6-CYCLE-3 install started=False wudfHosts=0 handles=
+M6-CYCLE-3 remove devnodeIn=void IList.Remove(System.Object value)ms goneIn=47ms wudfHostsLeft=0
+Microsoft PnP Utility
+
+Adding driver package:  htsvsp.inf
+Driver package added successfully. (Already exists in the system)
+Published Name:         oem14.inf
+Driver package is up-to-date on device: ROOT\PORTS\0000
+
+Total driver packages:  1
+Added driver packages:  0
+M6-CYCLE-4 install started=False wudfHosts=0 handles=
+M6-CYCLE-4 remove devnodeIn=void IList.Remove(System.Object value)ms goneIn=33ms wudfHostsLeft=0
+Microsoft PnP Utility
+
+Adding driver package:  htsvsp.inf
+Driver package added successfully. (Already exists in the system)
+Published Name:         oem14.inf
+Driver package is up-to-date on device: ROOT\PORTS\0000
+
+Total driver packages:  1
+Added driver packages:  0
+M6-CYCLE-5 install started=False wudfHosts=0 handles=
+M6-CYCLE-5 remove devnodeIn=void IList.Remove(System.Object value)ms goneIn=33ms wudfHostsLeft=0
+Microsoft PnP Utility
+
+Adding driver package:  htsvsp.inf
+Driver package added successfully. (Already exists in the system)
+Published Name:         oem14.inf
+Driver package is up-to-date on device: ROOT\PORTS\0000
+
+Total driver packages:  1
+Added driver packages:  0
+M6-CYCLE-6 install started=False wudfHosts=0 handles=
+M6-CYCLE-6 remove devnodeIn=void IList.Remove(System.Object value)ms goneIn=34ms wudfHostsLeft=0
+Microsoft PnP Utility
+
+Adding driver package:  htsvsp.inf
+Driver package added successfully. (Already exists in the system)
+Published Name:         oem14.inf
+Driver package is up-to-date on device: ROOT\PORTS\0000
+
+Total driver packages:  1
+Added driver packages:  0
+M6-CYCLE-7 install started=False wudfHosts=0 handles=
+M6-CYCLE-7 remove devnodeIn=void IList.Remove(System.Object value)ms goneIn=39ms wudfHostsLeft=0
+Microsoft PnP Utility
+
+Adding driver package:  htsvsp.inf
+Driver package added successfully. (Already exists in the system)
+Published Name:         oem14.inf
+Driver package is up-to-date on device: ROOT\PORTS\0000
+
+Total driver packages:  1
+Added driver packages:  0
+M6-CYCLE-8 install started=False wudfHosts=0 handles=
+M6-CYCLE-8 remove devnodeIn=void IList.Remove(System.Object value)ms goneIn=34ms wudfHostsLeft=0
+Microsoft PnP Utility
+
+Adding driver package:  htsvsp.inf
+Driver package added successfully. (Already exists in the system)
+Published Name:         oem14.inf
+Driver package is up-to-date on device: ROOT\PORTS\0000
+
+Total driver packages:  1
+Added driver packages:  0
+M6-CYCLE-9 install started=False wudfHosts=0 handles=
+M6-CYCLE-9 remove devnodeIn=void IList.Remove(System.Object value)ms goneIn=39ms wudfHostsLeft=0
+Microsoft PnP Utility
+
+Adding driver package:  htsvsp.inf
+Driver package added successfully. (Already exists in the system)
+Published Name:         oem14.inf
+Driver package is up-to-date on device: ROOT\PORTS\0000
+
+Total driver packages:  1
+Added driver packages:  0
+M6-CYCLE-10 install started=False wudfHosts=0 handles=
+M6-CYCLE-10 remove devnodeIn=void IList.Remove(System.Object value)ms goneIn=35ms wudfHostsLeft=0
+KERNELOBJECTS count=23
+M6-CYCLES FAIL 10 failed cycle(s) out of 10
+M6-KERNELOBJECTS PASS before='KERNELOBJECTS count=23' after='KERNELOBJECTS count=23'
+M6-HANDLES PASS WUDFHost handle counts: 0,0,0,0,0,0,0,0,0,0 spread=0
+M6-NO-WUDFHOST PASS WUDFHost processes after the last uninstall: 0
+--- debug output (WSACleanup lines and their context) ---
+M6-WSACLEANUP FAIL WSACleanup trace lines captured: 0 (>= 10 expected: one per unload)
+
+=== restore the C++ baseline ===
+Microsoft PnP Utility
+
+Adding driver package:  htsvsp.inf
+Driver package added successfully. (Already exists in the system)
+Published Name:         oem12.inf
+Driver package is up-to-date on device: ROOT\PORTS\0000
+
+Total driver packages:  1
+Added driver packages:  0
+M6-RESTORE FAIL devnode: No matching devices found.
+
+M6-PAYLOAD VERDICT=FAIL checks=16 failures=10
