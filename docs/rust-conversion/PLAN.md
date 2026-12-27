@@ -1065,6 +1065,70 @@ tree, `54673e31…` with `INF UmdfLibraryVersion=2.33.0`.
 * A WinDbg session against a Xen/XCP-ng pty works end-to-end — the one use case the product exists for (`03` §6.2 step 4).
 * Reviewer sign-off recorded on the card; §9 checklist complete.
 
+**Status 2026-12-27: IMPLEMENTED — awaiting review. DoD 1 is measured and green; DoD 2 is NOT met
+and is blocked on infrastructure this build host does not have; DoD 3 is yours.** The C++ driver is
+retired on `feature-rust-m8` (branch cut from `origin/main` `e7d4569`, the merge of `HtsVsp#37`):
+`ComPort/` is gone from the tree, the INF, resource script and `serial.h` moved into the Rust tree
+where the package compiles them, `htsVsp` is out of `htsvsp.sln`, and the CI and CodeQL paths follow.
+Package `1.0.0.110` built through the framework from this tree, `Release x64 Build Complete
+Status 0`, staged DLL sha256 `ff8f3d96…`.
+
+**Evidence** in `docs/w11test-baseline/2026-12-27/m8/` (`dut-run-m8-1.log`, the two transcripts and
+their meta files).
+
+* **DoD 1 — the parity matrix on a clean install (met).** `scripts/dut-smoke/payload-m8.ps1` purges
+  the guest first and *gates on being clean*: zero `htsvsp` store packages, no devnode
+  (`M8-CLEAN PASS packages=0 devnode_gone=True`), then installs the single Rust package
+  (`oem12.inf`, `M8-INSTALL PASS`, `M8-STARTED PASS`) and checks the loaded module is the staged
+  DLL by sha256 (`M8-HOSTLOAD PASS staged ff8f3d96… loaded ff8f3d96…`). The probe then runs the
+  44-record matrix twice; the two transcripts are byte-identical
+  (`sha256 3eed196b83626f38e9fff78b2a7b50484df24530f6af4a4783c9180a4176ff57`), and that hash is the
+  committed C++ fixture's own hash — so the diff is zero by construction and by measurement:
+  `scripts/parity/compare_run.py` reports `VERDICT=PASS deltas=0 cases=44`. Uninstall leaves no
+  devnode and no package (`M8-CLEANUP PASS`). `VERDICT=PASS`.
+* **DoD 2 — WinDbg over a Xen/XCP-ng pty (NOT met, blocked).** The debugger half is present on
+  `tryst` (`Windows Kits\10\Debuggers\x64\kd.exe`), but the Xen half is not reachable from this
+  host: the Xen hosts are in `known_hosts` (`xentest`, `xenserver1..3`) yet `ssh` answers
+  `Permission denied (publickey,password)` — there is no key or credential for any of them here, and
+  the runbook's own R-27 ("guest COM wired end-to-end to a pty on the hypervisor") has been
+  `BLOCKED-INFRA` since P0. Configuring the session also needs a Windows VM on the pool set to serial
+  kernel debugging (`bcdedit /debug`), a reboot of that VM, and an iptables window on the host — none
+  of which this card may do unattended. **Three ways to close it, for the reviewer to pick:**
+  (a) give this worker SSH/`xe` access to a Xen host plus a Windows VM that may be rebooted;
+  (b) accept the Hyper-V named-pipe equivalent as the substitute proof (same driver path, different
+  hypervisor) and record it as a deviation; (c) keep M8 open as the last item.
+* **DoD 3 — sign-off and the §9 checklist** are the reviewer's, not this card's.
+
+**Deviations from the plan's M8 text (each is a decision this milestone had to make).**
+
+1. **The deletion is wider than `ComPort/*.cpp`.** The headers, `internal.h`, the `.vcxproj`, its
+   `.Filters` and the empty solution folder went too: leaving an unbuildable C++ project in the tree
+   would be a second, dead edit point. The three files the Rust package *consumes* were **moved, not
+   deleted** — `ComPort/htsvsp.inx` → `rust/htsvsp/htsvsp.inx`, `ComPort/htsvsp.rc` →
+   `rust/htsvsp/htsvsp.rc`, `ComPort/serial.h` → `inc/serial.h` — because D5 (one INF edit point),
+   D11 (the shared `.rc`) and D4 (bindgen over `serial.h`) are contracts the port still depends on.
+   `git mv` keeps the history, `build.rs` no longer copies anything, and the contract test that used
+   to compare two files now asserts the single edit point directly
+   (`the_inf_has_one_edit_point_and_no_cpp_copy`).
+2. **The CodeQL job now analyzes the Rust driver.** BuildTools' `-codeql` path hands an MSBuild build
+   to the C/C++ extractor and needs a `.vcxproj` with a sibling `.inf`/`.inx` to name as the driver
+   project — that project was `ComPort/htsvsp.vcxproj`, so after the deletion the job could only
+   have produced a driver verification log for a user-mode application. `.github/workflows/
+   codeql-driver.yml` therefore uses the official action with `languages: rust`, `build-mode: none`
+   (the only build mode CodeQL supports for Rust), keeps the job name `Analysis`, and
+   `codeql.build.json` — the C++ driver's analysis configuration — is deleted. The BuildTools path
+   itself stays available for C/C++ driver projects (`BuildTools/docs/codeql.md`).
+3. **The behavioural half of the matrix was not re-run this cycle.** B1/B2/B3/B5 (read timings,
+   cancel) are data-path cases measured in M5's transcript on a fresh install of the same package
+   lineage; this cycle re-measured the 44-record IOCTL matrix on a clean install. Re-running the
+   data-path cases is cheap and belongs in the same boot as the WinDbg session if (a) is chosen.
+4. **The DUT is left with no driver installed.** The M3–M7 payloads restored the C++ baseline
+   package; with the C++ package retired there is nothing to restore, so `M8-CLEANUP` asserts
+   "nothing left" instead. The two `SERIALCOMM` values (`\Device\000000ab`, `\Device\000000ac` both
+   `COM3`) survive uninstall, as they always have — UMDF cannot delete that key class and the C++
+   driver left the same residue; reported, not fixed here.
+
+
 ---
 
 ## 4. API mapping summary (condensed — evidence and permalinks in `02` §3)
