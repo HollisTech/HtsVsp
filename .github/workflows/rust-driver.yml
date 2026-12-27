@@ -4,10 +4,10 @@ name: "Rust driver build"
 #
 # Deliberately a second job in the same shape as `wdkbuild.yml` rather than a matrix
 # built out of it: the C++ job must stay untouched (§3 M7), and the two build systems
-# share the framework script, not the steps. The path filter is `rust/**` plus the files
-# the Rust package actually consumes - `ComPort/htsvsp.inx` and `ComPort/htsvsp.rc` (D5,
-# D11: build.rs copies/compiles them, so a change there can break this package without
-# touching rust/), the version generator under `inc/`, and the BuildTools submodule pin.
+# share the framework script, not the steps. The path filter is `rust/**` - which since
+# M8 includes the package's own `htsvsp.inx` and `htsvsp.rc`, moved out of `ComPort/`
+# when the C++ driver was retired - plus `inc/**` (the version generator and the
+# `serial.h` the ABI binds) and the BuildTools submodule pin.
 #
 # Egress: crates.io (the pinned dependencies and cargo-wdk itself), NuGet (the same WDK
 # packages the C++ job restores), and nothing else. cargo-wdk signs the package with the
@@ -22,8 +22,6 @@ on:
   push:
     paths:
       - 'rust/**'
-      - 'ComPort/htsvsp.inx'
-      - 'ComPort/htsvsp.rc'
       - 'inc/**'
       - 'BuildTools'
       - '.github/workflows/rust-driver.yml'

@@ -28,7 +28,7 @@ fn main() {
 
     let header = manifest.join("include").join("htsvsp_abi.h");
     let htsvsp_h = root.join("inc").join("htsvsp.h");
-    let serial_h = root.join("ComPort").join("serial.h");
+    let serial_h = root.join("inc").join("serial.h");
 
     for watched in [&header, &htsvsp_h, &serial_h] {
         println!("cargo:rerun-if-changed={}", watched.display());

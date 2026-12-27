@@ -25,7 +25,7 @@
  * IOCTL_SERIAL_LSRMST_INSERT comes from - serial.h itself stops at function 30
  * and then names 37..39.
  */
-#include "../../../ComPort/serial.h"
+#include "../../../inc/serial.h"
 
 enum {
     /* ---- vendor: inc/htsvsp.h, VSP_CODE_BASE = 200 ---- */
