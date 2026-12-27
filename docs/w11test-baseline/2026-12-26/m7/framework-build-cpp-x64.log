@@ -1,0 +1,21 @@
+12.26:07:19:34: Building C:\Users\markr\localdocs\git\gitHub\VirtualSerial\htsvsp.sln with logging to: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\logs
+12.26:07:19:35: build system: msbuild
+12.26:07:19:35: Using specified build number: 98
+12.26:07:19:35: Restoring NuGet packages from C:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages.config
+All packages listed in packages.config are already installed.
+  GET https://api.nuget.org/v3/vulnerabilities/index.json
+  OK https://api.nuget.org/v3/vulnerabilities/index.json 35ms
+  GET https://api.nuget.org/v3-vulnerabilities/2026.12.24.03.31.39/vulnerability.base.json
+  GET https://api.nuget.org/v3-vulnerabilities/2026.12.24.03.31.39/2026.12.24.03.31.39/vulnerability.update.json
+  OK https://api.nuget.org/v3-vulnerabilities/2026.12.24.03.31.39/vulnerability.base.json 45ms
+  OK https://api.nuget.org/v3-vulnerabilities/2026.12.24.03.31.39/2026.12.24.03.31.39/vulnerability.update.json 119ms
+12.26:07:19:39:  ===================== Starting Release x64 Build =====================
+
+12.26:07:19:41: using toolset VS2026 project path C:\Users\markr\localdocs\git\gitHub\VirtualSerial 12/26/2026 07:19:41
+12.26:07:19:41: evaluate: C:\Program Files\Microsoft Visual Studio\18\Professional\Common7\Tools\vsdevcmd.bat
+12.26:07:19:50: msbuild.exe C:\Users\markr\localdocs\git\gitHub\VirtualSerial\htsvsp.sln /t:Build /verbosity:quiet /noLogo /nr:false /p:BuildNumber=98 /p:configuration=Release /p:platform=x64 /clp::NoSummary;NoItemAndpropertiesList;ErrorsOnly;verbosity:quiet /flp:ShowCommandLine;ShowTimestamp;Verbosity=normal;LogFile=C:\Users\markr\localdocs\git\gitHub\VirtualSerial\logs\Build_Release_x64.log /flp2:ErrorsOnly;LogFile=C:\Users\markr\localdocs\git\gitHub\VirtualSerial\logs\Build_Release_x64_errors.log /flp3:WarningsOnly;LogFile=C:\Users\markr\localdocs\git\gitHub\VirtualSerial\logs\Build_Release_x64_warnings.log
+'vswhere.exe' is not recognized as an internal or external command,
+operable program or batch file.
+12.26:07:20:24:  ===================== Release x64 Build Complete Status 0 Time 0:00:45.09787 =====================
+
+ Total Build Time 0:00:49.4452936 

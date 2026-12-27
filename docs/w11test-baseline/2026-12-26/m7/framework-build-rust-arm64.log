@@ -1,0 +1,451 @@
+12.26:07:21:52: Building C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\Cargo.toml with logging to: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\logs
+12.26:07:21:53: build system: cargo
+12.26:07:21:53: Using specified build number: 98
+12.26:07:21:53: version props C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc\version.props says 1.0.0
+12.26:07:21:53: version files: incPath C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc version 1.0.0 build number 98
+12.26:07:21:53: build string b230c7f
+12.26:07:21:53: include file directory is C:\Users\markr\localdocs\git\gitHub\VirtualSerial\inc
+12.26:07:21:53: created mutex C-Users-markr-localdocs-git-gitHub-VirtualSerial-inc
+12.26:07:21:53: mutex released.
+12.26:07:21:53: STAMPINF_VERSION=1.0.0.98
+12.26:07:21:53:  ===================== Starting Release ARM64 Build =====================
+
+12.26:07:21:53: cargo wdk build --target-arch arm64 --profile release
+$ cargo wdk build --target-arch arm64 --profile release
+$ LIBCLANG_PATH=C:/Users/markr/AppData/Roaming/Python/Python314/site-packages/clang/native
+$ STAMPINF_VERSION=1.0.0.98
+ INFO Running cargo build
+   Compiling wdk-sys v0.5.2
+   Compiling htsvsp-abi v0.1.0 (C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\htsvsp-abi)
+   Compiling htsvsp-probe v0.1.0 (C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\htsvsp-probe)
+error: failed to run custom build command for `wdk-sys v0.5.2`
+
+Caused by:
+  process didn't exit successfully: `C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\release\build\wdk-sys/c2381ef77927459b\out\build_script_build` (exit code: 101)
+  --- stdout
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\anstyle-query-1.1.6\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_derive-1.0.230\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tracing-core-0.1.37\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\smallvec-1.16.7\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\scratch-1.0.9\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cargo-platform-0.3.3\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\heck-0.5.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\minimal-lexical-0.2.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tracing-subscriber-0.3.24\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-threading-0.2.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-link-0.2.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winnow-1.0.5\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rustc_version-0.4.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\is_terminal_polyfill-1.70.2\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\regex-1.13.2\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\indexmap-2.15.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rustc-hash-2.1.5\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\semver-1.0.28\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\toml_parser-1.1.7+spec-1.1.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\htsvsp\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\clap-cargo-0.19.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-implement-0.60.2\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.24\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\toml_writer-1.2.0+spec-1.1.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\zmij-1.0.23\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\clang-sys-1.9.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\bitflags-2.13.2\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cexpr-0.6.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\equivalent-1.0.3\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thread_local-1.1.10\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\unicode-ident-1.0.27\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-panic-0.5.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\anstyle-wincon-3.0.12\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\toml-1.2.3+spec-1.1.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\sharded-slab-0.1.7\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro2-1.0.107\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\either-1.19.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\fs4-1.1.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\syn-2.0.119\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\vswhom-0.1.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-sys-0.61.2\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\regex-syntax-0.8.12\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-macros-0.5.2\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\syn-3.0.10\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-core-0.62.2\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\linux-raw-sys-0.12.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\errno-0.3.15\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\regex-automata-0.4.19\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\hashbrown-0.17.2\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\prettyplease-0.3.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rustix-1.1.7\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\aho-corasick-1.1.5\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\memchr-2.8.4\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.24\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-0.5.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\vswhom-sys-0.1.3\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-link-0.101.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cc-1.15.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\itertools-0.15.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\log-0.4.35\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\htsvsp-abi\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cargo_metadata-0.23.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\once_cell-1.21.4\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\anstyle-parse-1.0.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\paste-1.0.15\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\matchers-0.2.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_spanned-1.1.3\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\colorchoice-1.0.6\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-interface-0.59.3\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-numerics-0.3.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\clap_derive-4.6.9\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tracing-0.1.45\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rustversion-1.0.23\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-sys-0.101.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\camino-1.2.6\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\strsim-0.11.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\valuable-0.1.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\bindgen-0.73.2\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\pin-project-lite-0.2.19\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\anstream-1.0.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.62.2\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\htsvsp-wdf\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\clap-4.6.10\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\utf8parse-0.2.2\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tracing-log-0.2.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\clap_builder-4.6.10\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\nom-7.1.3\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\cfg-if-1.0.5\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.56.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\anstyle-1.0.15\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\itoa-1.0.19\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libloading-0.8.9\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\clap_lex-1.1.2\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.157\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\toml_datetime-1.1.3+spec-1.1.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tracing-attributes-0.1.32\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-future-0.3.2\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libc-0.2.192\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\nu-ansi-term-0.50.3\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\shlex-2.0.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\glob-0.3.4\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\anyhow-1.0.105\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_core-1.0.230\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\htsvsp-probe\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-build-0.6.0\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-collections-0.3.2\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\embed-resource-3.0.12\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-result-0.4.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-strings-0.5.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\lazy_static-1.5.1\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\find-msvc-tools-0.1.18\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\once_cell_polyfill-1.70.2\Cargo.toml
+  cargo:rerun-if-changed=C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\Cargo.toml
+  cargo::rustc-check-cfg=cfg(driver_model__driver_type, values("WDM","KMDF","UMDF",))
+  cargo::rustc-cfg=driver_model__driver_type="UMDF"
+    2026-12-26T12:21:55.769352Z  INFO build_script_build: close, time.busy: 978A�s, time.idle: 9.70A�s
+      at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:746
+      in build_script_build::wdf_function_count.rs generation
+
+    2026-12-26T12:21:55.774708Z  INFO build_script_build: Generating bindings to WDK: windows.rs
+      at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:268
+      in build_script_build::worker thread with generated_file_name: "base.rs"
+      in build_script_build::bindgen generation
+
+    2026-12-26T12:21:55.775508Z  INFO build_script_build: close, time.busy: 941A�s, time.idle: 11.5A�s
+      at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:749
+      in build_script_build::call_unsafe_wdf_function_binding.rs generation
+
+    2026-12-26T12:21:55.778338Z  INFO build_script_build: Generating bindings to WDK: wdf.rs
+      at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:294
+      in build_script_build::worker thread with generated_file_name: "wdf.rs"
+      in build_script_build::bindgen generation
+
+    2026-12-26T12:21:55.780109Z  INFO build_script_build: Generating bindings to WDK: constants.rs
+      at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:226
+      in build_script_build::worker thread with generated_file_name: "constants.rs"
+      in build_script_build::bindgen generation
+
+    2026-12-26T12:21:55.780553Z  INFO build_script_build: Generating bindings to WDK: types.rs
+      at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:245
+      in build_script_build::worker thread with generated_file_name: "types.rs"
+      in build_script_build::bindgen generation
+
+    2026-12-26T12:21:55.780698Z  INFO build_script_build: Compiling wdf.c
+      at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:683
+      in build_script_build::cc
+
+    2026-12-26T12:21:55.782193Z  INFO build_script_build: close, time.busy: 1.10ms, time.idle: 9.80A�s
+      at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:752
+      in build_script_build::test_stubs.rs generation
+
+  cargo:rerun-if-env-changed=CC_FORCE_DISABLE
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=CC_PREFER_CLANG_CL_OVER_MSVC
+  CC_PREFER_CLANG_CL_OVER_MSVC = None
+  cargo:rerun-if-env-changed=VCINSTALLDIR
+  VCINSTALLDIR = None
+  cargo:rerun-if-env-changed=VSTEL_MSBuildProjectFullPath
+  VSTEL_MSBuildProjectFullPath = None
+  cargo:rerun-if-env-changed=VCToolsVersion
+  VCToolsVersion = None
+  cargo:rerun-if-env-changed=VSCMD_ARG_VCVARS_SPECTRE
+  VSCMD_ARG_VCVARS_SPECTRE = None
+  cargo:rerun-if-env-changed=WindowsSdkDir
+  WindowsSdkDir = None
+  cargo:rerun-if-env-changed=WindowsSDKVersion
+  WindowsSDKVersion = None
+  cargo:rerun-if-env-changed=LIB
+  LIB = None
+  PATH = Some(C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\release;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;C:\Program Files (x86)\Windows Kits\10\tools\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x86;C:\Users\markr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\local\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\opt\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\ucrt64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\hermes-agent\.hermes\bin;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\273a968a9fb24cf2b50b85d2d9a753fa\venv\Scripts;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.52.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.12.1-win32-x64;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\97270df6c62f45e7af92fdd2b2c1945e\venv\Scripts;C:\Users\markr\AppData\Local\Microsoft\WinGet\Links;C:\Users\markr\OneDrive\Documents\windowspowershell\Scripts;C:\Program Files\PowerShell\7;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\dotnet;C:\Program Files\Microsoft SQL Server\130\Tools\Binn;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn;C:\Program Files\PuTTY;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Users\markr\localdocs\Cmake\bin;C:\Program Files\TortoiseGit\bin;C:\Program Files\SafeNet\Authentication\SAC\x64;C:\Program Files\SafeNet\Authentication\SAC\x32;C:\Program Files\WSL;C:\Program Files\PowerToys\DSCModules;C:\Program Files\PowerToys\bin;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\PowerShell\7;C:\Users\markr\scoop\apps\gpg\current\bin;C:\Users\markr\AppData\Local\hermes\bin;C:\Users\markr\AppData\Local\Programs\Python\Python38-32\Scripts;C:\Users\markr\AppData\Local\Programs\Python\Python38-32;C:\Users\markr\.cargo\bin;C:\Users\markr\scoop\shims;C:\Users\markr\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64;C:\Users\markr\AppData\Local\Microsoft\WindowsApps;C:\Users\markr\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\markr\.dotnet\tools;C:\Users\markr\AppData\Local\Programs\AIShell;C:\Program Files (x86)\Nmap;C:\Users\markr\.platformio\penv\Scripts;C:\Users\markr\AppData\Local\Programs\OpenLogi\bin;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.76.3-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ffmpeg-9.0.1-win32-x64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\cmd;C:\Users\markr\AppData\Local\hermes\tools\npm-12.2.2-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\pnpm-12.15.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.15.1-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ripgrep-15.2.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\vendor_perl;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\core_perl;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+  cargo:rerun-if-env-changed=INCLUDE
+  INCLUDE = None
+  VCToolsVersion = None
+  VCToolsVersion = None
+  VSCMD_ARG_VCVARS_SPECTRE = None
+  WindowsSdkDir = None
+  WindowsSDKVersion = None
+  LIB = None
+  PATH = Some(C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\release;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;C:\Program Files (x86)\Windows Kits\10\tools\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x86;C:\Users\markr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\local\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\opt\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\ucrt64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\hermes-agent\.hermes\bin;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\273a968a9fb24cf2b50b85d2d9a753fa\venv\Scripts;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.52.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.12.1-win32-x64;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\97270df6c62f45e7af92fdd2b2c1945e\venv\Scripts;C:\Users\markr\AppData\Local\Microsoft\WinGet\Links;C:\Users\markr\OneDrive\Documents\windowspowershell\Scripts;C:\Program Files\PowerShell\7;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\dotnet;C:\Program Files\Microsoft SQL Server\130\Tools\Binn;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn;C:\Program Files\PuTTY;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Users\markr\localdocs\Cmake\bin;C:\Program Files\TortoiseGit\bin;C:\Program Files\SafeNet\Authentication\SAC\x64;C:\Program Files\SafeNet\Authentication\SAC\x32;C:\Program Files\WSL;C:\Program Files\PowerToys\DSCModules;C:\Program Files\PowerToys\bin;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\PowerShell\7;C:\Users\markr\scoop\apps\gpg\current\bin;C:\Users\markr\AppData\Local\hermes\bin;C:\Users\markr\AppData\Local\Programs\Python\Python38-32\Scripts;C:\Users\markr\AppData\Local\Programs\Python\Python38-32;C:\Users\markr\.cargo\bin;C:\Users\markr\scoop\shims;C:\Users\markr\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64;C:\Users\markr\AppData\Local\Microsoft\WindowsApps;C:\Users\markr\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\markr\.dotnet\tools;C:\Users\markr\AppData\Local\Programs\AIShell;C:\Program Files (x86)\Nmap;C:\Users\markr\.platformio\penv\Scripts;C:\Users\markr\AppData\Local\Programs\OpenLogi\bin;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.76.3-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ffmpeg-9.0.1-win32-x64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\cmd;C:\Users\markr\AppData\Local\hermes\tools\npm-12.2.2-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\pnpm-12.15.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.15.1-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ripgrep-15.2.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\vendor_perl;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\core_perl;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+  INCLUDE = None
+  cargo:rerun-if-env-changed=CC_aarch64-pc-windows-msvc
+  CC_aarch64-pc-windows-msvc = None
+  cargo:rerun-if-env-changed=CC_aarch64_pc_windows_msvc
+  CC_aarch64_pc_windows_msvc = None
+  cargo:rerun-if-env-changed=TARGET_CC
+  TARGET_CC = None
+  cargo:rerun-if-env-changed=CC
+  CC = None
+  cargo:rerun-if-env-changed=EXTERNAL_INCLUDE
+  cargo:rerun-if-env-changed=CL
+  cargo:rerun-if-env-changed=_CL_
+  cargo:rerun-if-env-changed=LIBPATH
+  cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+  CRATE_CC_NO_DEFAULTS = None
+  cargo:rerun-if-env-changed=CPPFLAGS
+  CPPFLAGS = None
+  cargo:rerun-if-env-changed=TARGET_CPPFLAGS
+  TARGET_CPPFLAGS = None
+  cargo:rerun-if-env-changed=CPPFLAGS_aarch64_pc_windows_msvc
+  CPPFLAGS_aarch64_pc_windows_msvc = None
+  cargo:rerun-if-env-changed=CPPFLAGS_aarch64-pc-windows-msvc
+  CPPFLAGS_aarch64-pc-windows-msvc = None
+  cargo:rerun-if-env-changed=CFLAGS
+  CFLAGS = None
+  cargo:rerun-if-env-changed=TARGET_CFLAGS
+  TARGET_CFLAGS = None
+  cargo:rerun-if-env-changed=CFLAGS_aarch64_pc_windows_msvc
+  CFLAGS_aarch64_pc_windows_msvc = None
+  cargo:rerun-if-env-changed=CFLAGS_aarch64-pc-windows-msvc
+  CFLAGS_aarch64-pc-windows-msvc = None
+  cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+  wdf.c
+  cargo:rerun-if-env-changed=TARGET
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_aarch64-pc-windows-msvc
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_aarch64_pc_windows_msvc
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS
+  C:\Program Files (x86)\Windows Kits\10\Include\wdf\umdf\2.33\wdfrequest.h(140): warning C4324: '<unnamed-tag>': structure was padded due to alignment specifier
+  C:\Program Files (x86)\Windows Kits\10\Include\wdf\umdf\2.33\wdfrequest.h(142): warning C4324: '<unnamed-tag>': structure was padded due to alignment specifier
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=AR_aarch64-pc-windows-msvc
+  AR_aarch64-pc-windows-msvc = None
+  cargo:rerun-if-env-changed=AR_aarch64_pc_windows_msvc
+  AR_aarch64_pc_windows_msvc = None
+  cargo:rerun-if-env-changed=TARGET_AR
+  TARGET_AR = None
+  cargo:rerun-if-env-changed=AR
+  AR = None
+  CC_PREFER_CLANG_CL_OVER_MSVC = None
+  VCINSTALLDIR = None
+  VSTEL_MSBuildProjectFullPath = None
+  VCToolsVersion = None
+  VSCMD_ARG_VCVARS_SPECTRE = None
+  WindowsSdkDir = None
+  WindowsSDKVersion = None
+  LIB = None
+  PATH = Some(C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\release;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;C:\Program Files (x86)\Windows Kits\10\tools\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x86;C:\Users\markr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\local\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\opt\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\ucrt64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\hermes-agent\.hermes\bin;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\273a968a9fb24cf2b50b85d2d9a753fa\venv\Scripts;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.52.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.12.1-win32-x64;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\97270df6c62f45e7af92fdd2b2c1945e\venv\Scripts;C:\Users\markr\AppData\Local\Microsoft\WinGet\Links;C:\Users\markr\OneDrive\Documents\windowspowershell\Scripts;C:\Program Files\PowerShell\7;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\dotnet;C:\Program Files\Microsoft SQL Server\130\Tools\Binn;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn;C:\Program Files\PuTTY;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Users\markr\localdocs\Cmake\bin;C:\Program Files\TortoiseGit\bin;C:\Program Files\SafeNet\Authentication\SAC\x64;C:\Program Files\SafeNet\Authentication\SAC\x32;C:\Program Files\WSL;C:\Program Files\PowerToys\DSCModules;C:\Program Files\PowerToys\bin;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\PowerShell\7;C:\Users\markr\scoop\apps\gpg\current\bin;C:\Users\markr\AppData\Local\hermes\bin;C:\Users\markr\AppData\Local\Programs\Python\Python38-32\Scripts;C:\Users\markr\AppData\Local\Programs\Python\Python38-32;C:\Users\markr\.cargo\bin;C:\Users\markr\scoop\shims;C:\Users\markr\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64;C:\Users\markr\AppData\Local\Microsoft\WindowsApps;C:\Users\markr\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\markr\.dotnet\tools;C:\Users\markr\AppData\Local\Programs\AIShell;C:\Program Files (x86)\Nmap;C:\Users\markr\.platformio\penv\Scripts;C:\Users\markr\AppData\Local\Programs\OpenLogi\bin;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.76.3-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ffmpeg-9.0.1-win32-x64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\cmd;C:\Users\markr\AppData\Local\hermes\tools\npm-12.2.2-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\pnpm-12.15.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.15.1-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ripgrep-15.2.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\vendor_perl;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\core_perl;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+  INCLUDE = None
+  VCToolsVersion = None
+  VCToolsVersion = None
+  VSCMD_ARG_VCVARS_SPECTRE = None
+  WindowsSdkDir = None
+  WindowsSDKVersion = None
+  LIB = None
+  PATH = Some(C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\release;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;C:\Program Files (x86)\Windows Kits\10\tools\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x86;C:\Users\markr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\local\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\opt\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\ucrt64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\hermes-agent\.hermes\bin;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\273a968a9fb24cf2b50b85d2d9a753fa\venv\Scripts;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.52.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.12.1-win32-x64;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\97270df6c62f45e7af92fdd2b2c1945e\venv\Scripts;C:\Users\markr\AppData\Local\Microsoft\WinGet\Links;C:\Users\markr\OneDrive\Documents\windowspowershell\Scripts;C:\Program Files\PowerShell\7;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\dotnet;C:\Program Files\Microsoft SQL Server\130\Tools\Binn;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn;C:\Program Files\PuTTY;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Users\markr\localdocs\Cmake\bin;C:\Program Files\TortoiseGit\bin;C:\Program Files\SafeNet\Authentication\SAC\x64;C:\Program Files\SafeNet\Authentication\SAC\x32;C:\Program Files\WSL;C:\Program Files\PowerToys\DSCModules;C:\Program Files\PowerToys\bin;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\PowerShell\7;C:\Users\markr\scoop\apps\gpg\current\bin;C:\Users\markr\AppData\Local\hermes\bin;C:\Users\markr\AppData\Local\Programs\Python\Python38-32\Scripts;C:\Users\markr\AppData\Local\Programs\Python\Python38-32;C:\Users\markr\.cargo\bin;C:\Users\markr\scoop\shims;C:\Users\markr\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64;C:\Users\markr\AppData\Local\Microsoft\WindowsApps;C:\Users\markr\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\markr\.dotnet\tools;C:\Users\markr\AppData\Local\Programs\AIShell;C:\Program Files (x86)\Nmap;C:\Users\markr\.platformio\penv\Scripts;C:\Users\markr\AppData\Local\Programs\OpenLogi\bin;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.76.3-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ffmpeg-9.0.1-win32-x64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\cmd;C:\Users\markr\AppData\Local\hermes\tools\npm-12.2.2-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\pnpm-12.15.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.15.1-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ripgrep-15.2.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\vendor_perl;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\core_perl;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+  INCLUDE = None
+  CC_aarch64-pc-windows-msvc = None
+  CC_aarch64_pc_windows_msvc = None
+  TARGET_CC = None
+  CC = None
+  VCINSTALLDIR = None
+  VSTEL_MSBuildProjectFullPath = None
+  VCToolsVersion = None
+  VSCMD_ARG_VCVARS_SPECTRE = None
+  cargo:rerun-if-env-changed=TARGET
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_aarch64-pc-windows-msvc
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_aarch64_pc_windows_msvc
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS
+  WindowsSdkDir = None
+  WindowsSDKVersion = None
+  LIB = None
+  PATH = Some(C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\release;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;C:\Program Files (x86)\Windows Kits\10\tools\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x86;C:\Users\markr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\local\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\opt\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\ucrt64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\hermes-agent\.hermes\bin;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\273a968a9fb24cf2b50b85d2d9a753fa\venv\Scripts;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.52.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.12.1-win32-x64;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\97270df6c62f45e7af92fdd2b2c1945e\venv\Scripts;C:\Users\markr\AppData\Local\Microsoft\WinGet\Links;C:\Users\markr\OneDrive\Documents\windowspowershell\Scripts;C:\Program Files\PowerShell\7;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\dotnet;C:\Program Files\Microsoft SQL Server\130\Tools\Binn;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn;C:\Program Files\PuTTY;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Users\markr\localdocs\Cmake\bin;C:\Program Files\TortoiseGit\bin;C:\Program Files\SafeNet\Authentication\SAC\x64;C:\Program Files\SafeNet\Authentication\SAC\x32;C:\Program Files\WSL;C:\Program Files\PowerToys\DSCModules;C:\Program Files\PowerToys\bin;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\PowerShell\7;C:\Users\markr\scoop\apps\gpg\current\bin;C:\Users\markr\AppData\Local\hermes\bin;C:\Users\markr\AppData\Local\Programs\Python\Python38-32\Scripts;C:\Users\markr\AppData\Local\Programs\Python\Python38-32;C:\Users\markr\.cargo\bin;C:\Users\markr\scoop\shims;C:\Users\markr\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64;C:\Users\markr\AppData\Local\Microsoft\WindowsApps;C:\Users\markr\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\markr\.dotnet\tools;C:\Users\markr\AppData\Local\Programs\AIShell;C:\Program Files (x86)\Nmap;C:\Users\markr\.platformio\penv\Scripts;C:\Users\markr\AppData\Local\Programs\OpenLogi\bin;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.76.3-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ffmpeg-9.0.1-win32-x64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\cmd;C:\Users\markr\AppData\Local\hermes\tools\npm-12.2.2-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\pnpm-12.15.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.15.1-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ripgrep-15.2.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\vendor_perl;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\core_perl;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+  INCLUDE = None
+  VCToolsVersion = None
+  VCToolsVersion = None
+  VSCMD_ARG_VCVARS_SPECTRE = None
+  WindowsSdkDir = None
+  WindowsSDKVersion = None
+  LIB = None
+  PATH = Some(C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\release;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;C:\Program Files (x86)\Windows Kits\10\tools\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x86;C:\Users\markr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\local\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\opt\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\ucrt64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\hermes-agent\.hermes\bin;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\273a968a9fb24cf2b50b85d2d9a753fa\venv\Scripts;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.52.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.12.1-win32-x64;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\97270df6c62f45e7af92fdd2b2c1945e\venv\Scripts;C:\Users\markr\AppData\Local\Microsoft\WinGet\Links;C:\Users\markr\OneDrive\Documents\windowspowershell\Scripts;C:\Program Files\PowerShell\7;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\dotnet;C:\Program Files\Microsoft SQL Server\130\Tools\Binn;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn;C:\Program Files\PuTTY;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Users\markr\localdocs\Cmake\bin;C:\Program Files\TortoiseGit\bin;C:\Program Files\SafeNet\Authentication\SAC\x64;C:\Program Files\SafeNet\Authentication\SAC\x32;C:\Program Files\WSL;C:\Program Files\PowerToys\DSCModules;C:\Program Files\PowerToys\bin;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\PowerShell\7;C:\Users\markr\scoop\apps\gpg\current\bin;C:\Users\markr\AppData\Local\hermes\bin;C:\Users\markr\AppData\Local\Programs\Python\Python38-32\Scripts;C:\Users\markr\AppData\Local\Programs\Python\Python38-32;C:\Users\markr\.cargo\bin;C:\Users\markr\scoop\shims;C:\Users\markr\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64;C:\Users\markr\AppData\Local\Microsoft\WindowsApps;C:\Users\markr\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\markr\.dotnet\tools;C:\Users\markr\AppData\Local\Programs\AIShell;C:\Program Files (x86)\Nmap;C:\Users\markr\.platformio\penv\Scripts;C:\Users\markr\AppData\Local\Programs\OpenLogi\bin;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.76.3-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ffmpeg-9.0.1-win32-x64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\cmd;C:\Users\markr\AppData\Local\hermes\tools\npm-12.2.2-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\pnpm-12.15.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.15.1-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ripgrep-15.2.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\vendor_perl;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\core_perl;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+  INCLUDE = None
+  cargo:rerun-if-env-changed=ARFLAGS
+  ARFLAGS = None
+  cargo:rerun-if-env-changed=TARGET_ARFLAGS
+  TARGET_ARFLAGS = None
+  cargo:rerun-if-env-changed=ARFLAGS_aarch64_pc_windows_msvc
+  ARFLAGS_aarch64_pc_windows_msvc = None
+  cargo:rerun-if-env-changed=ARFLAGS_aarch64-pc-windows-msvc
+  ARFLAGS_aarch64-pc-windows-msvc = None
+  AR_aarch64-pc-windows-msvc = None
+  AR_aarch64_pc_windows_msvc = None
+  TARGET_AR = None
+  AR = None
+  CC_PREFER_CLANG_CL_OVER_MSVC = None
+  VCINSTALLDIR = None
+  VSTEL_MSBuildProjectFullPath = None
+  VCToolsVersion = None
+  VSCMD_ARG_VCVARS_SPECTRE = None
+  WindowsSdkDir = None
+  WindowsSDKVersion = None
+  LIB = None
+  PATH = Some(C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\release;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;C:\Program Files (x86)\Windows Kits\10\tools\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x86;C:\Users\markr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\local\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\opt\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\ucrt64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\hermes-agent\.hermes\bin;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\273a968a9fb24cf2b50b85d2d9a753fa\venv\Scripts;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.52.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.12.1-win32-x64;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\97270df6c62f45e7af92fdd2b2c1945e\venv\Scripts;C:\Users\markr\AppData\Local\Microsoft\WinGet\Links;C:\Users\markr\OneDrive\Documents\windowspowershell\Scripts;C:\Program Files\PowerShell\7;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\dotnet;C:\Program Files\Microsoft SQL Server\130\Tools\Binn;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn;C:\Program Files\PuTTY;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Users\markr\localdocs\Cmake\bin;C:\Program Files\TortoiseGit\bin;C:\Program Files\SafeNet\Authentication\SAC\x64;C:\Program Files\SafeNet\Authentication\SAC\x32;C:\Program Files\WSL;C:\Program Files\PowerToys\DSCModules;C:\Program Files\PowerToys\bin;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\PowerShell\7;C:\Users\markr\scoop\apps\gpg\current\bin;C:\Users\markr\AppData\Local\hermes\bin;C:\Users\markr\AppData\Local\Programs\Python\Python38-32\Scripts;C:\Users\markr\AppData\Local\Programs\Python\Python38-32;C:\Users\markr\.cargo\bin;C:\Users\markr\scoop\shims;C:\Users\markr\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64;C:\Users\markr\AppData\Local\Microsoft\WindowsApps;C:\Users\markr\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\markr\.dotnet\tools;C:\Users\markr\AppData\Local\Programs\AIShell;C:\Program Files (x86)\Nmap;C:\Users\markr\.platformio\penv\Scripts;C:\Users\markr\AppData\Local\Programs\OpenLogi\bin;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.76.3-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ffmpeg-9.0.1-win32-x64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\cmd;C:\Users\markr\AppData\Local\hermes\tools\npm-12.2.2-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\pnpm-12.15.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.15.1-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ripgrep-15.2.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\vendor_perl;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\core_perl;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+  INCLUDE = None
+  VCToolsVersion = None
+  VCToolsVersion = None
+  VSCMD_ARG_VCVARS_SPECTRE = None
+  WindowsSdkDir = None
+  WindowsSDKVersion = None
+  LIB = None
+  PATH = Some(C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\release;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;C:\Program Files (x86)\Windows Kits\10\tools\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x86;C:\Users\markr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\local\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\opt\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\ucrt64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\hermes-agent\.hermes\bin;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\273a968a9fb24cf2b50b85d2d9a753fa\venv\Scripts;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.52.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.12.1-win32-x64;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\97270df6c62f45e7af92fdd2b2c1945e\venv\Scripts;C:\Users\markr\AppData\Local\Microsoft\WinGet\Links;C:\Users\markr\OneDrive\Documents\windowspowershell\Scripts;C:\Program Files\PowerShell\7;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\dotnet;C:\Program Files\Microsoft SQL Server\130\Tools\Binn;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn;C:\Program Files\PuTTY;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Users\markr\localdocs\Cmake\bin;C:\Program Files\TortoiseGit\bin;C:\Program Files\SafeNet\Authentication\SAC\x64;C:\Program Files\SafeNet\Authentication\SAC\x32;C:\Program Files\WSL;C:\Program Files\PowerToys\DSCModules;C:\Program Files\PowerToys\bin;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\PowerShell\7;C:\Users\markr\scoop\apps\gpg\current\bin;C:\Users\markr\AppData\Local\hermes\bin;C:\Users\markr\AppData\Local\Programs\Python\Python38-32\Scripts;C:\Users\markr\AppData\Local\Programs\Python\Python38-32;C:\Users\markr\.cargo\bin;C:\Users\markr\scoop\shims;C:\Users\markr\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64;C:\Users\markr\AppData\Local\Microsoft\WindowsApps;C:\Users\markr\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\markr\.dotnet\tools;C:\Users\markr\AppData\Local\Programs\AIShell;C:\Program Files (x86)\Nmap;C:\Users\markr\.platformio\penv\Scripts;C:\Users\markr\AppData\Local\Programs\OpenLogi\bin;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.76.3-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ffmpeg-9.0.1-win32-x64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\cmd;C:\Users\markr\AppData\Local\hermes\tools\npm-12.2.2-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\pnpm-12.15.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.15.1-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ripgrep-15.2.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\vendor_perl;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\core_perl;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+  INCLUDE = None
+  CC_aarch64-pc-windows-msvc = None
+  CC_aarch64_pc_windows_msvc = None
+  TARGET_CC = None
+  CC = None
+  VCINSTALLDIR = None
+  VSTEL_MSBuildProjectFullPath = None
+  VCToolsVersion = None
+  VSCMD_ARG_VCVARS_SPECTRE = None
+  WindowsSdkDir = None
+  WindowsSDKVersion = None
+  LIB = None
+  PATH = Some(C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\release;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;C:\Program Files (x86)\Windows Kits\10\tools\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x86;C:\Users\markr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\local\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\opt\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\ucrt64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\hermes-agent\.hermes\bin;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\273a968a9fb24cf2b50b85d2d9a753fa\venv\Scripts;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.52.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.12.1-win32-x64;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\97270df6c62f45e7af92fdd2b2c1945e\venv\Scripts;C:\Users\markr\AppData\Local\Microsoft\WinGet\Links;C:\Users\markr\OneDrive\Documents\windowspowershell\Scripts;C:\Program Files\PowerShell\7;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\dotnet;C:\Program Files\Microsoft SQL Server\130\Tools\Binn;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn;C:\Program Files\PuTTY;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Users\markr\localdocs\Cmake\bin;C:\Program Files\TortoiseGit\bin;C:\Program Files\SafeNet\Authentication\SAC\x64;C:\Program Files\SafeNet\Authentication\SAC\x32;C:\Program Files\WSL;C:\Program Files\PowerToys\DSCModules;C:\Program Files\PowerToys\bin;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\PowerShell\7;C:\Users\markr\scoop\apps\gpg\current\bin;C:\Users\markr\AppData\Local\hermes\bin;C:\Users\markr\AppData\Local\Programs\Python\Python38-32\Scripts;C:\Users\markr\AppData\Local\Programs\Python\Python38-32;C:\Users\markr\.cargo\bin;C:\Users\markr\scoop\shims;C:\Users\markr\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64;C:\Users\markr\AppData\Local\Microsoft\WindowsApps;C:\Users\markr\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\markr\.dotnet\tools;C:\Users\markr\AppData\Local\Programs\AIShell;C:\Program Files (x86)\Nmap;C:\Users\markr\.platformio\penv\Scripts;C:\Users\markr\AppData\Local\Programs\OpenLogi\bin;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.76.3-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ffmpeg-9.0.1-win32-x64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\cmd;C:\Users\markr\AppData\Local\hermes\tools\npm-12.2.2-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\pnpm-12.15.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.15.1-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ripgrep-15.2.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\vendor_perl;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\core_perl;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+  INCLUDE = None
+  VCToolsVersion = None
+  VCToolsVersion = None
+  VSCMD_ARG_VCVARS_SPECTRE = None
+  WindowsSdkDir = None
+  WindowsSDKVersion = None
+  LIB = None
+  PATH = Some(C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\release;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;C:\Program Files (x86)\Windows Kits\10\tools\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x86;C:\Users\markr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\local\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\opt\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\ucrt64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\hermes-agent\.hermes\bin;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\273a968a9fb24cf2b50b85d2d9a753fa\venv\Scripts;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.52.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.12.1-win32-x64;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\97270df6c62f45e7af92fdd2b2c1945e\venv\Scripts;C:\Users\markr\AppData\Local\Microsoft\WinGet\Links;C:\Users\markr\OneDrive\Documents\windowspowershell\Scripts;C:\Program Files\PowerShell\7;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\dotnet;C:\Program Files\Microsoft SQL Server\130\Tools\Binn;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn;C:\Program Files\PuTTY;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Users\markr\localdocs\Cmake\bin;C:\Program Files\TortoiseGit\bin;C:\Program Files\SafeNet\Authentication\SAC\x64;C:\Program Files\SafeNet\Authentication\SAC\x32;C:\Program Files\WSL;C:\Program Files\PowerToys\DSCModules;C:\Program Files\PowerToys\bin;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\PowerShell\7;C:\Users\markr\scoop\apps\gpg\current\bin;C:\Users\markr\AppData\Local\hermes\bin;C:\Users\markr\AppData\Local\Programs\Python\Python38-32\Scripts;C:\Users\markr\AppData\Local\Programs\Python\Python38-32;C:\Users\markr\.cargo\bin;C:\Users\markr\scoop\shims;C:\Users\markr\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64;C:\Users\markr\AppData\Local\Microsoft\WindowsApps;C:\Users\markr\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\markr\.dotnet\tools;C:\Users\markr\AppData\Local\Programs\AIShell;C:\Program Files (x86)\Nmap;C:\Users\markr\.platformio\penv\Scripts;C:\Users\markr\AppData\Local\Programs\OpenLogi\bin;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.76.3-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ffmpeg-9.0.1-win32-x64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\cmd;C:\Users\markr\AppData\Local\hermes\tools\npm-12.2.2-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\pnpm-12.15.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.15.1-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ripgrep-15.2.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\vendor_perl;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\core_perl;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+  INCLUDE = None
+  ARFLAGS = None
+  TARGET_ARFLAGS = None
+  ARFLAGS_aarch64_pc_windows_msvc = None
+  ARFLAGS_aarch64-pc-windows-msvc = None
+  cargo:rerun-if-env-changed=TARGET
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_aarch64-pc-windows-msvc
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_aarch64_pc_windows_msvc
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS
+  CC_PREFER_CLANG_CL_OVER_MSVC = None
+  VCINSTALLDIR = None
+  VSTEL_MSBuildProjectFullPath = None
+  VCToolsVersion = None
+  VSCMD_ARG_VCVARS_SPECTRE = None
+  WindowsSdkDir = None
+  WindowsSDKVersion = None
+  LIB = None
+  PATH = Some(C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\release;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;C:\Program Files (x86)\Windows Kits\10\tools\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x86;C:\Users\markr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\local\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\opt\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\ucrt64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\hermes-agent\.hermes\bin;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\273a968a9fb24cf2b50b85d2d9a753fa\venv\Scripts;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.52.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.12.1-win32-x64;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\97270df6c62f45e7af92fdd2b2c1945e\venv\Scripts;C:\Users\markr\AppData\Local\Microsoft\WinGet\Links;C:\Users\markr\OneDrive\Documents\windowspowershell\Scripts;C:\Program Files\PowerShell\7;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\dotnet;C:\Program Files\Microsoft SQL Server\130\Tools\Binn;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn;C:\Program Files\PuTTY;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Users\markr\localdocs\Cmake\bin;C:\Program Files\TortoiseGit\bin;C:\Program Files\SafeNet\Authentication\SAC\x64;C:\Program Files\SafeNet\Authentication\SAC\x32;C:\Program Files\WSL;C:\Program Files\PowerToys\DSCModules;C:\Program Files\PowerToys\bin;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\PowerShell\7;C:\Users\markr\scoop\apps\gpg\current\bin;C:\Users\markr\AppData\Local\hermes\bin;C:\Users\markr\AppData\Local\Programs\Python\Python38-32\Scripts;C:\Users\markr\AppData\Local\Programs\Python\Python38-32;C:\Users\markr\.cargo\bin;C:\Users\markr\scoop\shims;C:\Users\markr\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64;C:\Users\markr\AppData\Local\Microsoft\WindowsApps;C:\Users\markr\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\markr\.dotnet\tools;C:\Users\markr\AppData\Local\Programs\AIShell;C:\Program Files (x86)\Nmap;C:\Users\markr\.platformio\penv\Scripts;C:\Users\markr\AppData\Local\Programs\OpenLogi\bin;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.76.3-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ffmpeg-9.0.1-win32-x64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\cmd;C:\Users\markr\AppData\Local\hermes\tools\npm-12.2.2-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\pnpm-12.15.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.15.1-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ripgrep-15.2.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\vendor_perl;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\core_perl;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+  INCLUDE = None
+  VCToolsVersion = None
+  VCToolsVersion = None
+  VSCMD_ARG_VCVARS_SPECTRE = None
+  WindowsSdkDir = None
+  WindowsSDKVersion = None
+  LIB = None
+  PATH = Some(C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\release;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;C:\Program Files (x86)\Windows Kits\10\tools\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x86;C:\Users\markr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\local\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\opt\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\ucrt64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin;C:\Users\markr\AppData\Local\hermes\hermes-agent\.hermes\bin;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\273a968a9fb24cf2b50b85d2d9a753fa\venv\Scripts;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.52.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.12.1-win32-x64;C:\Users\markr\AppData\Local\hermes\installs\37e7bb4a47fe6524\environments\97270df6c62f45e7af92fdd2b2c1945e\venv\Scripts;C:\Users\markr\AppData\Local\Microsoft\WinGet\Links;C:\Users\markr\OneDrive\Documents\windowspowershell\Scripts;C:\Program Files\PowerShell\7;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\dotnet;C:\Program Files\Microsoft SQL Server\130\Tools\Binn;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn;C:\Program Files\PuTTY;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Users\markr\localdocs\Cmake\bin;C:\Program Files\TortoiseGit\bin;C:\Program Files\SafeNet\Authentication\SAC\x64;C:\Program Files\SafeNet\Authentication\SAC\x32;C:\Program Files\WSL;C:\Program Files\PowerToys\DSCModules;C:\Program Files\PowerToys\bin;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\PowerShell\7;C:\Users\markr\scoop\apps\gpg\current\bin;C:\Users\markr\AppData\Local\hermes\bin;C:\Users\markr\AppData\Local\Programs\Python\Python38-32\Scripts;C:\Users\markr\AppData\Local\Programs\Python\Python38-32;C:\Users\markr\.cargo\bin;C:\Users\markr\scoop\shims;C:\Users\markr\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64;C:\Users\markr\AppData\Local\Microsoft\WindowsApps;C:\Users\markr\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\markr\.dotnet\tools;C:\Users\markr\AppData\Local\Programs\AIShell;C:\Program Files (x86)\Nmap;C:\Users\markr\.platformio\penv\Scripts;C:\Users\markr\AppData\Local\Programs\OpenLogi\bin;C:\Users\markr\AppData\Local\hermes\tools\cua-driver-0.76.3-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ffmpeg-9.0.1-win32-x64\bin;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\cmd;C:\Users\markr\AppData\Local\hermes\tools\npm-12.2.2-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\pnpm-12.15.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\node-26.15.1-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\ripgrep-15.2.0-win32-x64;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\vendor_perl;C:\Users\markr\AppData\Local\hermes\tools\git-2.56.1+1-win32-x64\usr\bin\core_perl;C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+  INCLUDE = None
+  CC_aarch64-pc-windows-msvc = None
+  CC_aarch64_pc_windows_msvc = None
+  TARGET_CC = None
+  CC = None
+  cargo:rustc-link-search=native=C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC\14.52.37025\atlmfc\lib\arm64
+  cargo:rustc-link-lib=static=wdf
+  cargo:rustc-link-search=native=C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\aarch64-pc-windows-msvc\release\build\wdk-sys/f94a2cc39dfb62b7\out
+    2026-12-26T12:21:57.598877Z  INFO build_script_build: close, time.busy: 1.82s, time.idle: 14.8A�s
+      at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:682
+      in build_script_build::cc
+
+  cargo:rerun-if-env-changed=TARGET
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_aarch64-pc-windows-msvc
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS_aarch64_pc_windows_msvc
+  cargo:rerun-if-env-changed=BINDGEN_EXTRA_CLANG_ARGS
+    2026-12-26T12:21:58.799890Z  INFO build_script_build: close, time.busy: 3.03s, time.idle: 16.9A�s
+      at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:657
+      in build_script_build::worker thread with generated_file_name: "base.rs"
+      in build_script_build::bindgen generation
+
+    2026-12-26T12:21:58.888331Z  INFO build_script_build: close, time.busy: 3.11s, time.idle: 19.5A�s
+      at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:657
+      in build_script_build::worker thread with generated_file_name: "wdf.rs"
+      in build_script_build::bindgen generation
+
+    2026-12-26T12:22:02.895793Z  INFO build_script_build: close, time.busy: 7.12s, time.idle: 21.9A�s
+      at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:657
+      in build_script_build::worker thread with generated_file_name: "constants.rs"
+      in build_script_build::bindgen generation
+
+    2026-12-26T12:22:03.759719Z  INFO build_script_build: close, time.busy: 7.98s, time.idle: 17.8A�s
+      at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:657
+      in build_script_build::worker thread with generated_file_name: "types.rs"
+      in build_script_build::bindgen generation
+
+    2026-12-26T12:22:03.759812Z  INFO build_script_build: close, time.busy: 224A�s, time.idle: 7.99s
+      at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:648
+      in build_script_build::bindgen generation
+
+
+  --- stderr
+  C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\km\crt\intrin.h:413:33: error: conflicting types for '__prefetch'
+  C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\km\crt\intrin.h:413:33: note: '__prefetch' is a builtin with type 'void (void *)'
+
+  thread 'bindgen base.rs generator' (43180) panicked at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:287:10:
+  Bindings should succeed to generate: ClangDiagnostic("C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\km\\crt\\intrin.h:413:33: error: conflicting types for '__prefetch'\n")
+  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\km\crt\intrin.h:413:33: error: conflicting types for '__prefetch'
+  C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\km\crt\intrin.h:413:33: note: '__prefetch' is a builtin with type 'void (void *)'
+
+  thread 'bindgen wdf.rs generator' (49628) panicked at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:316:14:
+  Bindings should succeed to generate: ClangDiagnostic("C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\km\\crt\\intrin.h:413:33: error: conflicting types for '__prefetch'\n")
+  C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\km\crt\intrin.h:413:33: error: conflicting types for '__prefetch'
+  C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\km\crt\intrin.h:413:33: note: '__prefetch' is a builtin with type 'void (void *)'
+
+  thread 'bindgen constants.rs generator' (25464) panicked at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:239:10:
+  Bindings should succeed to generate: ClangDiagnostic("C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\km\\crt\\intrin.h:413:33: error: conflicting types for '__prefetch'\n")
+  C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\km\crt\intrin.h:413:33: error: conflicting types for '__prefetch'
+  C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\km\crt\intrin.h:413:33: note: '__prefetch' is a builtin with type 'void (void *)'
+
+  thread 'bindgen types.rs generator' (26044) panicked at C:\Users\markr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wdk-sys-0.5.2\build.rs:258:10:
+  Bindings should succeed to generate: ClangDiagnostic("C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\km\\crt\\intrin.h:413:33: error: conflicting types for '__prefetch'\n")
+warning: build failed, waiting for other jobs to finish...
+ERROR Error running cargo build command: Command 'C:\Users\markr\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\cargo.exe' with args ["build", "--message-format=json-render-diagnostics", "--manifest-path", "C:\\Users\\markr\\localdocs\\git\\gitHub\\VirtualSerial\\rust\\Cargo.toml", "--profile", "release", "--target", "aarch64-pc-windows-msvc"] failed 
+ STDOUT:
+$ exit code 1
+ There were errors in the Release ARM64 Build
+ Errors:
+error: failed to run custom build command for `wdk-sys v0.5.2`
+ There were unexpected warnings in the Release ARM64 Build Build.
+ Warnings:
+warning: build failed, waiting for other jobs to finish...
+12.26:07:22:06:  ===================== Release ARM64 Build Complete Status 1 Time 0:00:11.8712647 =====================
+
+ There were errors in the Release ARM64 Build. Error: 1.

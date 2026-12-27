@@ -1,0 +1,12 @@
+ INFO Running cargo build
+   Compiling htsvsp v1.0.0 (C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\htsvsp)
+    Finished `release` profile [optimized] target(s) in 4.81s
+ INFO Packaging driver htsvsp (arm64)
+ INFO Copying files to package folder: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\aarch64-pc-windows-msvc\release\htsvsp_package
+ INFO Running stampinf
+ INFO Running inf2cat
+ INFO Running infverif
+ INFO Signing htsvsp.dll using signtool
+ INFO Signing htsvsp.cat using signtool
+ INFO Exporting WDRLocalTestCert from WDRTestCertStore using certmgr
+ INFO Finished packaging driver htsvsp (arm64)

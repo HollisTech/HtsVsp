@@ -1,0 +1,18 @@
+12.26:07:25:47: Building C:\Users\markr\localdocs\git\gitHub\VirtualSerial\htsvsp.sln with logging to: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\logs
+12.26:07:25:47: build system: msbuild
+12.26:07:25:47: Using specified build number: 0
+12.26:07:25:47: Restoring NuGet packages from C:\Users\markr\localdocs\git\gitHub\VirtualSerial\packages.config
+All packages listed in packages.config are already installed.
+  CACHE https://api.nuget.org/v3/vulnerabilities/index.json
+  CACHE https://api.nuget.org/v3-vulnerabilities/2026.12.24.03.31.39/vulnerability.base.json
+  CACHE https://api.nuget.org/v3-vulnerabilities/2026.12.24.03.31.39/2026.12.24.03.31.39/vulnerability.update.json
+12.26:07:25:49:  ===================== Starting Release x64 Build =====================
+
+12.26:07:25:51: using toolset VS2026 project path C:\Users\markr\localdocs\git\gitHub\VirtualSerial 12/26/2026 07:25:51
+12.26:07:25:51: evaluate: C:\Program Files\Microsoft Visual Studio\18\Professional\Common7\Tools\vsdevcmd.bat
+12.26:07:25:57: msbuild.exe C:\Users\markr\localdocs\git\gitHub\VirtualSerial\htsvsp.sln /t:Build /verbosity:quiet /noLogo /nr:false /p:BuildNumber=0 /p:configuration=Release /p:platform=x64 /clp::NoSummary;NoItemAndpropertiesList;ErrorsOnly;verbosity:quiet /flp:ShowCommandLine;ShowTimestamp;Verbosity=normal;LogFile=C:\Users\markr\localdocs\git\gitHub\VirtualSerial\logs\Build_Release_x64.log /flp2:ErrorsOnly;LogFile=C:\Users\markr\localdocs\git\gitHub\VirtualSerial\logs\Build_Release_x64_errors.log /flp3:WarningsOnly;LogFile=C:\Users\markr\localdocs\git\gitHub\VirtualSerial\logs\Build_Release_x64_warnings.log
+'vswhere.exe' is not recognized as an internal or external command,
+operable program or batch file.
+12.26:07:26:22:  ===================== Release x64 Build Complete Status 0 Time 0:00:32.5693925 =====================
+
+ Total Build Time 0:00:34.7259639 
