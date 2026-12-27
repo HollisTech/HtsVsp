@@ -165,7 +165,7 @@ Line counts from `01` §2, so the sizes are honest.
 | `BuildTools/` submodule (`build.ps1`, `signobject.ps1`, `driverProject.ps1`, …) | Builds the C++ apps and the C++ driver until M8; owns version stamping and symbol store. | **Changed (D12/§2.5).** `build.ps1` gains a cargo path — `-buildSystem`, `-buildArgs`, `-libclangPath`, `Cargo.toml` discovery, `doCargoBuild`, the diagnostics split, `bin/` staging, and `versionfiles.ps1` + `STAMPINF_VERSION` — with `docs/build.md`, `readme.md` and a hermetic cargo fixture under `tests/`. The MSBuild path and every existing caller are unchanged. The change lands in the submodule's own repository first (its CI is the proof), then `feature-rust` bumps the gitlink. Version numbers keep coming from `buildFuncs.psm1::buildNumber` + `versionfiles.ps1` (D11/§2.4) — now called by the framework itself rather than by a script beside it. |
 | `App/**` (all four projects, incl. the 17 gtest cases) | D3. Also the parity harness. | No. |
 | `inc/htsvsp.h`, `inc/cxxopts.hpp`, `inc/Logger.h`, `inc/version.h`, `inc/version.props` | Headers for code that stays. `htsvsp.h` is the ABI authority (D4). | No (read-only for bindgen). |
-| `.github/workflows/wdkbuild.yml`, `codeql-driver.yml` | Continue to cover the C++ solution. | Extended at M7 with a `rust/**`-filtered job; not replaced. |
+| `.github/workflows/wdkbuild.yml`, `codeql-driver.yml` | Continue to cover the C++ solution. | **Changed at M8.** `wdkbuild.yml` is the only job left that builds the C++ solution (and it is what proves `htsvsp.sln` still builds without `htsVsp`). `codeql-driver.yml` no longer analyses C/C++ at all: since M8 it runs the official CodeQL action with `languages: rust`, `build-mode: none` over `paths: [rust/**, inc/**]`, keeping the job name `Analysis`. The C++ driver — which was the CodeQL subject — is retired, and the old configuration's `projectPath` was `./ComPort`, so `App/**` was never part of the analysis either. |
 | `htsvsp.sln`, `directory.build.props`, `packages.config` | Still build the apps. | `htsvsp.vcxproj` removed from the solution at M8 (D2 end state). |
 
 ### 2.4 Version data: `M.m.p.<buildnumber>`, one authority, both builds (D11)
@@ -1065,38 +1065,72 @@ tree, `54673e31…` with `INF UmdfLibraryVersion=2.33.0`.
 * A WinDbg session against a Xen/XCP-ng pty works end-to-end — the one use case the product exists for (`03` §6.2 step 4).
 * Reviewer sign-off recorded on the card; §9 checklist complete.
 
-**Status 2026-12-27: IMPLEMENTED — awaiting review. DoD 1 is measured and green; DoD 2 is NOT met
-and is blocked on infrastructure this build host does not have; DoD 3 is yours.** The C++ driver is
+**Status 2026-12-27: IMPLEMENTED — awaiting review. DoD 1 is measured and green; DoD 2 is measured
+and NOT met — the product path is proven as far as a targetless guest allows, and the one remaining
+step needs a login inside the Xen guest; DoD 3 is yours.** The C++ driver is
 retired on `feature-rust-m8` (branch cut from `origin/main` `e7d4569`, the merge of `HtsVsp#37`):
 `ComPort/` is gone from the tree, the INF, resource script and `serial.h` moved into the Rust tree
 where the package compiles them, `htsVsp` is out of `htsvsp.sln`, and the CI and CodeQL paths follow.
 Package `1.0.0.110` built through the framework from this tree, `Release x64 Build Complete
 Status 0`, staged DLL sha256 `ff8f3d96…`.
 
-**Evidence** in `docs/w11test-baseline/2026-12-27/m8/` (`dut-run-m8-1.log`, the two transcripts and
-their meta files).
+**Evidence** in `docs/w11test-baseline/2026-12-27/m8/` (`dut-run-m8-1.log` for the first DoD 1 run,
+`dut-run-m8-2.log` for the run that re-measures DoD 1 and attempts DoD 2 in the same boot,
+`xen-pty-evidence.txt` for the hypervisor side, the two transcripts with their meta files, and the
+console screendumps).
 
 * **DoD 1 — the parity matrix on a clean install (met).** `scripts/dut-smoke/payload-m8.ps1` purges
   the guest first and *gates on being clean*: zero `htsvsp` store packages, no devnode
   (`M8-CLEAN PASS packages=0 devnode_gone=True`), then installs the single Rust package
   (`oem12.inf`, `M8-INSTALL PASS`, `M8-STARTED PASS`) and checks the loaded module is the staged
-  DLL by sha256 (`M8-HOSTLOAD PASS staged ff8f3d96… loaded ff8f3d96…`). The probe then runs the
-  44-record matrix twice; the two transcripts are byte-identical
+  DLL by sha256 — exactly one `WUDFHost` mapping, named by pid and full version
+  (`M8-HOSTLOAD PASS mappings=1 loaded_version=1.0.0.110-e7d4569 staged ff8f3d96… loaded ff8f3d96…`).
+  The probe then runs the 44-record matrix twice; the two transcripts are byte-identical
   (`sha256 3eed196b83626f38e9fff78b2a7b50484df24530f6af4a4783c9180a4176ff57`), and that hash is the
-  committed C++ fixture's own hash — so the diff is zero by construction and by measurement:
-  `scripts/parity/compare_run.py` reports `VERDICT=PASS deltas=0 cases=44`. Uninstall leaves no
-  devnode and no package (`M8-CLEANUP PASS`). `VERDICT=PASS`.
-* **DoD 2 — WinDbg over a Xen/XCP-ng pty (NOT met, blocked).** The debugger half is present on
-  `tryst` (`Windows Kits\10\Debuggers\x64\kd.exe`), but the Xen half is not reachable from this
-  host: the Xen hosts are in `known_hosts` (`xentest`, `xenserver1..3`) yet `ssh` answers
-  `Permission denied (publickey,password)` — there is no key or credential for any of them here, and
-  the runbook's own R-27 ("guest COM wired end-to-end to a pty on the hypervisor") has been
-  `BLOCKED-INFRA` since P0. Configuring the session also needs a Windows VM on the pool set to serial
-  kernel debugging (`bcdedit /debug`), a reboot of that VM, and an iptables window on the host — none
-  of which this card may do unattended. **Three ways to close it, for the reviewer to pick:**
-  (a) give this worker SSH/`xe` access to a Xen host plus a Windows VM that may be rebooted;
-  (b) accept the Hyper-V named-pipe equivalent as the substitute proof (same driver path, different
-  hypervisor) and record it as a deviation; (c) keep M8 open as the last item.
+  **committed blob's** hash, line-ending normalised — the worktree copy hashes differently under
+  `core.autocrlf=true`, so compare blobs, not checkouts — so the diff is zero by construction and by
+  measurement: `scripts/parity/compare_run.py` reports `VERDICT=PASS deltas=0 cases=44`. Uninstall
+  leaves no devnode and no package (`M8-CLEANUP PASS`). `VERDICT=PASS` for DoD 1 in both runs.
+* **DoD 2 — WinDbg over a Xen/XCP-ng pty (measured, NOT met).** The *product* path is proven; the
+  *target* is not. What was measured on 2026-12-27, in one boot of the DUT, with the evidence in
+  `dut-run-m8-2.log` and `xen-pty-evidence.txt`:
+  * **Access exists.** `ssh root@<host>` works on all five Xen hosts (`xentest`, `xentest2`,
+    `xenserver1`, `xenserver-2`, `xenserver-3`) with the on-disk default key and no agent
+    (`IdentityAgent=none`); pool `TEST` runs XCP-ng 8.3.0 and `xe` is at `/opt/xensource/bin/xe`.
+  * **The pty exists.** `W10LTSC21H2` (running on `xentest2`) carries
+    `platform:hvm_serial = tcp::7002,server,nodelay,nowait`, and `ss -ltnp` shows qemu listening on
+    `0.0.0.0:7002`. The host firewall needed the rule the project's own README documents
+    (`-A RH-Firewall-1-INPUT -p tcp --dport 7001:7010 -j ACCEPT`, added live on `xentest` and
+    `xentest2` — **not** persisted to `/etc/sysconfig/iptables`, so it disappears on the next host
+    reboot).
+  * **The driver reaches it.** From the DUT, `M8-KD-REACH PASS tcp=192.168.1.4:7002`; then
+    `vspControl --client --port 7002 --ipaddress 192.168.1.4 --selectPort 3` returns 0 and
+    `vspControl --report` shows `transport state: 2` (`HTS_VSP_TRANSPORT_CLIENT_UP`) — the socket is
+    **connected to the hypervisor pty**.
+  * **kd.exe opens the port and transmits.** `kd -k com:port=COM3,baud=115200` reports
+    `Opened \\.\COM3`, and the driver's counters afterwards read `bytes written: 544`,
+    `bytes read: 0`, `total tm events: 237`, `read de-queues: 238`.
+  * **Nothing comes back.** kd prints `Kernel Debug Target Status: [no_debuggee]; Retries: [0] times
+    in last [7] seconds` / `Waiting to reconnect...` until the 120 s bound stops it: the guest is not
+    answering as a kernel-debug target.
+  * **Why.** The guest is a live Windows 10 LTSC install — ARP resolves `192.168.1.51` ↔
+    `ba:b4:c3:33:f9:b7`, and its console (read over the QEMU VNC socket, `w10ltsc21h2-console-2026-
+    12-27.png`) shows the **lock screen**, so no interactive session is logged in — but it has no
+    XO guest tools, answers no LAN service of its own, and is booted without serial kernel
+    debugging. The other Windows VMs on the pool are not usable targets: `Win11xcp` and its two
+    snapshots are halted, and `Win1124H2xcp` boots to the `UEFI Interactive Shell` with no installed
+    OS (`win1124h2xcp-console-2026-12-27.png`). A Windows guest that cannot be logged into cannot
+    have `bcdedit /debug on` + `bcdedit /dbgsettings serial debugport:1 baudrate:115200` applied to
+    it, and the pty carries nothing until it can.
+  * **The one remaining step** is therefore: log into a Windows VM on pool `TEST` (or supply one
+    already prepared), run those two `bcdedit` commands, reboot it, and re-run
+    `scripts/dut-smoke/payload-m8.ps1` — the payload already does everything else
+    (`stage-m8.sh` stages the WinDbg engine, the payload configures the COM port as the pty's client
+    and runs kd with a bounded log). **Three ways to close it, for the reviewer to pick:**
+    (a) supply the guest login for `W10LTSC21H2` (or any Windows VM on the pool) — the credentials
+    are not on this host and are not in the vault;
+    (b) accept the Hyper-V named-pipe equivalent as the substitute proof (same driver path, different
+    hypervisor) and record it as a deviation; (c) keep M8 open as the last item.
 * **DoD 3 — sign-off and the §9 checklist** are the reviewer's, not this card's.
 
 **Deviations from the plan's M8 text (each is a decision this milestone had to make).**
@@ -1117,7 +1151,10 @@ their meta files).
    codeql-driver.yml` therefore uses the official action with `languages: rust`, `build-mode: none`
    (the only build mode CodeQL supports for Rust), keeps the job name `Analysis`, and
    `codeql.build.json` — the C++ driver's analysis configuration — is deleted. The BuildTools path
-   itself stays available for C/C++ driver projects (`BuildTools/docs/codeql.md`).
+   itself stays available for C/C++ driver projects (`BuildTools/docs/codeql.md`). **Record
+   correction, measured this cycle:** `codeql.build.json` carried `"projectPath": "./ComPort"`, so
+   the old job analysed the driver project and **never** the apps under `App/**` — the earlier claim
+   that it "keeps covering the C++ apps" was wrong and is corrected in R28 and §2.3.
 3. **The behavioural half of the matrix was not re-run this cycle.** B1/B2/B3/B5 (read timings,
    cancel) are data-path cases measured in M5's transcript on a fresh install of the same package
    lineage; this cycle re-measured the 44-record IOCTL matrix on a clean install. Re-running the
@@ -1225,7 +1262,7 @@ What that changes here: D7 (front-end), D8 (crates.io + 2.33), R4 retired, R11 r
 | **R25** | **The build capability is a two-repository change.** `BuildTools` is a submodule with its own CI and its own consumers; `feature-rust` cannot point at an unmerged commit, and a capability added carelessly would change how every other project builds | **Mitigation:** D12/§2.5.4 — `-buildSystem` defaults to `msbuild` so no existing caller changes; no edits inside `doBuild`; BuildTools' own `tests/test1.ps1` must stay green unchanged; M0a merges before the gitlink bump, and the bump is one reviewable line. |
 | **R26** | **Log and diagnostic semantics diverge between the build systems.** MSBuild writes the three logs through `/flp*`; cargo-wdk renders diagnostics to stderr and leaves stdout empty (measured, §2.5.3). A naive "capture everything" would quietly stop `allowed-warnings.json` applying to Rust builds, so a Rust warning could never fail a build | **Mitigation:** C4/C5/C6 in the contract, the `^(warning\|error)`-block split, and a BuildTools fixture test that fails if an unlisted warning stops failing the build. The exit code stays authoritative; the warning policy is the same file and the same function. |
 | **R27** | **New machine prerequisites the C++ path never needed.** `htsvsp-abi` runs bindgen over `inc/htsvsp.h`, so `LIBCLANG_PATH` must resolve (measured failure: `Unable to find libclang … set the LIBCLANG_PATH environment variable`); and the two paths discover the WDK differently — MSBuild through `packages.config`/`directory.build.props` NuGet packages, cargo through `wdk-build`'s own resolution — so they can silently build against different WDK versions | **Mitigation:** C2 — the framework checks libclang up front and fails by name; M0b records the WDK path/version the cargo build resolved next to the MSBuild one, and M7's parity table carries both. Pinning the Rust side to the NuGet WDK is Q11. |
-| **R28** | **`-codeql` cannot analyse Rust.** The Microsoft driver query packs are C/C++ only, and `cargo wdk` offers no build hook for an extractor; a `-codeql` run that silently analysed nothing would report "0 findings" and read as clean | **Mitigation:** C9 — `-buildSystem cargo -codeql` fails with a named error; the existing CodeQL job keeps covering the C++ apps; Rust analysis is a separate proposal (§1.2). |
+| **R28** | **`-codeql` cannot analyse Rust.** The Microsoft driver query packs are C/C++ only, and `cargo wdk` offers no build hook for an extractor; a `-codeql` run that silently analysed nothing would report "0 findings" and read as clean | **Mitigation:** C9 — `-buildSystem cargo -codeql` fails with a named error; Rust analysis is a separate proposal (§1.2). The C++ CodeQL job covered the driver project only (`codeql.build.json` named `./ComPort` as `projectPath`, so the apps under `App/**` were never analysed), and at M8 it was replaced — not joined — by a Rust-only job (`.github/workflows/codeql-driver.yml`, `languages: rust`, `build-mode: none`, job name `Analysis`). There is therefore **no CodeQL coverage of the C++ apps today**; it ended with the C++ driver. |
 | **R29** | **Output layout and post-build hooks are MSBuild-shaped.** `bin/<cfg>/<plat>/` comes from `OutDir` (`htsCommon.props:4`), and CAB creation plus the symbol store are MSBuild `AfterTargets=Build` hooks (`htsCommon.targets:8-25`); cargo-wdk writes to `target/<triple>/<profile>/<package>_package/` and runs none of them | **Mitigation:** C8 — the framework stages the package into the same `bin/` layout, so CI and `updatesyms.ps1` keep working unchanged; CAB/symbol steps are declared out of the capability (§2.5.1) with their hook point named, so nothing silently half-runs. |
 
 ---
@@ -1243,7 +1280,7 @@ What that changes here: D7 (front-end), D8 (crates.io + 2.33), R4 retired, R11 r
 | **G5** | `htsvsp-probe` diff against the golden transcript: zero unexplained deltas | M4 |
 | **G6** | Throughput ≥ 95 % of baseline and no idle-CPU regression | M5 |
 
-G2–G6 all require a machine with the WDK and a DUT; G1/G3 do not (G3 needs the generated `inc/ntverp.h`, hence "after a framework build"). M0a needs neither a WDK nor a DUT — its fixture is a plain crate — which is exactly why it can be reviewed and merged on BuildTools' own CI before this project's build proves the packaging half. **The DUT is available**: `w11test` is proven for G4 (install, load, 13-check smoke test, five runs, zero interactive steps) and documented in [`docs/dut-runbook.md`](../dut-runbook.md), so M0 onward is not blocked on hardware. G5 additionally needs the M2 probe and is gated by the read-path defect F1 (`t_cc824765`); M8's WinDbg session still needs the hypervisor pty (R27).
+G2–G6 all require a machine with the WDK and a DUT; G1/G3 do not (G3 needs the generated `inc/ntverp.h`, hence "after a framework build"). M0a needs neither a WDK nor a DUT — its fixture is a plain crate — which is exactly why it can be reviewed and merged on BuildTools' own CI before this project's build proves the packaging half. **The DUT is available**: `w11test` is proven for G4 (install, load, 13-check smoke test, five runs, zero interactive steps) and documented in [`docs/dut-runbook.md`](../dut-runbook.md), so M0 onward is not blocked on hardware. G5 additionally needs the M2 probe and is gated by the read-path defect F1 (`t_cc824765`). M8's WinDbg session needs the hypervisor pty (R27): at M8 the pty, the driver's client connection to it and `kd.exe`'s attach to the COM port were all measured; what is still missing is a guest booted with serial kernel debugging, which needs a login inside it.
 
 ### 7.2 How parity is demonstrated
 

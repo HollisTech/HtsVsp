@@ -12,8 +12,9 @@ ARM64/
 .vscode/
 *.aps
 *.sarif
-ComPort/installDriver.ps1
-ComPort/removeDriver.ps1
+
+# The C++ driver's install/remove helpers died with ComPort/ at M8; the Rust package
+# installs with vspControl.exe --install (App/vspControl) or devcon.exe in the harness.
 sympath.json
 signing.json
 

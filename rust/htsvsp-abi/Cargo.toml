@@ -1,6 +1,6 @@
 [package]
 name = "htsvsp-abi"
-description = "The HtsVsp IOCTL ABI, generated from inc/htsvsp.h and ComPort/serial.h (PLAN.md D4, M2)"
+description = "The HtsVsp IOCTL ABI, generated from inc/htsvsp.h and inc/serial.h (PLAN.md D4, M2)"
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
