@@ -1085,7 +1085,10 @@ retired on `feature-rust-m8` (branch cut from `origin/main` `e7d4569`, the merge
 `ComPort/` is gone from the tree, the INF, resource script and `serial.h` moved into the Rust tree
 where the package compiles them, `htsVsp` is out of `htsvsp.sln`, and the CI and CodeQL paths follow.
 Package `1.0.0.110` built through the framework from this tree, `Release x64 Build Complete
-Status 0`, staged DLL sha256 `ff8f3d96…`.
+Status 0`, staged DLL sha256 `ff8f3d96…`. **Re-verified 2026-12-28 08:05 EST: nothing moved** —
+branch head still `8263536`, `HtsVsp#38` open with `merged: false`, host gates re-run green
+(`cargo build`, 72 tests, fmt and clippy exit 0), M8 remains the last milestone in this plan, and
+no later work exists to start.
 
 **Review round 2 (2026-12-27, `pullrequestreview-6524879212`) is answered on this branch
 (deviation 5): "there should be one build that builds everything … I suggest an msbuild rust
@@ -1143,8 +1146,12 @@ console screendumps).
   * **Why.** The guest is a live Windows 10 LTSC install — ARP resolves `192.168.1.51` ↔
     `ba:b4:c3:33:f9:b7`, and its console (read over the QEMU VNC socket, `w10ltsc21h2-console-2026-
     12-27.png`) shows the **lock screen**, so no interactive session is logged in — but it has no
-    XO guest tools, answers no LAN service of its own, and is booted without serial kernel
-    debugging. The other Windows VMs on the pool are not usable targets: `Win11xcp` and its two
+    XO guest tools and is booted without serial kernel
+    debugging. **Corrected 2026-12-28 08:05 EST: the earlier record also said it answered no LAN
+    service, and that is wrong** — TCP `3389`
+    completes a TLS handshake and `135` accepts a connection from the build host (`445`, `5985`,
+    `5986` are closed), so RDP to `192.168.1.51` is a way into this guest without the Xen console.
+    The other Windows VMs on the pool are not usable targets: `Win11xcp` and its two
     snapshots are halted, and `Win1124H2xcp` boots to the `UEFI Interactive Shell` with no installed
     OS (`win1124h2xcp-console-2026-12-27.png`). A Windows guest that cannot be logged into cannot
     have `bcdedit /debug on` + `bcdedit /dbgsettings serial debugport:1 baudrate:115200` applied to
@@ -1155,7 +1162,12 @@ console screendumps).
     (`stage-m8.sh` stages the WinDbg engine, the payload configures the COM port as the pty's client
     and runs kd with a bounded log). **Three ways to close it, for the reviewer to pick:**
     (a) supply the guest login for `W10LTSC21H2` (or any Windows VM on the pool) — the credentials
-    are not on this host and are not in the vault;
+    are not on this host and are not in the vault, and there is no unattended route to them: the
+    disk could be edited offline from dom0, but rewriting another user's guest OS is not something
+    this card may do unasked. Re-measured 2026-12-28 08:05 EST: reaching that guest is one RDP
+    session from a lab workstation to `192.168.1.51` — no Xen console, no host-side change, and the
+    hypervisor pty rule is still in place (host `xentest2` up 80 days), so a login is the *only*
+    missing input and the re-run after it is unattended;
     (b) accept the Hyper-V named-pipe equivalent as the substitute proof (same driver path, different
     hypervisor) and record it as a deviation; (c) keep M8 open as the last item.
 * **DoD 3 — sign-off and the §9 checklist** are the reviewer's, not this card's.
