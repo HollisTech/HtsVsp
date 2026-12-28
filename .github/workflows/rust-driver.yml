@@ -1,30 +1,23 @@
 name: "Rust driver build"
 
-# M7 (PLAN.md §3 M7, Q7/R17), reshaped by M8 review round 2 (2026-12-27): one
-# build builds everything.
+# Builds the driver package in Release and runs the Rust quality gates.
 #
-# This job used to run the second build system - `build.ps1 -buildSystem cargo` -
-# next to the MSBuild one, with its own WDK content-root resolution (a step that
-# parsed packages.config by hand) and its own toolchain discovery
-# (`BuildTools/cargoEnv.ps1`). Both of those existed only because the Rust
-# package was built outside MSBuild. It is not any more: `rust/htsvsp.vcxproj`
-# is a project in `htsvsp.sln`, so the plain framework build below builds the
-# applications and the driver package in one invocation, and the WDK content
-# root arrives the same way it does for the C++ apps - from the NuGet package's
-# own props, imported by the repository's directory.build.props.
+# The build is the framework's normal one: `rust/htsvsp.vcxproj` is a project in
+# `htsvsp.sln`, so `build.ps1` builds the applications and the driver package in
+# one invocation, and the WDK content root reaches the project from the NuGet
+# package's own props, imported by the repository's directory.build.props.
 #
-# What remains in this job is what the C++ job cannot do: the Rust quality gates
-# (test, clippy, fmt), and a Release package to archive, because the Debug Build
-# job measures Debug.
+# What this job adds to the Debug Build job is the Rust quality gates (test,
+# clippy, fmt) and a Release package to archive, because that job measures Debug.
 #
 # Egress: crates.io (the pinned dependencies and cargo-wdk itself) and NuGet (the
 # WDK packages the build imports). cargo-wdk signs with the repo's test
 # certificate and calls no timestamp server, so no timestamp-authority egress is
 # needed here (R17's "available" is not used).
 #
-# Order matters and is load-bearing: `cargo wdk --version` is only reported AFTER
-# the install step, because a fresh runner has no cargo-wdk and the report step
-# is what the first run of this job failed on (`error: no such command: wdk`).
+# Order matters and is load-bearing: the build runs first because the Test step
+# needs the `inc/ntverp.h` it generates and the environment the project records,
+# and cargo-wdk is installed before the step that reports its version.
 
 on:
   push:
@@ -47,11 +40,9 @@ env:
   # measured on Release.
   BUILD_CONFIGURATION: Release
   BUILD_PLATFORM: x64
-  # The toolset hint, the same value and mechanism as wdkbuild.yml's TOOLSET. It
-  # only started to matter here at M8 review round 2: while this job drove the
-  # cargo path it never imported a Visual Studio environment, and a plain
-  # `build.ps1` defaults to `-toolset EWDK` - which the runner does not have
-  # ("Build tools for EWDK not found", the first run of the one-build job).
+  # The Visual Studio toolset whose environment the framework build imports, the
+  # same value and mechanism as wdkbuild.yml's TOOLSET. It is stated here because
+  # build.ps1 defaults to `-toolset EWDK`, which the runner does not have.
   TOOLSET: VS2026
 
 jobs:
@@ -70,9 +61,9 @@ jobs:
 
     - name: Setup NuGet
       shell: pwsh
-      # The C++ build's restore, and now the Rust driver's too: the WDK package's
-      # props set WDKContentRoot, the project hands that to cargo-wdk, and the
-      # package's tools\<ver>\x64 directory is where infverif comes from.
+      # One restore for both builds: the WDK package's props set WDKContentRoot,
+      # which the project hands to cargo-wdk, and the package's tools\<ver>\x64
+      # directory is where infverif comes from.
       run: nuget restore .\packages.config -PackagesDirectory .\packages\
 
     - name: Install cargo-wdk
@@ -122,13 +113,10 @@ jobs:
       working-directory: ${{github.workspace}}\rust
       shell: pwsh
       # G3: `cargo test --workspace` needs the generated inc/ntverp.h, which the
-      # build above created - so this runs after the build, not before it. It
-      # also needs the WDK content root, because wdk-sys's build script does; the
-      # project recorded the environment it resolved in target\cargo-env.txt and
-      # these gates read it rather than deriving the path a second time. The
-      # first run of this one-build job failed exactly here ("cannot find
-      # directory: ...Windows Kits\10\Include\10.0.26100.0\km/crt"), because the
-      # runner has no WDK installed, only the restored NuGet package.
+      # build above created - so this runs after the build, not before it. It also
+      # needs the WDK content root, because wdk-sys's build script does; the project
+      # recorded the environment it resolved in target\cargo-env.txt and these gates
+      # read it rather than deriving the path a second time.
       run: |
         Get-Content target\cargo-env.txt | ForEach-Object {
           $k, $v = $_ -split '=', 2

@@ -3,9 +3,10 @@
 
 PLAN.md §7.2 item 2 ("contract parity, differential"): the probe runs the identical
 case list against both drivers and the run captured from the C++ driver *is* the
-fixture. M4's acceptance bar is "zero deltas over the matrix"; until M8 that diff was
-done ad hoc, which made "zero unexplained deltas" a claim in a comment rather than a
-command. This is the command.
+fixture. M4's acceptance bar is "zero deltas over the matrix", and this is the
+command that measures it: exit 0 and `VERDICT=PASS` mean the case id list is
+identical and every case's status, information, pending flag, output length and
+output bytes match the fixture.
 
     python scripts/parity/compare_run.py \\
         --fixture docs/rust-conversion/parity/baseline-ioctl.json \\

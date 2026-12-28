@@ -4,9 +4,8 @@
 //! §2.2):
 //!
 //! 1. **D5** - `htsvsp.inx`, in this crate, is the single edit point for the INF.
-//!    It is a tracked source file here (M8 moved it out of `ComPort/` when the C++
-//!    driver was retired), not a copy kept in step by hand: there is exactly one
-//!    `.inx` in the repository and the package's INF is generated from it.
+//!    It is a tracked source file here, not a copy kept in step by hand: there is
+//!    exactly one `.inx` in the repository and the package's INF is generated from it.
 //! 2. **D11** - the same `htsvsp.rc` and the same generated
 //!    `inc/ntverp.h` are compiled into this DLL by `embed-resource`, so its
 //!    `VERSIONINFO` carries the same strings as the C++ build for the same build
@@ -22,7 +21,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .ok_or("htsvsp must live at <repo>/rust/htsvsp")?
         .to_path_buf();
 
-    // D5: one INF edit point, and it is this crate's own file (M8).
+    // D5: one INF edit point, and it is this crate's own file.
     let inx_source = manifest.join("htsvsp.inx");
     if !inx_source.exists() {
         return Err(format!("cannot find {} (D5)", inx_source.display()).into());

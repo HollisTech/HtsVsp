@@ -2,13 +2,10 @@
 <!--
   The Rust driver, as an MSBuild project.
 
-  Why this file exists (M8 review round 2, 2026-12-27): there should be one
-  build that builds everything. Before it, the driver package came out of a
-  second, parallel build (build.ps1 -buildSystem cargo) with its own CI job,
-  its own toolchain discovery and its own idea of where the WDK is. With this
-  project in htsvsp.sln, one `build.ps1` builds the applications AND the Rust
-  driver: one entry point, one configuration/platform vocabulary, one output
-  layout (bin/<Configuration>/<Platform>/htsvsp).
+  This project puts the driver package in htsvsp.sln, so one `build.ps1` builds the
+  applications AND the Rust driver: one entry point, one configuration/platform
+  vocabulary, one output layout (bin/<Configuration>/<Platform>/htsvsp). There is
+  no second build system beside MSBuild.
 
   Two inputs arrive from the build instead of from a second resolver, and that
   is the point of running cargo under MSBuild rather than beside it:

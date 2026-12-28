@@ -1,15 +1,13 @@
 //! The packaging contract, as tests rather than prose — M7's "test suite consolidated".
 //!
-//! Three claims that used to live only in review comments and in `PLAN.md` are the ones a
-//! port can silently break, and none of them is covered by a behavioural test because none of
-//! them is behaviour:
+//! Three packaging claims that no behavioural test covers, because none of them is
+//! behaviour, are asserted here: a port can break them silently.
 //!
 //! * **D5** — the Rust package's INF *is* `rust/htsvsp/htsvsp.inx`, a tracked file in this
-//!   crate since M8 retired the C++ driver. The rule it has always protected is *one edit
-//!   point*: there is exactly one `.inx` in the repository and the package's INF is generated
-//!   from it, so a second, hand-maintained INF can never drift out of step. This test fails the
-//!   moment a `ComPort/` INF reappears, which is the only way to notice a "small edit to the
-//!   generated one" that git would happily ignore.
+//!   crate. The rule it protects is *one edit point*: there is exactly one `.inx` in the
+//!   repository and the package's INF is generated from it, so a second, hand-maintained INF
+//!   cannot drift out of step. This test fails the moment a `ComPort/` INF reappears, which is
+//!   the only way to notice a "small edit to the generated one" that git would happily ignore.
 //! * **D11 / §2.4** — the INX carries the `.inx` placeholder `DriverVer=03/25/2005,0.0.0.1` and
 //!   the `$UMDFVERSION$` token, and the *framework* stamps the real `M.m.p.<n>` in
 //!   (`STAMPINF_VERSION`). A version written into the INX would be a second authority for the
@@ -53,18 +51,18 @@ fn rust_inf_path() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("htsvsp.inx")
 }
 
-/// D5 (M8 form): one INF edit point, and it is this crate's tracked file.
+/// D5: one INF edit point, and it is this crate's tracked file.
 ///
-/// Until M8 the rule read "the Rust INF is a byte copy of `ComPort/htsvsp.inx`", so the test
-/// compared two files. The C++ tree is gone, and what the comparison protected was the single
-/// edit point; that is now asserted directly instead of through a copy.
+/// The package's INF is generated from the single `.inx` in the repository. No
+/// second copy may exist, so the rule is asserted directly: `ComPort/htsvsp.inx`
+/// must not come back, and this crate's `.inx` must be non-empty.
 #[test]
 fn the_inf_has_one_edit_point_and_no_cpp_copy() {
     let cpp = repository_root().join("ComPort").join("htsvsp.inx");
     assert!(
         !cpp.exists(),
-        "{} exists again: M8 retired the C++ driver and moved the INF into rust/htsvsp, so a \
-         second .inx under ComPort/ would be a second edit point",
+        "{} exists: the package's INF comes from the single .inx in rust/htsvsp, \
+         so a second .inx under ComPort/ would be a second edit point",
         cpp.display()
     );
     let source = rust_inf_path();

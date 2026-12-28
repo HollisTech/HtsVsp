@@ -1,20 +1,19 @@
 name: "CodeQL Driver Analysis"
 
-# M8: the C++ driver is retired, so this workflow now analyzes the Rust driver.
+# Analyzes the Rust driver with CodeQL.
 #
-# Until M8 this ran BuildTools' `build.ps1 -codeql` path, which hands an MSBuild solution
-# build to the C/C++ extractor and then runs dvl.exe over the result. That path needs a
-# `.vcxproj` with a sibling `.inf`/`.inx` to name as the driver project, and the only one
-# in the repository was `ComPort/htsvsp.vcxproj` - deleted with the C++ driver at M8
-# (PLAN.md §3 M8). There is no C/C++ driver left to analyze, and pointing the driver
-# suites at an application project would produce a driver verification log for a
-# user-mode app, which is worse than no log.
+# The driver is Rust and the repository holds no C/C++ driver sources, so the
+# analysis runs the official action with `languages: rust` in `none` build mode:
+# the Rust extractor reads the crate directly, compiling build scripts and macros
+# but not invoking a full WDK build, so this job needs neither the NuGet packages
+# nor a solution build. The C/C++ driver suites are not used: they name a driver
+# project to produce a driver verification log, and there is no such project left
+# to name - pointing them at an application project would log a user-mode app as
+# if it were a driver.
 #
-# The Rust driver is analyzed with the official action in `none` build mode: the Rust
-# extractor reads the crate directly (it compiles build scripts and macros, it does not
-# need a full WDK build), so this job needs neither the NuGet packages nor the BuildTools
-# cargo path. The job is still named `Analysis` so the check a reviewer watches keeps its
-# name, and `pull_request` is unchanged so a PR over `main` is analyzed before it merges.
+# The job is named `Analysis` to keep the required check's name. It runs on a push
+# to `main` or `feature-*` and on a pull request to `main`, over `rust/**` and
+# `inc/**`.
 
 on:
   push:
