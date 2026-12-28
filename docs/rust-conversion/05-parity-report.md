@@ -119,7 +119,7 @@ the data path's per-request lines sit behind `TRACE_LEVEL_VERBOSE`, so a release
 
 | Gate | What it requires | Status 2026-12-26 |
 |---|---|---|
-| **G1** | `build.ps1 -buildSystem cargo` succeeds; clippy + fmt clean | **green** — build number 98, `Release x64 Build Complete Status 0` (`m7/framework-build-rust-x64.log`); clippy `-D warnings` and `fmt --check` exit 0 |
+| **G1** | `build.ps1 -buildSystem cargo` succeeds; clippy + fmt clean | **green** — build number 98, `Release x64 Build Complete Status 0` (`m7/framework-build-rust-x64.log`); clippy `-D warnings` and `fmt --check` exit 0. **Restated at M8 review round 2 (2026-12-27):** the gate's substance is "the framework builds the signed package", and it is now measured through the *one* build — `rust/htsvsp.vcxproj` in `htsvsp.sln`, so `build.ps1` (MSBuild mode) builds the applications and the driver together. Build number 112 → `Release x64 Build Complete Status 0`, staged `bin/Release/x64/htsvsp/htsvsp.dll` (316,416 bytes), INF `DriverVer = 12/27/2026,1.0.0.112`. `-buildSystem cargo` remains available and unchanged (`PLAN.md` §3 M8 deviation 5); it is no longer how this repository is built. |
 | **G2** | package without `--sample`, strict `infverif`, `inf2cat` signability `Errors: None`, staged under `bin/<config>/<platform>/`, no `VCRUNTIME140.dll` in the imports | **green** — `cargo wdk build` runs `stampinf`, `inf2cat`, `infverif` and signs both files; staged to `bin/Release/x64/htsvsp/` |
 | **G3** | `cargo test --workspace` green (includes the ABI size assertions) | **green** — 72 tests, 0 failed, 1 ignored doctest |
 | **G4** | install on the DUT, device Started, uninstall clean, no `WUDFHost` crash | **green at M6** — `dut-run-m6-9.log`, 21/21 checks, ten cycles |

@@ -89,6 +89,8 @@ rust/
 ├── Cargo.lock                 # committed; wdk-build walks up to find it — never set CARGO_TARGET_DIR (02a §3)
 ├── .cargo/config.toml         # rustflags = ["-C","target-feature=+crt-static"]  (hard gate, 02 §1.2)
 ├── rust-toolchain.toml        # channel = "stable", targets = ["x86_64-pc-windows-msvc"]
+├── htsvsp.vcxproj             # the driver AS AN MSBUILD PROJECT — one `cargo wdk build` per
+│                              # configuration+platform, driven by the solution (M8 review round 2)
 ├── .gitignore                 # target/ + htsvsp/htsvsp.inx (generated, D5)
 │                              # no PowerShell anywhere in rust/ — the front-end is ..\BuildTools\build.ps1 (D12)
 │
@@ -132,7 +134,8 @@ Notes that are load-bearing:
 * **`htsvsp-abi` is a real crate, not a module**, so `htsvsp-probe` can depend on it without linking WDF — which is how the ABI gets validated against the *C++* driver before any Rust driver code exists (§7.2).
 * Only `htsvsp` carries `[package.metadata.wdk.driver-model]` (R5: one WDK configuration per graph).
 * `cargo wdk build` run from `rust/`, **without `--sample`**: in cargo-wdk 0.2.0 that flag is `is_sample_class` (`cli.rs:127-129`) and its only consumer is `run_infverif` (`package_task.rs:595-627`) — it appends `/samples` (or `/msft` on older WDK builds) to `infverif`, or skips `infverif` outright on the buggy WDK build range. It is a rule class for `infverif`, **not** a workspace selector, and our INF has to pass the strict, no-flag rule set (M0 DoD). Extra `infverif` arguments, if wanted, go through `--infverif-args` (`cli.rs:182-192`), which rejects mode flags and INF paths by design.
-* **The build front-end lives in the framework, not in this tree** (D12): `..\BuildTools\build.ps1 -buildSystem cargo` maps `-configurations`/`-platforms`/`-target` onto `--profile`/`--target-arch`/`cargo wdk build|clean`, runs `versionfiles.ps1` for the gitignored `inc/ntverp.h`, exports `STAMPINF_VERSION`, writes the same three log files the MSBuild path writes and stages the package into `bin/<config>/<platform>/`. What the capability covers, and what it deliberately refuses, is §2.5.
+* **The build front-end lives in the framework, not in this tree** (D12): `..\BuildTools\build.ps1 -buildSystem cargo` maps `-configurations`/`-platforms`/`-target` onto `--profile`/`--target-arch`/`cargo wdk build|clean`, runs `versionfiles.ps1` for the gitignored `inc/ntverp.h`, exports `STAMPINF_VERSION`, writes the same three log files the MSBuild path writes and stages the package into `bin/<config>/<platform>/`. What the capability covers, and what it deliberately refuses, is §2.5. **The cargo path is a capability of the framework, not the way this repository is built** (M8 review round 2, 2026-12-27): the owner's ruling is that there is one build that builds everything, so `rust/htsvsp.vcxproj` (below) puts the driver in `htsvsp.sln` and the plain `build.ps1` builds the applications and the driver package together.
+* **The Rust driver is a project in the solution, not a second build beside it** (M8 review round 2, 2026-12-27). `rust/htsvsp.vcxproj` is a `ConfigurationType=Utility` MSBuild project whose build step is exactly one `cargo wdk build --target-arch <amd64|arm64> --profile <release|dev>` per configuration and platform, staging the package `cargo wdk` wrote into `bin/<Configuration>/<Platform>/htsvsp`. Three inputs come from the build rather than from a second resolver, which is why it is an MSBuild project at all: **the WDK content root** (`WDKContentRoot` is set by the `Microsoft.Windows.WDK` NuGet package's own props through the repository's `directory.build.props` — the same WDK servicing the C++ apps import, no `packages.config` parsing in CI), **libclang** (from `LIBCLANG_PATH`, then the toolset's own `VCToolsInstallDir\Llvm\x64\bin`, then the LLVM installer's default location, then a PATH search — each rule answering only when the DLL is actually there, and the rule that answered is printed), and **the WDK host tools** (`infverif.exe` is always the x64 host build even for an ARM64 package, and is taken from the x64 WDK package *at the same version as the content root*; the ARM64 package ships `tools\<sdkver>\ARM64` and nothing for the host, which is how the first ARM64 run of this project failed with `program not found`). The version is still one authority: the project's `VersionFiles` target runs the framework's `versionfiles.ps1` exactly as `htsCommon.targets` does for a C++ build, and `STAMPINF_VERSION` reaches `stampinf` through cargo-wdk's process environment.
 
 ### 2.2 File-by-file mapping
 
@@ -1074,6 +1077,20 @@ where the package compiles them, `htsVsp` is out of `htsvsp.sln`, and the CI and
 Package `1.0.0.110` built through the framework from this tree, `Release x64 Build Complete
 Status 0`, staged DLL sha256 `ff8f3d96…`.
 
+**Review round 2 (2026-12-27, `pullrequestreview-6524879212`) is answered on this branch
+(deviation 5): "there should be one build that builds everything … I suggest an msbuild rust
+project".** `rust/htsvsp.vcxproj` is now a project in `htsvsp.sln`, so one `build.ps1` builds the
+three applications *and* the Rust driver package; the second build system, the hand-parsed WDK
+content root and the `cargoEnv.ps1` toolchain step are gone from CI, because the NuGet WDK props
+and the toolset environment supply what they used to resolve by hand. Measured through the
+framework on this tree: `Release x64` build number **112** → `Release x64 Build Complete Status 0`,
+`cargo: release amd64`, `WDKContentRoot=packages\Microsoft.Windows.WDK.x64.10.0.28000.2526\c`,
+staged `bin/Release/x64/htsvsp/htsvsp.dll` (316,416 bytes), INF `DriverVer = 12/27/2026,1.0.0.112`;
+`Debug x64` and
+`Release ARM64` likewise build and stage through the same project (`bin/Release/ARM64/htsvsp`,
+packaged DLL 312,320 bytes — the number the M7 record cites). No driver source changed, so the DUT
+was not re-run this round.
+
 **Evidence** in `docs/w11test-baseline/2026-12-27/m8/` (`dut-run-m8-1.log` for the first DoD 1 run,
 `dut-run-m8-2.log` for the run that re-measures DoD 1 and attempts DoD 2 in the same boot,
 `xen-pty-evidence.txt` for the hypervisor side, the two transcripts with their meta files, and the
@@ -1164,6 +1181,53 @@ console screendumps).
    "nothing left" instead. The two `SERIALCOMM` values (`\Device\000000ab`, `\Device\000000ac` both
    `COM3`) survive uninstall, as they always have — UMDF cannot delete that key class and the C++
    driver left the same residue; reported, not fixed here.
+5. **One build builds everything (review round 2).** The reviewer's ruling was that the driver must
+   not come out of a second build: "there should be one build that builds everything. I suggest an
+   msbuild rust project. As a bonus that might also bring back nuget based wdk's (and other external
+   toolset components) for the rust build." `rust/htsvsp.vcxproj` is that project — a
+   `ConfigurationType=Utility` MSBuild project added to `htsvsp.sln`, whose only compile step is one
+   `cargo wdk build --target-arch <amd64|arm64> --profile <release|dev>` per configuration and
+   platform, after the framework's `versionfiles.ps1` has written `inc/ntverp.h` and with the package
+   `cargo wdk` produced staged into `bin/<Configuration>/<Platform>/htsvsp` (C8's one layout). What
+   it replaces, in the order the reviewer named them:
+   * **The second build system.** `rust-driver.yml` no longer runs `build.ps1 -buildSystem cargo`;
+     it runs the same `build.ps1` the Debug Build job runs, in Release, and then asserts that
+     `bin\Release\x64\htsvsp\{htsvsp.dll,htsvsp.inf,htsvsp.cat}` exist and prints the staged DLL's
+     sha256 — "the solution built" and "the driver package came out of it" are separate claims and
+     the second one is now measured. The Debug Build job builds the driver too, so it installs
+     cargo-wdk (pinned 0.2.0). `build.ps1 -buildSystem cargo` still exists and still builds this
+     workspace standalone (§2.5, D12); the repository simply no longer needs it.
+   * **The hand-derived WDK content root.** The `Setup NuGet` step in `rust-driver.yml` used to parse
+     `packages.config` with PowerShell to export `WDKContentRoot`. It is a plain
+     `nuget restore` now: the package's own props (imported by the repository's
+     `directory.build.props`, the same import the C++ projects get) set `WDKContentRoot`, and the
+     project hands that value to cargo-wdk's process — the bonus the reviewer predicted, measured in
+     the build log as `cargo: WDKContentRoot=…\Microsoft.Windows.WDK.x64.10.0.28000.2526\c`.
+   * **The separate toolchain discovery.** `BuildTools/cargoEnv.ps1 -toolset VS2026` is no longer
+     called: an MSBuild build already runs inside the imported toolset environment, so libclang is
+     resolved from `LIBCLANG_PATH`, then `VCToolsInstallDir\Llvm\x64\bin`, then the LLVM
+     installer's default location, then a PATH search — each rule answering only when
+     `libclang.dll` is actually there, and the rule that answered printed as
+     `cargo: LIBCLANG_PATH=…`. **First failure of this project, recorded because it is the useful
+     part:** `Release|ARM64` died with `Error verifying inf file using infverif: … program not
+     found`, because `infverif.exe` is a *host* tool — always the x64 build — and the ARM64 WDK
+     package ships `tools\<sdkver>\ARM64` and nothing for the host. The project now resolves it from
+     the x64 WDK package **at the same version as the content root** (derived from the content root
+     path, not from a directory scan that would also match other milestones' restores) and prepends
+     that one directory to `PATH` for cargo's process via cmd's own `set` — `PATH` carries `;`,
+     which is the separator `Exec` uses for `EnvironmentVariables`, so it cannot be passed there.
+   * **Verified through the framework, not only through msbuild.** `build.ps1 -toolset VS2026
+     -configurations Release -platforms x64 -buildNumber 112` → `Release x64 Build Complete
+     Status 0 Time 0:00:25`, and the framework's own `logs/Build_Release_x64.log` carries the
+     project's `cargo:` lines and its `staged …` line; the staged INF reads
+     `DriverVer = 12/27/2026,1.0.0.112`, i.e. the build number still reaches `stampinf` through one
+     authority. `Debug|x64` (`dev` profile → `bin/Debug/x64/htsvsp`) and `Release|ARM64`
+     (`bin/Release/ARM64/htsvsp`, packaged DLL 312,320 bytes, the size the M7 record cites) were
+     built and staged the same way, and `-t:Clean` on the project removes the package folder and the
+     staged directory. Host gates on the same tree are unchanged: `cargo build --workspace` clean,
+     `cargo test --workspace` 72 passed (42+7+3+20, 1 ignored doctest), `cargo fmt --all --check`
+     and `cargo clippy --workspace --all-targets -- -D warnings` exit 0 — the project changes how
+     the package is produced, not what is compiled.
 
 
 ---

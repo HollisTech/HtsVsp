@@ -27,6 +27,13 @@ jobs:
         
     - name: Setup NuGet
       run: nuget restore .\packages.config -PackagesDirectory .\packages\ 
+
+    - name: Install cargo-wdk
+      # M8 review round 2 (2026-12-27): one build builds everything, so this job
+      # builds the Rust driver together with the applications - rust/htsvsp.vcxproj
+      # is a project in htsvsp.sln. cargo-wdk is what produces the driver package,
+      # pinned to the version PLAN.md §2.5.2 was checked against.
+      run: cargo install cargo-wdk --version 0.2.0 --locked
       
     - name: Build
       working-directory: ${{env.GITHUB_WORKSPACE}}

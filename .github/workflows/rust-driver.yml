@@ -1,28 +1,39 @@
 name: "Rust driver build"
 
-# M7 (PLAN.md §3 M7, Q7/R17): the Rust half of the build, on every push that can change it.
+# M7 (PLAN.md §3 M7, Q7/R17), reshaped by M8 review round 2 (2026-12-27): one
+# build builds everything.
 #
-# Deliberately a second job in the same shape as `wdkbuild.yml` rather than a matrix
-# built out of it: the C++ job must stay untouched (§3 M7), and the two build systems
-# share the framework script, not the steps. The path filter is `rust/**` - which since
-# M8 includes the package's own `htsvsp.inx` and `htsvsp.rc`, moved out of `ComPort/`
-# when the C++ driver was retired - plus `inc/**` (the version generator and the
-# `serial.h` the ABI binds) and the BuildTools submodule pin.
+# This job used to run the second build system - `build.ps1 -buildSystem cargo` -
+# next to the MSBuild one, with its own WDK content-root resolution (a step that
+# parsed packages.config by hand) and its own toolchain discovery
+# (`BuildTools/cargoEnv.ps1`). Both of those existed only because the Rust
+# package was built outside MSBuild. It is not any more: `rust/htsvsp.vcxproj`
+# is a project in `htsvsp.sln`, so the plain framework build below builds the
+# applications and the driver package in one invocation, and the WDK content
+# root arrives the same way it does for the C++ apps - from the NuGet package's
+# own props, imported by the repository's directory.build.props.
 #
-# Egress: crates.io (the pinned dependencies and cargo-wdk itself), NuGet (the same WDK
-# packages the C++ job restores), and nothing else. cargo-wdk signs the package with the
-# repo's test certificate and does not call a timestamp server, so no HTTP egress to a
-# timestamp authority is needed here (R17's "available" is not used).
+# What remains in this job is what the C++ job cannot do: the Rust quality gates
+# (test, clippy, fmt), and a Release package to archive, because the Debug Build
+# job measures Debug.
 #
-# Order matters and is load-bearing: `cargo wdk --version` is only reported AFTER the
-# install step, because a fresh runner has no cargo-wdk and the report step is what the
-# first run of this job failed on (`error: no such command: wdk`).
+# Egress: crates.io (the pinned dependencies and cargo-wdk itself) and NuGet (the
+# WDK packages the build imports). cargo-wdk signs with the repo's test
+# certificate and calls no timestamp server, so no timestamp-authority egress is
+# needed here (R17's "available" is not used).
+#
+# Order matters and is load-bearing: `cargo wdk --version` is only reported AFTER
+# the install step, because a fresh runner has no cargo-wdk and the report step
+# is what the first run of this job failed on (`error: no such command: wdk`).
 
 on:
   push:
     paths:
       - 'rust/**'
       - 'inc/**'
+      - 'htsvsp.sln'
+      - 'directory.build.props'
+      - 'packages.config'
       - 'BuildTools'
       - '.github/workflows/rust-driver.yml'
   workflow_dispatch:
@@ -30,15 +41,12 @@ on:
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: '1'
-  # §3 M7's DoD names the configuration and the platform, so they are stated once here
-  # and used by the build step. They are deliberately NOT inherited from wdkbuild.yml:
-  # that job builds Debug (its own concern), while this package is measured on Release.
+  # §3 M7's DoD names the configuration and the platform, so they are stated once
+  # here and used by the build step. They are deliberately NOT inherited from
+  # wdkbuild.yml: that job builds Debug (its own concern), while this package is
+  # measured on Release.
   BUILD_CONFIGURATION: Release
   BUILD_PLATFORM: x64
-  # The toolchain hint, the same value and the same mechanism as wdkbuild.yml's TOOLSET:
-  # the command line says which toolchain to use and the toolchain says where its parts
-  # are. Nothing downstream of this file assumes an install path.
-  TOOLSET: VS2026
 
 jobs:
   build:
@@ -56,78 +64,57 @@ jobs:
 
     - name: Setup NuGet
       shell: pwsh
-      # Q11: the cargo path pins the same WDK the C++ build imports, so the same packages
-      # are restored here.
-      #
-      # It is also the WDK content root. The runner image ships the Windows SDK without the
-      # WDK headers - the first build attempt died inside wdk-sys's bindgen on
-      # `...\Windows Kits\10\Include\10.0.26100.0\km\crt` - and `wdk-build` honours
-      # `WDKContentRoot` before it looks at the registry (wdk-build-0.6.0/src/utils.rs,
-      # detect_wdk_content_root). The rest of the directory is a complete root: Include/<ver>/
-      # {km,um,shared}, Lib/<ver>/{km,um} and bin/<ver>/x64/stampinf.exe. Microsoft's own
-      # Microsoft.Windows.WDK.*.props sets WDKContentRoot to exactly this `<package>\c` for
-      # the MSBuild path, so the two build systems work from one WDK servicing.
-      #
-      # Derived from packages.config rather than written out, so a version bump there is the
-      # only place to change. Retired when BuildTools exports the content root itself for the
-      # cargo path (M7 follow-up, Q11).
-      run: |
-        nuget restore .\packages.config -PackagesDirectory .\packages\
-        [xml]$cfg = Get-Content .\packages.config
-        $pkg = $cfg.packages.package | Where-Object { $_.id -eq 'Microsoft.Windows.WDK.x64' }
-        if (-not $pkg) { throw "packages.config does not pin Microsoft.Windows.WDK.x64" }
-        $dir = ".\packages\$($pkg.id).$($pkg.version)\c"
-        if (-not (Test-Path (Join-Path $dir 'Include'))) { throw "no WDK Include tree at $dir" }
-        $root = (Resolve-Path $dir).Path
-        "WDKContentRoot=$root" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-        Write-Host "WDKContentRoot=$root"
-
-    - name: Resolve the cargo toolchain environment
-      shell: pwsh
-      # Two of this build's inputs live in a Visual Studio environment that the cargo
-      # path deliberately does not import (C2): libclang.dll, without which bindgen
-      # aborts in wdk-sys and htsvsp-abi, and certmgr.exe/signtool.exe, with which
-      # cargo-wdk signs the package.
-      #
-      # The toolset is the hint, the same one the C++ job passes to build.ps1 - this
-      # file states which toolchain to use and knows nothing else about where it is
-      # installed, what year it is, or where LLVM and the SDK landed. BuildTools resolves
-      # both inputs from the toolset's own environment script and reports the rule that
-      # answered, so a failure names what was looked for rather than only that it failed.
-      # See BuildTools/docs/cargoEnv.md.
-      run: .\BuildTools\cargoEnv.ps1 -toolset ${{ env.TOOLSET }} -githubEnv
+      # The C++ build's restore, and now the Rust driver's too: the WDK package's
+      # props set WDKContentRoot, the project hands that to cargo-wdk, and the
+      # package's tools\<ver>\x64 directory is where infverif comes from.
+      run: nuget restore .\packages.config -PackagesDirectory .\packages\
 
     - name: Install cargo-wdk
-      # Pinned to the version PLAN.md §2.5.2 was checked against (0.2.0); the cargo path's
-      # vocabulary mapping (C1) and the packaging behaviour (C8) are that version's.
-      # --locked so the transitive set is the one in Cargo.lock at release, not today's.
+      # Pinned to the version PLAN.md §2.5.2 was checked against (0.2.0); the
+      # cargo vocabulary mapping (C1) and the packaging behaviour (C8) are that
+      # version's. --locked so the transitive set is the one in Cargo.lock at
+      # release, not today's.
       run: cargo install cargo-wdk --version 0.2.0 --locked
 
     - name: Report toolchain
       run: |
         rustup show active-toolchain
-        # rust-toolchain.toml pins the compiler and the aarch64 target; the repository
-        # root has no toolchain file, so this reports the runner default. The build step
-        # runs in rust/ and therefore picks up the pin - the versions are printed again
-        # by the framework's log.
+        # rust-toolchain.toml pins the compiler and the aarch64 target; the
+        # repository root has no toolchain file, so this reports the runner
+        # default. The build step runs cargo in rust/ and therefore picks up the
+        # pin - the versions are printed again by the project's own messages.
         cargo --version
         rustc --version
         cargo wdk --version
-        Write-Host "LIBCLANG_PATH=$env:LIBCLANG_PATH"
-        Write-Host "WDKContentRoot=$env:WDKContentRoot"
 
-    - name: Build (cargo)
+    - name: Build one build, applications and driver
       working-directory: ${{github.workspace}}
+      # No -buildSystem cargo and no -libclangPath: this is the same build the
+      # Debug Build job runs, in Release. rust\htsvsp.vcxproj resolves what
+      # cargo-wdk needs from the toolset environment and the restored WDK NuGet
+      # package, and prints the rule that answered for each.
       run: >
-        .\BuildTools\build.ps1 -buildSystem cargo
+        .\BuildTools\build.ps1
         -configurations ${{env.BUILD_CONFIGURATION}}
         -platforms ${{env.BUILD_PLATFORM}}
-        -libclangPath "$env:LIBCLANG_PATH"
+
+    - name: Verify the build produced the driver package
+      shell: pwsh
+      # Asserted, not assumed: the archive below would happily upload an empty
+      # directory, and "the solution built" is not the same claim as "the driver
+      # package came out of it".
+      run: |
+        $pkg = ".\bin\${{env.BUILD_CONFIGURATION}}\${{env.BUILD_PLATFORM}}\htsvsp"
+        foreach ($f in @('htsvsp.dll','htsvsp.inf','htsvsp.cat')) {
+          if (-not (Test-Path (Join-Path $pkg $f))) { throw "the build did not stage $pkg\$f" }
+        }
+        $sha = (Get-FileHash (Join-Path $pkg 'htsvsp.dll') -Algorithm SHA256).Hash
+        Write-Host "staged $pkg\htsvsp.dll sha256 $sha"
 
     - name: Test
       working-directory: ${{github.workspace}}\rust
-      # G3: `cargo test --workspace` needs the generated inc/ntverp.h, which the framework
-      # build step above created - so this runs after the build, not before it.
+      # G3: `cargo test --workspace` needs the generated inc/ntverp.h, which the
+      # build above created - so this runs after the build, not before it.
       run: cargo test --workspace
 
     - name: Clippy
