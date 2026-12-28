@@ -182,6 +182,23 @@
     <Message Condition="'$(StampinfVersion)' != ''" Importance="high" Text="cargo: STAMPINF_VERSION=$(StampinfVersion)" />
   </Target>
 
+  <!-- The environment this project resolved, written down for the steps that run
+       cargo OUTSIDE MSBuild - the test and clippy gates in CI. The build records
+       it once so those steps do not resolve the WDK content root a second time
+       and no path is written into the workflow. `rust/target` is gitignored, and
+       the file is a NAME=VALUE list msbuild itself writes, so there is still one
+       authority for the value. Measured need, not a precaution: with only the
+       build fixing it, `cargo test` on a runner with no WDK installed died in
+       wdk-sys's build script with "cannot find directory:
+       C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\km/crt". -->
+  <Target Name="RecordCargoEnvironment" AfterTargets="StageCargoPackage" DependsOnTargets="ResolveCargoToolchain">
+    <MakeDir Directories="$(CargoWorkspace)target" />
+    <WriteLinesToFile File="$(CargoWorkspace)target\cargo-env.txt"
+                      Lines="WDKContentRoot=$(WDKContentRoot);LIBCLANG_PATH=$(LibclangPath)"
+                      Overwrite="true" />
+    <Message Importance="high" Text="cargo: environment recorded in $(CargoWorkspace)target\cargo-env.txt" />
+  </Target>
+
   <!-- After PrepareForBuild so it sits inside Build for this project type, and
        after VersionFiles/ResolveCargoToolchain for its inputs. cargo is
        incremental by itself, so this runs on every build and is a no-op when

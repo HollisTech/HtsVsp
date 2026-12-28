@@ -1055,6 +1055,16 @@ tree, `54673e31…` with `INF UmdfLibraryVersion=2.33.0`.
     Deviation 7's second half is superseded by this: the SDK signing tools no longer come from a
     step that guesses the newest `Windows Kits\10\bin\*\x64`, and the WDK content root still comes
     from `packages.config` (Q11's follow-up, unchanged).
+    **Superseded as a mechanism, kept as the reasoning (M8 review round 2, 2026-12-27).** Both halves
+    above describe a *second* build path beside MSBuild, and that path is gone: the owner's ruling on
+    `pullrequestreview-6524879212` was "there should be one build that builds everything … I suggest
+    an msbuild rust project", so `rust/htsvsp.vcxproj` puts the driver inside `htsvsp.sln` (M8
+    deviation 5) and a plain `build.ps1` imports the toolset environment and the WDK NuGet props
+    itself. `cargoEnv.ps1` is therefore no longer called by this repository's CI, and the `BuildTools`
+    gitlink no longer carries it (the pin is back on the submodule's `main`, `a0f29d5`, so this
+    repository again depends only on merged framework commits — the `cargoEnv.ps1` PR
+    `BuildTools#22` is no longer needed by this branch). The reasoning above is kept because it is
+    why the resolution rules inside `rust/htsvsp.vcxproj` are ordered the way they are.
 
 
 
@@ -1228,6 +1238,30 @@ console screendumps).
      `cargo test --workspace` 72 passed (42+7+3+20, 1 ignored doctest), `cargo fmt --all --check`
      and `cargo clippy --workspace --all-targets -- -D warnings` exit 0 — the project changes how
      the package is produced, not what is compiled.
+   * **The gates run in the environment the build recorded.** `cargo test --workspace` and clippy
+     compile `wdk-sys`, whose build script needs `WDKContentRoot`; a runner has no WDK installed,
+     only the restored NuGet package, so the first one-build CI run (job `Rust driver build`, run
+     `52204390079` on `118d7df`) passed the build and the package assertion, then died in the test
+     step with `cannot find directory: …\Windows Kits\10\Include\10.0.26100.0\km/crt`. The project
+     now writes the two values it resolved into `rust/target/cargo-env.txt`
+     (`RecordCargoEnvironment`, after `StageCargoPackage`), and the test and clippy steps read that
+     file instead of deriving the path a second time — one authority for the value, and no path
+     hardcoded in the workflow. Measured locally on build 115: `cargo: environment recorded in
+     …\rust\target\cargo-env.txt`, and the file carries the NuGet content root and the libclang
+     directory the build itself used.
+   * **The pin goes back to `BuildTools` `main`.** The `cargoEnv.ps1` commit `acc37b5` was pinned in
+     M7 only so the CI could call it; with that call gone the pin carried a script nothing in this
+     repository runs, and it kept an unmerged `BuildTools` PR (`#22`) on the path to merging this
+     branch. The gitlink is back on the submodule's `main` — `a0f29d5` ("Merge pull request #23 …
+     feature-codeowners"), which is `acc37b5`'s base plus the CODEOWNERS change, i.e. the framework
+     this branch actually uses — and re-measured on it, not assumed: a local
+     `build.ps1 -toolset VS2026 -configurations Release -platforms x64 -buildNumber 114` on this tree
+     at `a0f29d5` printed `cargo: WDKContentRoot=…\Microsoft.Windows.WDK.x64.10.0.28000.2526\c`,
+     `cargo: LIBCLANG_PATH=…`, ran `cargo wdk build --target-arch amd64 --profile release`,
+     `staged htsvsp.dll sha256 BAC13E30…`, `Build succeeded. 0 Warning(s) 0 Error(s)`,
+     `Release x64 Build Complete Status 0 Time 0:00:15.8`, and the staged INF reads
+     `DriverVer = 12/27/2026,1.0.0.114` (316,416 bytes) — the same result `acc37b5` produced at build
+     112, so the framework at `main` is sufficient.
 
 
 ---

@@ -120,13 +120,32 @@ jobs:
 
     - name: Test
       working-directory: ${{github.workspace}}\rust
+      shell: pwsh
       # G3: `cargo test --workspace` needs the generated inc/ntverp.h, which the
-      # build above created - so this runs after the build, not before it.
-      run: cargo test --workspace
+      # build above created - so this runs after the build, not before it. It
+      # also needs the WDK content root, because wdk-sys's build script does; the
+      # project recorded the environment it resolved in target\cargo-env.txt and
+      # these gates read it rather than deriving the path a second time. The
+      # first run of this one-build job failed exactly here ("cannot find
+      # directory: ...Windows Kits\10\Include\10.0.26100.0\km/crt"), because the
+      # runner has no WDK installed, only the restored NuGet package.
+      run: |
+        Get-Content target\cargo-env.txt | ForEach-Object {
+          $k, $v = $_ -split '=', 2
+          if ($v) { Set-Item -Path "env:$k" -Value $v }
+        }
+        cargo test --workspace
 
     - name: Clippy
       working-directory: ${{github.workspace}}\rust
-      run: cargo clippy --workspace --all-targets -- -D warnings
+      shell: pwsh
+      # Clippy compiles the same crates, so it needs the same environment.
+      run: |
+        Get-Content target\cargo-env.txt | ForEach-Object {
+          $k, $v = $_ -split '=', 2
+          if ($v) { Set-Item -Path "env:$k" -Value $v }
+        }
+        cargo clippy --workspace --all-targets -- -D warnings
 
     - name: Format
       working-directory: ${{github.workspace}}\rust
