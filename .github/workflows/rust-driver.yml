@@ -47,6 +47,12 @@ env:
   # measured on Release.
   BUILD_CONFIGURATION: Release
   BUILD_PLATFORM: x64
+  # The toolset hint, the same value and mechanism as wdkbuild.yml's TOOLSET. It
+  # only started to matter here at M8 review round 2: while this job drove the
+  # cargo path it never imported a Visual Studio environment, and a plain
+  # `build.ps1` defaults to `-toolset EWDK` - which the runner does not have
+  # ("Build tools for EWDK not found", the first run of the one-build job).
+  TOOLSET: VS2026
 
 jobs:
   build:
@@ -95,6 +101,7 @@ jobs:
       # package, and prints the rule that answered for each.
       run: >
         .\BuildTools\build.ps1
+        -toolset ${{env.TOOLSET}}
         -configurations ${{env.BUILD_CONFIGURATION}}
         -platforms ${{env.BUILD_PLATFORM}}
 
