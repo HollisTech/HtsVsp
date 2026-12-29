@@ -706,7 +706,7 @@ silent pass.
 | R-24 | Quiet, recorded measurement state | **PENDING** | power plan is **Balanced** (must be changed *and* recorded before a perf baseline); Windows Update/BITS/TrustedInstaller stopped, Defender real-time on |
 | R-25 | One non-interactive entry point for install→probe×2→perf→uninstall | **PARTIAL** | `Run-Smoke.ps1` covers install → enumerate → IOCTL → data path with one exit code; no probe×2, no perf, no uninstall; the standard-user sub-check is not implemented |
 | R-26 | A user-mode debugger can attach to the hosting `WUDFHost` | **PENDING** | Debugging Tools *are* present on the guest (`C:\Program Files\Windows Kits\10\Debuggers\x64`); no attach has been attempted |
-| R-27 | Guest COM wired end-to-end to a pty on the hypervisor | **PARTIAL (measured 2026-12-27/28)** | hypervisor-only, needed for M8. Measured: `root` SSH to all five Xen hosts, pool `TEST` on XCP-ng 8.3.0; `W10LTSC21H2` has `platform:hvm_serial=tcp::7002,server,nodelay,nowait` and qemu listens on it; the DUT reaches it (`M8-KD-REACH PASS`), htsvsp's client mode connects (`transport state 2` = `CLIENT_UP`), and `kd.exe` opens `\\.\COM3` and writes 544 bytes — but the guest answers nothing because it is at its Windows lock screen, i.e. booted **without** serial kernel debugging. Enabling that needs a login inside the guest. **Re-measured 2026-12-28 08:05 EST: the guest does answer LAN services** — TCP `3389` completes a TLS handshake and `135` accepts a connection from this host (`192.168.1.51`), so RDP is a working way in even though SMB and WinRM are closed; the hypervisor pty rule is still live (`-A RH-Firewall-1-INPUT -p tcp --dport 7001:7010 -j ACCEPT`, host up 80 days, nothing to re-add) and qemu still listens on `0.0.0.0:7002`. Evidence: `docs/w11test-baseline/2026-12-27/m8/{dut-run-m8-2.log,xen-pty-evidence.txt,w10ltsc21h2-console-2026-12-27.png}`. **Re-measured 2026-12-29: the hypervisor side had two closed gates at host boot** — the VM's `other-config:auto_poweron` was `false` while the pool's was `true` (so `xapi-domains` started nothing), and `xentest2`'s `7001:7010` ACCEPT was runtime-only (not in `/etc/sysconfig/iptables`). Both fixed, the firewall half proved across a real reboot; the boot's autostart then failed on storage (nasgul iSCSI). Detail, fix, checklist and rollback: **§7 H1** |
+| R-27 | Guest COM wired end-to-end to a pty on the hypervisor | **PARTIAL (measured 2026-12-27/28)** | hypervisor-only, needed for M8. Measured: `root` SSH to all five Xen hosts, pool `TEST` on XCP-ng 8.3.0; `W10LTSC21H2` has `platform:hvm_serial=tcp::7002,server,nodelay,nowait` and qemu listens on it; the DUT reaches it (`M8-KD-REACH PASS`), htsvsp's client mode connects (`transport state 2` = `CLIENT_UP`), and `kd.exe` opens `\\.\COM3` and writes 544 bytes — but the guest answers nothing because it is at its Windows lock screen, i.e. booted **without** serial kernel debugging. Enabling that needs a login inside the guest. **Re-measured 2026-12-28 08:05 EST: the guest does answer LAN services** — TCP `3389` completes a TLS handshake and `135` accepts a connection from this host (`192.168.1.51`), so RDP is a working way in even though SMB and WinRM are closed; the hypervisor pty rule is still live (`-A RH-Firewall-1-INPUT -p tcp --dport 7001:7010 -j ACCEPT`, host up 80 days, nothing to re-add) and qemu still listens on `0.0.0.0:7002`. Evidence: `docs/w11test-baseline/2026-12-27/m8/{dut-run-m8-2.log,xen-pty-evidence.txt,w10ltsc21h2-console-2026-12-27.png}`. **Re-measured 2026-12-29: the hypervisor side had two closed gates at host boot** — the VM's `other-config:auto_poweron` was `false` while the pool's was `true` (so `xapi-domains` started nothing), and `xentest2`'s `7001:7010` ACCEPT was runtime-only (not in `/etc/sysconfig/iptables`). Both fixed. **Green boot 2026-12-29 13:56:04** — after the NAS's unplugged NIC was re-cabled, a clean `host-reboot` of `xentest2` issued the autostart at `13:57:15`, plugged SR `459b8cea-…` at boot, and started the VM **on `xentest2`** (`resident-on 080ea18d…`) with `7002` `LISTEN` and `-serial tcp::7002,server,nodelay,nowait`; probe from the master: `.4:7002` → **Connected**, `.4:7011` → *no route to host*, `.7:7002` → *refused* (wrong-host signature). Still **PARTIAL** only for R-27's original gap: the guest boots without serial kernel debugging. Detail, fix, post-boot checklist, reboot-vs-connection contract and rollback: **§7 H1** |
 
 Build-host requirements (B-01…B-05: rustc/cargo-wdk/LLVM/libclang, WDK + SDK, VS 2026 + MSBuild,
 ARM64 build gate, version pinning) are **not** DUT requirements and stay in
@@ -843,8 +843,39 @@ ARM64 build gate, version pinning) are **not** DUT requirements and stay in
   firewall, no listener) while `:7011` answers **no route to host** (the `REJECT`). That refused-vs-
   prohibited pair is the cheapest proof the firewall half is right *before* a listener exists.
 
-  **Still gated by storage.** That boot's autostart call failed: `Host xentest2 cannot see SR
-  459b8cea-… (nasgul)` — the iSCSI target `192.168.1.22:3260` was unreachable
+  **Green boot — same pool, same commands, storage present (2026-12-29 13:56:04).** With nasgul's
+  dead NIC re-cabled the whole chain now completes by itself: boot `13:56:04`; `xapi-domains`
+  `ActiveEnterTimestamp 13:57:25`, `Result=success`, `ExecMainStatus=0`; pool-key query `13:57:14`
+  and `xe vm-start other-config:auto_poweron=true … --multiple` `13:57:15`; PBD `2eed0f32…`
+  `currently-attached=true` (the boot-time plug of SR `459b8cea…` succeeded), `iscsiadm -m session`
+  → `tcp: [1] 192.168.1.22:3260`; `forkexecd` logged `qemu-dm-1[3334]: serial:
+  'tcp::7002,server,nodelay,nowait'` at `13:57:19`; VM `running`, `resident-on` = `080ea18d…`
+  (xentest2, as `affinity` asks), dom-id 1. A host boot now ends with the listener up **on the host
+  the payload dials**, with no human step. Probe from a third host (the master):
+  `192.168.1.4:7002` → **Connected**; `.4:7011` → **No route to host** (the `REJECT`); `.7:7002` →
+  **Connection refused** (no listener on the master — the *wrong-host* signature). The probe closed
+  cleanly and `ss -tnp state established '( sport = :7002 )'` returned to empty, so a clean client
+  close does free the single chardev slot. `adorno` (the other autostart VM, `-serial pty`) came up
+  too.
+
+  **What a reboot does to an existing debug connection** — measured, not inferred:
+
+  | Event | `qemu-dm` | `7002` listener | established client |
+  |---|---|---|---|
+  | guest reboot / guest crash | survives (DOM0 process) | stays up, same host, same IP | socket dies with the guest's htsvsp; it re-dials when the payload re-runs |
+  | host reboot of the resident host | dies with the host | absent ~75–90 s, then re-created by autostart | gone (RST/FIN). Nothing reconnects on its own: htsvsp's server address is set at configure time (`vspControl --client --ipaddress`), so `payload-m8.ps1` must be re-run |
+  | host reboot of the *other* host | unaffected | unaffected | unaffected |
+
+  No TCP transport outlives the process that owns the socket, and autostart restores the
+  **listener**, not the session. What the fix bought is that the listener comes back by itself, on
+  the right host, ~80 s after power-on; the client still has to dial in. Two consequences for the
+  harness: (1) M8 is a *run*, never a long-lived session — do not design around a persistent
+  connection; (2) because the address is baked in at configure time, a placement change (VM started
+  on the master) leaves htsvsp dialling a host with no listener. Read `resident-on` and pass a
+  matching `-PtyHost`; `LISTEN` anywhere in the pool is not "reachable".
+
+  **And it is gated by storage.** The `12:00:39` boot's autostart call failed: `Host xentest2 cannot
+  see SR 459b8cea-… (nasgul)` — the iSCSI target `192.168.1.22:3260` was unreachable
   (`SR_BACKEND_FAILURE_141`, `PBD_PLUG_FAILED_ON_SERVER_START`, `iscsid` "No route to host") — and
   the placement engine then chose the master, where `VDI.activate` failed (`The VDI is not
   available`, no `VG_XenStorage-459b8cea-…`). **`VM.affinity` is advisory:** when `xentest2` cannot
@@ -883,14 +914,15 @@ Genuinely out of reach from the guest:
    R-08, R-27). The serial-to-pty half is now measured from the hypervisor side (R-27 above); what
    still needs a human is a login inside the guest to turn serial kernel debugging on. Re-measured 2026-12-28: that guest answers RDP (`3389`) and RPC (`135`) on `192.168.1.51`, so the login does not need the Xen console — remote desktop to that address, run `bcdedit /debug on` then `bcdedit /dbgsettings serial debugport:1 baudrate:115200`, reboot, and `scripts/dut-smoke/payload-m8.ps1` re-runs the whole DoD 2 measurement unchanged (`stage-m8.sh` stages the WinDbg engine and the payload points the COM port at the pty itself).
    **The host-boot path is no longer one of these** — `auto_poweron` and the persisted firewall range
-   are set and measured (§7 H1), so a clean host boot now issues the VM start by itself. What still
-   needs a human is the **SAN**: on 2026-12-29 `nasgul`'s iSCSI interface `192.168.1.22` stopped
-   answering mid-reboot, which stops every guest on the pool (both autostart VMs keep their disks on
-   SR `459b8cea-…`). The NAS itself is alive — DSM `http://192.168.1.62:5000` returns 200, `iscsiadm
-   -m discovery -t st -p 192.168.1.62:3260` succeeds and the target still advertises
-   `192.168.1.22` — i.e. the `.22` NIC/link (MAC `…:1c:93:f9`) is the dead half while `.62`
-   (`…:93:fa`) answers. Until that path is restored (NIC/cable/switch port or a stable address on
-   the NAS), autostart cannot bring the guest up and M8 cannot run.
+   are set and measured (§7 H1), so a clean host boot now issues the VM start by itself and the port
+   is listening ~80 s later (green boot 2026-12-29 13:56:04). The **SAN** dependency is real but no
+   longer an open fault: on 2026-12-29 `nasgul`'s iSCSI interface `192.168.1.22` stopped answering
+   mid-reboot (one of the NAS's two NICs had come unplugged) and that stops every guest on the pool,
+   because both autostart VMs keep their disks on SR `459b8cea-…`. Re-cabled by the owner at ~13:53
+   EST: `192.168.1.22` answers again (ARP `00:11:32:1c:93:f9`), both hosts plug their PBD at boot,
+   and the 13:56 reboot brought the guest up unattended. The residual facts stay in the runbook: the
+   pool has one SAN, one LUN, no redundancy, and when a host cannot see the SR the placement engine
+   puts the VM on the master, so `resident-on` must be read before M8 (see §7 H1).
 2. **VM identity, host contention, steal time** — host-side facts needed for the P0.3 header and R-24.
 3. **First-logon consumer UI** in the `dut` session — cosmetic, no prompt, no block; removing it means
    an unattended answer-file rebuild (DUT-Q6).
