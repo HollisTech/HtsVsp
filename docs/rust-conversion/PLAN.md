@@ -1088,7 +1088,15 @@ Package `1.0.0.110` built through the framework from this tree, `Release x64 Bui
 Status 0`, staged DLL sha256 `ff8f3d96…`. **Re-verified 2026-12-28 08:05 EST: nothing moved** —
 branch head still `8263536`, `HtsVsp#38` open with `merged: false`, host gates re-run green
 (`cargo build`, 72 tests, fmt and clippy exit 0), M8 remains the last milestone in this plan, and
-no later work exists to start.
+no later work exists to start. **Status 2026-12-30: still IMPLEMENTED — awaiting review, with review
+round 4 answered (deviation 6).** `HtsVsp#40` (the resubmitted PR) is open, `merged: false`,
+`mergeable_state: blocked` (CODEOWNERS wants one approving review); its head carries the build change
+that makes every package ship a usable symbol file, and the DUT re-measured DoD 1 on that package:
+`1.0.0.131-d12433a`, clean install, staged == loaded `c62c7224…`, `VERDICT=PASS deltas=0 cases=44`.
+DoD 2 is still the one open item, and its blocker is now measured precisely rather than described:
+the guest needs two `bcdedit` commands it cannot be given without a login, **and** the pty serves one
+client at a time — on 2026-12-30 `ss -tnp` on `xentest2` showed its single accepted connection held
+by `192.168.1.59` (`CavWin11`), so a DUT `kd` cannot attach while another machine is debugging.
 
 **Review round 2 (2026-12-27, `pullrequestreview-6524879212`) is answered on this branch
 (deviation 5): "there should be one build that builds everything … I suggest an msbuild rust
@@ -1169,7 +1177,15 @@ console screendumps).
     hypervisor pty rule is still in place (host `xentest2` up 80 days), so a login is the *only*
     missing input and the re-run after it is unattended;
     (b) accept the Hyper-V named-pipe equivalent as the substitute proof (same driver path, different
-    hypervisor) and record it as a deviation; (c) keep M8 open as the last item.
+    hypervisor) and record it as a deviation; (c) keep M8 open as the last item. **Measured
+    2026-12-30: the pty serves one client at a time.** At 08:16 EST the DUT reached it
+    (`M8-KD-REACH PASS tcp=192.168.1.4:7002`) and at 08:27 EST it did not
+    (`M8-KD-REACH FAIL reachable=False`, `transport state: 0`), while qemu still listened on
+    `0.0.0.0:7002` and the host's firewall rule was in place — `ss -tnp` on `xentest2` showed the
+    listener's single accepted connection held by `192.168.1.59`
+    (`CavWin11.home.coneroddy.com`). A second debugger cannot attach until that session closes, so
+    "the pty is free" is a precondition of the DoD 2 re-run, not an assumption
+    (`docs/w11test-baseline/2026-12-30/m8-pdb/`).
 * **DoD 3 — sign-off and the §9 checklist** are the reviewer's, not this card's.
 
 **Deviations from the plan's M8 text (each is a decision this milestone had to make).**
@@ -1274,6 +1290,34 @@ console screendumps).
      `Release x64 Build Complete Status 0 Time 0:00:15.8`, and the staged INF reads
      `DriverVer = 12/27/2026,1.0.0.114` (316,416 bytes) — the same result `acc37b5` produced at build
      112, so the framework at `main` is sufficient.
+6. **Every package carries full debug information, and the build refuses to stage one without its
+   PDB (review round 4).** Rust's release profile emits no debug information by default, so the
+   `htsvsp.pdb` cargo-wdk packaged held public symbols only: the driver's own functions appeared
+   mangled (`htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp6device21evt_driver_device_add`) and the file named no
+   driver source — a stack from the shipped package, a `WUDFHost` crash dump or a WinDbg attach
+   resolved to addresses and `+0x…` offsets. `rust/Cargo.toml` now sets
+   `[profile.release] debug = "full"` and `strip = "none"`; it is a workspace profile, so the probe
+   and every other Rust component inherit it. Measured on this tree, Release x64: the PDB went from
+   4,542,464 bytes containing **0** occurrences of the driver's sources to 5,378,048 bytes naming all
+   six (`device.rs`, `driver.rs`, `lib.rs`, `log.rs`, `queue.rs`, `serial.rs`), and a debugger session
+   on the staged package resolves symbol **and** line — `cdb -z bin\Release\x64\htsvsp\htsvsp.dll`
+   with `.sympath` on the staged directory: `lm l` reports `(private pdb symbols) …
+   \htsvsp\HtsVsp.pdb`, `x htsvsp!*device*` prints demangled signatures such as
+   `HtsVsp::device::evt_driver_device_add (struct wdk_sys::types::bindings::WDFDRIVER__ *, …)`, and
+   `u htsvsp!HtsVsp::device::evt_driver_device_add` opens at
+   `…\rust\htsvsp\src\device.rs @ 544`. `Debug|x64` (7,983,104-byte PDB) and `Release|ARM64`
+   (5,320,704) stage the same six sources, and `cargo build -p htsvsp-probe --release` names its four.
+   It is a contract, not a hope: `rust/htsvsp.vcxproj`'s `StageCargoPackage` errors when the package
+   has no `htsvsp.pdb` and logs the PDB's sha256 beside the DLL's; `rust-driver.yml` requires
+   `htsvsp.pdb` in the staged package and throws when the file names no `htsvsp\src\` path; and
+   `stage-m8.sh` carries the symbol file to the test machine. Nothing compiled changes — the release
+   optimization is untouched, the debug information lives in the PDB — and the DUT re-measured DoD 1
+   on the package built from this commit: `1.0.0.131-d12433a`, clean install, `M8-HOSTLOAD` staged ==
+   loaded `c62c7224…`, `VERDICT=PASS deltas=0 cases=44` (both runs hashing to the fixture blob's
+   `3eed196b…`), `M8-CLEANUP PASS` (`docs/w11test-baseline/2026-12-30/m8-pdb/`). The packaged file is
+   named `htsvsp.pdb` while the DLL's debug record names `HtsVsp.pdb`; every Windows lookup is
+   case-insensitive and the session above resolved it, recorded here so a symbol server that is
+   case-sensitive is not a surprise later.
 
 
 ---

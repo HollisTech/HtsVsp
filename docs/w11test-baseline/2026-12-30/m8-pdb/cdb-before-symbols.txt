@@ -1,0 +1,1337 @@
+
+************* Preparing the environment for Debugger Extensions Gallery repositories **************
+   ExtensionRepository : Implicit
+   UseExperimentalFeatureForNugetShare : true
+   AllowNugetExeUpdate : true
+   NonInteractiveNuget : true
+   AllowNugetMSCredentialProviderInstall : true
+   AllowParallelInitializationOfLocalRepositories : true
+
+   EnableRedirectToV8JsProvider : false
+
+   -- Configuring repositories
+      ----> Repository : LocalInstalled, Enabled: true
+      ----> Repository : UserExtensions, Enabled: true
+
+>>>>>>>>>>>>> Preparing the environment for Debugger Extensions Gallery repositories completed, duration 0.000 seconds
+
+************* Waiting for Debugger Extensions Gallery to Initialize **************
+
+>>>>>>>>>>>>> Waiting for Debugger Extensions Gallery to Initialize completed, duration 0.016 seconds
+   ----> Repository : UserExtensions, Enabled: true, Packages count: 0
+   ----> Repository : LocalInstalled, Enabled: true, Packages count: 29
+
+Microsoft (R) Windows Debugger Version 10.0.26100.1742 AMD64
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+
+Loading Dump File [C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsvsp\htsvsp.dll]
+Symbol search path is: srv*
+Executable search path is: 
+ModLoad: 00000001`80000000 00000001`80050000   C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsvsp\htsvsp.dll
+htsvsp!FxDriverEntryUm+0x720:
+00000001`80022350 48895c2408      mov     qword ptr [rsp+8],rbx ss:00000000`00000008=????????????????
+0:000> .sympath C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsvsp
+Symbol search path is: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsvsp
+Expanded Symbol search path is: c:\users\markr\localdocs\git\github\virtualserial\bin\release\x64\htsvsp
+
+************* Path validation summary **************
+Response                         Time (ms)     Location
+OK                                             C:\Users\markr\localdocs\git\gitHub\VirtualSerial\bin\Release\x64\htsvsp
+0:000> .reload /f
+.
+0:000> x htsvsp!*
+00000001`8003bb30 htsvsp!__newclmap = unsigned char [] "???"
+00000001`8003bb30 htsvsp!__newclmap = unsigned char [384] "???"
+00000001`80048c40 htsvsp!WdfDriverGlobals = 0x00000000`00000000
+00000001`800313e8 htsvsp!__guard_xfg_dispatch_icall_fptr = 0x00000001`8002e580
+00000001`800313e8 htsvsp!__guard_xfg_dispatch_icall_fptr = 0x00000001`8002e580
+00000001`800489c0 htsvsp!__acrt_lconv_c = struct lconv
+00000001`800489c0 htsvsp!__acrt_lconv_c = struct lconv
+00000001`80048f98 htsvsp!_environ_table = class __crt_state_management::dual_state_global<char * *>
+00000001`80048a58 htsvsp!__acrt_lconv_static_decimal = char [2] "."
+00000001`80048d20 htsvsp!__scrt_current_native_startup_state = uninitialized (0n0)
+00000001`800481c0 htsvsp!__security_cookie_complement = 0xffffd466`d2205dcd
+00000001`80040f80 htsvsp!_tls_used = struct _IMAGE_TLS_DIRECTORY64
+00000001`80048d18 htsvsp!__proc_attached = 0n0
+00000001`8003aac0 htsvsp!module_names = wchar_t *[23]
+00000001`8002e560 htsvsp!_guard_dispatch_icall_nop = 0xff ''
+00000001`80039848 htsvsp!std::bad_exception::`vftable' = <function> *[3]
+00000001`800497f0 htsvsp!__acrt_app_type = <Memory access error>
+00000001`800481f4 htsvsp!errno_no_memory = 0n12
+00000001`80031450 htsvsp!__xp_a = <function> *[1]
+00000001`80031450 htsvsp!__xp_a = <function> *[]
+00000001`80048e40 htsvsp!__vcrt_lock_table = struct _RTL_CRITICAL_SECTION [1]
+00000001`80048fb8 htsvsp!__acrt_atexit_table = struct _onexit_table_t
+00000001`80048fa0 htsvsp!_wenviron_table = class __crt_state_management::dual_state_global<wchar_t * *>
+00000001`8003a7e0 htsvsp!__acrt_initializers = struct __acrt_initializer [16]
+00000001`800416c8 htsvsp!__rtc_taa = <function> *[1]
+00000001`80048108 htsvsp!WdfFunctionCount = 0x112
+00000001`800497e4 htsvsp!__acrt_global_new_mode = class __crt_state_management::dual_state_global<long>
+00000001`80031458 htsvsp!__acrt_locale_terminator = 0x00000001`8002ae50
+00000001`800497a0 htsvsp!user_matherr = class __crt_state_management::dual_state_global<int (__cdecl*)(_exception *)>
+00000001`800480a0 htsvsp!WdfStructureCount = 0x4e
+00000001`800313d8 htsvsp!__guard_dispatch_icall_fptr = 0x00000001`8002e560
+00000001`8003b830 htsvsp!__newctype = unsigned short []
+00000001`8003b830 htsvsp!__newctype = unsigned short [384]
+00000001`80049268 htsvsp!__acrt_current_multibyte_data = class __crt_state_management::dual_state_global<__crt_multibyte_data *>
+00000001`800416b8 htsvsp!__rtc_iaa = <function> *[1]
+00000001`80048d50 htsvsp!module_local_at_quick_exit_table = struct _onexit_table_t
+00000001`80041741 htsvsp!_tls_end = 0n0 ''
+00000001`8003f1a0 htsvsp!__mask_001 = 1
+00000001`8003f260 htsvsp!__mask_100 = 0x100
+00000001`80031408 htsvsp!__xc_a = <function> *[]
+00000001`80031408 htsvsp!__xc_a = <function> *[1]
+00000001`80049278 htsvsp!__argc = <Memory access error>
+00000001`80039760 htsvsp!_pDefaultRawDllMain = 0x00000000`00000000
+00000001`800497fc htsvsp!__scrt_ucrt_dll_is_in_use = <Memory access error>
+00000001`800497a8 htsvsp!__acrt_current_locale_data = class __crt_state_management::dual_state_global<__crt_locale_data *>
+00000001`80048c28 htsvsp!WdfRegisterClassLibrary = 0x00000000`00000000
+00000001`800481f8 htsvsp!doserrno_no_memory = 8
+00000001`8003a700 htsvsp!__acrt_signal_action_table_count = 0xc
+00000001`8003bcb0 htsvsp!__newcumap = unsigned char [] "???"
+00000001`8003bcb0 htsvsp!__newcumap = unsigned char [384] "???"
+00000001`80049800 htsvsp!__dyn_tls_init_callback = <Memory access error>
+00000001`800313f0 htsvsp!__guard_xfg_table_dispatch_icall_fptr = 0x00000001`8002e580
+00000001`800313f0 htsvsp!__guard_xfg_table_dispatch_icall_fptr = 0x00000001`8002e580
+00000001`80031438 htsvsp!__xi_z = <function> *[]
+00000001`80031438 htsvsp!__xi_z = <function> *[1]
+00000001`800480b0 htsvsp!WdfBindInfo = struct _WDF_BIND_INFO2
+00000001`80041114 htsvsp!__volatile_metadata = 0x80038003`00000018
+00000001`800497f4 htsvsp!__fma3_is_available = <Memory access error>
+00000001`80048ff0 htsvsp!__acrt_lock_table = struct _RTL_CRITICAL_SECTION [15]
+00000001`80039758 htsvsp!type_info::`vftable' = <function> *[2]
+00000001`8002e580 htsvsp!_guard_xfg_dispatch_icall_nop = 0xff ''
+00000001`8003f310 htsvsp!__real_near_one_gt = 0x3ff10000`00000000
+00000001`80048430 htsvsp!_mbctypes = unsigned char [1][257]
+00000001`80048fe8 htsvsp!__acrt_use_tls2_apis = <Memory access error>
+00000001`8003f300 htsvsp!__real_near_one_lt = 0x3fee0000`00000000
+00000001`80049798 htsvsp!term_action = class __crt_state_management::dual_state_global<void (__cdecl*)(int)>
+00000001`80048d38 htsvsp!module_local_atexit_table = struct _onexit_table_t
+00000001`80049258 htsvsp!_mbctype = class __crt_state_management::dual_state_global<unsigned char *>
+00000001`800497b0 htsvsp!_nstream = <Memory access error>
+00000001`80048dc0 htsvsp!__vcrt_startup_thread_ptd = struct __vcrt_ptd
+00000001`80049260 htsvsp!_mbcasemap = class __crt_state_management::dual_state_global<unsigned char *>
+00000001`80048e70 htsvsp!__pPurecall = <Memory access error>
+00000001`80048db0 htsvsp!__WinRTOutOfMemoryExceptionCallback = 0x00000000`00000000
+00000001`80049270 htsvsp!fSystemSet = <Memory access error>
+00000001`80048540 htsvsp!_mbcasemaps = unsigned char [1][256]
+00000001`80048c00 htsvsp!__KMDF_CLASS_BIND_END = 0x00000000`00000000
+00000001`80031478 htsvsp!__xt_a = <function> *[1]
+00000001`80031478 htsvsp!__xt_a = <function> *[]
+00000001`80048d90 htsvsp!__scrt_debugger_hook_flag = 0n0
+00000001`80039808 htsvsp!_pDestructExceptionObject = 0x00000001`800237c0
+00000001`80039808 htsvsp!_pDestructExceptionObject = 0x00000001`800237c0
+00000001`800497e8 htsvsp!__acrt_lconv_static_null = char [1] "--- memory read error at address 0x00000001`800497e8 ---"
+00000001`80048d30 htsvsp!is_initialized_as_dll = false
+00000001`80048b70 htsvsp!WdfMinimumVersionRequired = 0x1f
+00000001`80048fd0 htsvsp!__acrt_at_quick_exit_table = struct _onexit_table_t
+00000001`800492a0 htsvsp!_pgmptr = <Memory access error>
+00000001`80048d1c htsvsp!_tls_index = 0
+00000001`80048160 htsvsp!__isa_inverted = 0xffffffff`fffffffe
+00000001`800313e0 htsvsp!__guard_xfg_check_icall_fptr = 0x00000001`80021fc0
+00000001`800313e0 htsvsp!__guard_xfg_check_icall_fptr = 0x00000001`80021fc0
+00000001`800416d8 htsvsp!_tls_start = 0n0 ''
+00000001`80031448 htsvsp!__xl_z = 0x00000000`00000000
+00000001`8004814c htsvsp!__isa_enabled = 0n2
+00000001`8003be30 htsvsp!LcidToLocaleNameTable = struct `anonymous-namespace'::LcidToLocaleName [228]
+00000001`80048a5c htsvsp!__acrt_lconv_static_W_decimal = wchar_t [2] "."
+00000001`8003a570 htsvsp!rttiTable = struct StringLiteral [5]
+00000001`80048d28 htsvsp!__scrt_native_startup_lock = 0x00000000`00000000
+00000001`80049368 htsvsp!__acrt_heap = <Memory access error>
+00000001`8003a8e0 htsvsp!errtable = struct `anonymous-namespace'::errentry [45]
+00000001`800488b0 htsvsp!_iob = struct __crt_stdio_stream_data [3]
+00000001`80048a60 htsvsp!_lookuptrailbytes = char [256] ""
+00000001`80048d31 htsvsp!module_local_atexit_table_initialized = false
+00000001`80049790 htsvsp!abort_action = class __crt_state_management::dual_state_global<void (__cdecl*)(int)>
+00000001`80049788 htsvsp!ctrlbreak_action = class __crt_state_management::dual_state_global<void (__cdecl*)(int)>
+00000001`8003a5c0 htsvsp!IndirectionName = struct StringLiteral [6]
+00000001`80048740 htsvsp!__acrt_initial_locale_data = struct __crt_locale_data
+00000001`8003f320 htsvsp!__real_min_norm = 0x00100000`00000000
+00000001`80049280 htsvsp!__argv = <Memory access error>
+00000001`80048fa8 htsvsp!__dcrt_initial_wide_environment = <Memory access error>
+00000001`80048640 htsvsp!__rgctypeflag = char [4] "???"
+00000001`8003d890 htsvsp!LocaleNameToIndexTable = struct `anonymous-namespace'::LocaleNameIndex [228]
+00000001`80048200 htsvsp!__acrt_initial_multibyte_data = struct __crt_multibyte_data
+00000001`800313d0 htsvsp!__guard_check_icall_fptr = 0x00000001`80021fc0
+00000001`800313d0 htsvsp!__guard_check_icall_fptr = 0x00000001`80021fc0
+00000001`80049288 htsvsp!__wargv = <Memory access error>
+00000001`80043868 htsvsp!$xdatasym = 0x01 ''
+00000001`80043860 htsvsp!$xdatasym = 0x01 ''
+00000001`800461a8 htsvsp!$xdatasym = 0x01 ''
+00000001`80047150 htsvsp!$xdatasym = 0x01 ''
+00000001`80046348 htsvsp!$xdatasym = 0x02 ''
+00000001`80046358 htsvsp!$xdatasym = 0x01 ''
+00000001`80046700 htsvsp!$xdatasym = 0x01 ''
+00000001`80046338 htsvsp!$xdatasym = 0x02 ''
+00000001`800466d8 htsvsp!$xdatasym = 0x21 '!'
+00000001`80047108 htsvsp!$xdatasym = 0x01 ''
+00000001`80046910 htsvsp!$xdatasym = 0x01 ''
+00000001`80046738 htsvsp!$xdatasym = 0x01 ''
+00000001`80048898 htsvsp!__acrt_initial_locale_pointers = struct __crt_locale_pointers
+00000001`80031418 htsvsp!__xi_a = <function> *[]
+00000001`80031418 htsvsp!__xi_a = <function> *[1]
+00000001`80048c30 htsvsp!WdfFunctions_02033 = 0x00000000`00000000
+00000001`80031460 htsvsp!__dcrt_console_output_terminator = 0x00000001`8002dd84
+00000001`80048da8 htsvsp!__processor_features_64_127 = 0
+00000001`800481f0 htsvsp!__acrt_flsindex = 0xffffffff
+00000001`80039760 htsvsp!_pRawDllMain = 0x00000000`00000000
+00000001`80049248 htsvsp!__acrt_locks_initialized = <Memory access error>
+00000001`800416c0 htsvsp!__rtc_izz = <function> *[1]
+00000001`80031410 htsvsp!__xc_z = <function> *[]
+00000001`80031410 htsvsp!__xc_z = <function> *[1]
+00000001`800481e0 htsvsp!__abort_behavior = 2
+00000001`80048158 htsvsp!__memset_nt_threshold = 0n33554432
+00000001`800489b8 htsvsp!__globallocalestatus = 0n-2
+00000001`800492b0 htsvsp!module_handles = struct HINSTANCE__ *[23]
+00000001`80048e68 htsvsp!__vcrt_locks_initialized = <Memory access error>
+00000001`80049250 htsvsp!__acrt_invalid_parameter_handler = class __crt_state_management::dual_state_global<void (__cdecl*)(wchar_t const *,wchar_t const *,wchar_t const *,unsigned int,unsigned __int64)>
+00000001`800481d0 htsvsp!__vcrt_flsindex = 0xffffffff
+00000001`80048d98 htsvsp!__avx10_version = 0
+00000001`800497b8 htsvsp!__piob = <Memory access error>
+00000001`80031470 htsvsp!__xp_z = <function> *[1]
+00000001`80031470 htsvsp!__xp_z = <function> *[]
+00000001`80048c18 htsvsp!WdfStructures = 0x00000000`00000000
+00000001`80049298 htsvsp!_wcmdln = <Memory access error>
+00000001`800497ec htsvsp!__acrt_lconv_static_W_null = wchar_t [1] "--- memory read error at address 0x00000001`800497ec ---"
+00000001`800416d0 htsvsp!__rtc_tzz = <function> *[1]
+00000001`80049770 htsvsp!_nhandle = <Memory access error>
+00000001`80040c20 htsvsp!_load_config_used = struct _RS5_IMAGE_LOAD_CONFIG_DIRECTORY64
+00000001`80031428 htsvsp!__acrt_stdio_initializer = 0x00000001`8002a568
+00000001`800497c0 htsvsp!__acrt_stdout_buffer = <Memory access error>
+00000001`800488a8 htsvsp!__acrt_wide_c_locale_string = wchar_t [] "C"
+00000001`800488a8 htsvsp!__acrt_wide_c_locale_string = wchar_t [2] "C"
+00000001`80048c38 htsvsp!WdfClientVersionHigherThanFramework = 0x00 ''
+00000001`8004d000 htsvsp!function_pointers = void *[32]
+00000001`80048e80 htsvsp!thread_local_exit_callback_func = <Memory access error>
+00000001`8003a710 htsvsp!__acrt_signal_action_fpe_count = 9
+00000001`80048140 htsvsp!__scrt_native_dllmain_reason = 0xffffffff
+00000001`80039f30 htsvsp!tokenTable = struct StringLiteral [17]
+00000001`80031400 htsvsp!__guard_memcpy_fptr = 0x00000001`8002e5c0
+00000001`80031400 htsvsp!__guard_memcpy_fptr = 0x00000001`8002e5c0
+00000001`80048fb0 htsvsp!__dcrt_initial_narrow_environment = <Memory access error>
+00000001`80049290 htsvsp!_acmdln = <Memory access error>
+00000001`80048da0 htsvsp!__processor_features_0_63 = 0
+00000001`80049780 htsvsp!ctrlc_action = class __crt_state_management::dual_state_global<void (__cdecl*)(int)>
+00000001`800497c8 htsvsp!__acrt_stderr_buffer = <Memory access error>
+00000001`80048650 htsvsp!__rgcode_page_info = struct code_page_info [5]
+00000001`8003a040 htsvsp!nameTable = struct StringLiteral [83]
+00000001`80048c20 htsvsp!WdfLdrDbgPrintOn = 0
+00000001`800313f8 htsvsp!__castguard_check_failure_os_handled_fptr = 0x00000000`00000000
+00000001`80048180 htsvsp!__security_cookie = union <unnamed-tag>
+00000001`80048180 htsvsp!__security_cookie = 0x00002b99`2ddfa232
+00000001`80048e78 htsvsp!c_termination_complete = <Memory access error>
+00000001`8003a620 htsvsp!PrefixName = struct StringLiteral [2]
+00000001`80031440 htsvsp!__xl_a = 0x00000000`00000000
+00000001`80048b60 htsvsp!__dcrt_lowio_console_output_handle = 0xffffffff`fffffffe
+00000001`80048148 htsvsp!__isa_available = 0n1
+00000001`80048150 htsvsp!__memset_fast_string_threshold = 0n524288
+00000001`80048d94 htsvsp!__favor = 0n0
+00000001`80049778 htsvsp!__acrt_new_handler = class __crt_state_management::dual_state_global<int (__cdecl*)(unsigned __int64)>
+00000001`8003a640 htsvsp!__acrt_exception_action_table = struct __crt_signal_action_t []
+00000001`8003a640 htsvsp!__acrt_exception_action_table = struct __crt_signal_action_t [12]
+00000001`80031480 htsvsp!__xt_z = <function> *[1]
+00000001`80031480 htsvsp!__xt_z = <function> *[]
+00000001`8003a708 htsvsp!__acrt_signal_action_first_fpe_index = 3
+00000001`80048c08 htsvsp!__KMDF_CLASS_BIND_LAST_BOUND = 0x00000001`80048bf0
+00000001`8003aa48 htsvsp!_mb_locale_names = wchar_t *[4]
+00000001`80031430 htsvsp!__acrt_tran_fma3_initializer = 0x00000001`8002e0b0
+00000001`80049370 htsvsp!__pioinfo = struct __crt_lowio_handle_data *[128]
+00000001`8003f270 htsvsp!__real_1_over_512 = 0x3f600000`00000000
+00000001`80031468 htsvsp!__acrt_stdio_terminator = 0x00000001`8002a6a0
+00000001`8003b1b0 htsvsp!__lc_time_c = struct __crt_lc_time_data
+00000001`80048d70 htsvsp!__type_info_root_node = struct __type_info_node
+00000001`800497f8 htsvsp!__use_fma3_lib = <Memory access error>
+00000001`80039818 htsvsp!std::exception::`vftable' = <function> *[3]
+00000001`80031420 htsvsp!__acrt_multibyte_initializer = 0x00000001`8002c280
+00000001`800497e0 htsvsp!__acrt_locale_changed_data = <Memory access error>
+00000001`80048bf0 htsvsp!__KMDF_CLASS_BIND_START = struct _MARKER_TYPE
+00000001`80025e04 htsvsp!parse_command_line<char> (char *, char **, char *, unsigned int64 *, unsigned int64 *)
+00000001`80029290 htsvsp!__acrt_MultiByteToWideChar (unsigned int, unsigned long, char *, int, wchar_t *, int)
+00000001`8002d6f4 htsvsp!__crt_mbstring::return_illegal_sequence (struct _Mbstatet *, class __crt_cached_ptd_host *)
+00000001`800309ed htsvsp!`__crt_seh_guarded_call<void>::operator()<<lambda_842d9ff0dc9ef11c61343bbaebe7f885>,<lambda_c5860995281e5c4ce005b3de8f5874ee> &,<lambda_d90129c13df834fdcbf8d2b88dafcf2d> >'::`1'::fin$0 (struct __crt_seh_guarded_call<void> *, class __acrt_lock_stream_and_call::__l2::<lambda_d90129c13df834fdcbf8d2b88dafcf2d> *)
+00000001`80021a70 htsvsp!core::fmt::impl$22::fmt (void)
+00000001`8002c2f0 htsvsp!_realloc_base (void *, unsigned int64)
+00000001`80029a70 htsvsp!__acrt_initialize_heap (void)
+00000001`8002b7f0 htsvsp!strncpy_s (char *, unsigned int64, char *, unsigned int64)
+00000001`80015430 htsvsp!std::path::impl$20::next (void)
+00000001`800215e0 htsvsp!core::fmt::num::impl$18::fmt (void)
+00000001`80027040 htsvsp!__acrt_freeptd (void)
+00000001`8002e3a0 htsvsp!_FindPESection (unsigned char *, unsigned int64)
+00000001`80029830 htsvsp!__acrt_FlsGetValue2 (unsigned long)
+00000001`80015210 htsvsp!std::panicking::panic_handler::impl$1::get (void)
+00000001`80014670 htsvsp!std::panicking::panic_handler::impl$3::get (void)
+00000001`800207f0 htsvsp!core::io::error::impl$4::fmt (void)
+00000001`80029828 htsvsp!__acrt_FlsGetValue (unsigned long)
+00000001`80030929 htsvsp!`__crt_seh_guarded_call<void>::operator()<<lambda_d80eeec6fff315bfe5c115232f3240e3>,<lambda_6e4b09c48022b2350581041d5f6b0c4c> &,<lambda_2358e3775559c9db80273638284d5e45> >'::`1'::fin$0 (struct __crt_seh_guarded_call<void> *, class __acrt_lock_and_call::__l2::<lambda_2358e3775559c9db80273638284d5e45> *)
+00000001`80025fc8 htsvsp!__acrt_allocate_buffer_for_argv (unsigned int64, unsigned int64, unsigned int64)
+00000001`80010314 htsvsp!std::panicking::panic_with_hook (void)
+00000001`8002b0ac htsvsp!__acrt_locale_free_lc_time_if_unreferenced (struct __crt_lc_time_data *)
+00000001`8002638c htsvsp!uninitialize_environment_internal<wchar_t> (wchar_t ***)
+00000001`8002f600 htsvsp!std::sys::sync::mutex::futex::Mutex::lock_contended (void)
+00000001`80020ad0 htsvsp!core::io::error::impl$5::fmt (void)
+00000001`800239b0 htsvsp!__vcrt_getptd (void)
+00000001`8002bc60 htsvsp!_mbsdec_l (unsigned char *, unsigned char *, struct __crt_locale_pointers *)
+00000001`8000dc10 htsvsp!std::alloc::__default_lib_allocator::__rdl_realloc (void)
+00000001`8002a780 htsvsp!__acrt_update_locale_info (struct __acrt_ptd *, struct __crt_locale_data **)
+00000001`80016870 htsvsp!core::io::write::Write::write_fmt<std::sys::stdio::windows::Stderr> (void)
+00000001`8000edf0 htsvsp!std::path::Components::as_path (void)
+00000001`8002cd58 htsvsp!write_requires_double_translation_nolock (int, class __crt_cached_ptd_host *)
+00000001`80024a10 htsvsp!__InternalCxxFrameHandler<__FrameHandler3> (struct EHExceptionRecord *, unsigned int64 *, struct _CONTEXT *, struct _xDISPATCHER_CONTEXT *, struct _s_FuncInfo *, int, unsigned int64 *, unsigned char)
+00000001`8002d588 htsvsp!_fcloseall (void)
+00000001`8000d050 htsvsp!std::panicking::catch_unwind::do_catch<core::panic::unwind_safe::AssertUnwindSafe<std::thread::lifecycle::spawn_unchecked::closure$1::closure_env$0<std::sys::process::windows::child_pipe::spawn_pipe_relay::closure_env$0,tuple$<> > >,tuple$<> > (void)
+00000001`80029ac0 htsvsp!__acrt_getheap (void)
+00000001`80010290 htsvsp!std::panicking::payload_as_str (void)
+00000001`80015090 htsvsp!std::panic::impl$1::fmt (void)
+00000001`8002ae50 htsvsp!__acrt_uninitialize_locale (void)
+00000001`80030660 htsvsp!`dllmain_crt_process_detach'::`1'::fin$0 (void)
+00000001`80029254 htsvsp!_ismbblead (unsigned int)
+00000001`80024c40 htsvsp!__InternalCxxFrameHandlerWrapper<__FrameHandler3> (struct EHExceptionRecord *, unsigned int64 *, struct _CONTEXT *, struct _xDISPATCHER_CONTEXT *, struct _s_FuncInfo *, int, unsigned int64 *, unsigned char)
+00000001`8000c610 htsvsp!core::ptr::drop_glue<alloc::boxed::Box<dyn$<core::ops::function::Fn<tuple$<ref$<std::panic::PanicHookInfo> >,assoc$<Output,tuple$<> > >,core::marker::Send,core::marker::Sync>,alloc::alloc::Global> > (void)
+00000001`80023b60 htsvsp!__vcrt_initialize_ptd (void)
+00000001`8000c5d0 htsvsp!core::ptr::drop_glue<alloc::sync::Weak<std::thread::thread::Inner,ref$<std::alloc::System> > > (void)
+00000001`80020200 htsvsp!core::io::error::impl$0::fmt (void)
+00000001`80026030 htsvsp!_configure_narrow_argv (_crt_argv_mode)
+00000001`800236f0 htsvsp!__vcrt_thread_attach (void)
+00000001`8000cf60 htsvsp!std::sys::backtrace::__rust_end_short_backtrace<std::alloc::rust_oom::closure_env$0,never$> (void)
+00000001`80027290 htsvsp!__acrt_lock (__acrt_lock_id)
+00000001`8000d7e5 htsvsp!std::panicking::default_hook::closure$0 (void)
+00000001`8002ff20 htsvsp!std::sys::pal::windows::time::perf_counter::frequency_init (void)
+00000001`80023370 htsvsp!__CxxFrameHandler3 (struct EHExceptionRecord *, unsigned int64, struct _CONTEXT *, struct _xDISPATCHER_CONTEXT *)
+00000001`80022d40 htsvsp!__FrameHandler3::ExecutionInCatch (struct _xDISPATCHER_CONTEXT *, struct _s_FuncInfo *)
+00000001`80023d10 htsvsp!__FrameHandler3::StateFromControlPc (struct _s_FuncInfo *, struct _xDISPATCHER_CONTEXT *)
+00000001`80030a3f htsvsp!__acrt_update_thread_locale_data$fin$0 (void)
+00000001`80023330 htsvsp!_SetImageBase (unsigned int64)
+00000001`8002e560 htsvsp!_guard_dispatch_icall_nop (void)
+00000001`8002a48c htsvsp!_fflush_nolock (struct _iobuf *)
+00000001`80013370 htsvsp!core::io::write::Write::is_write_vectored<std::sys::stdio::windows::Stderr> (void)
+00000001`8000d0d0 htsvsp!std::sync::once::impl$2::call_once_force::closure$0<std::sync::once_lock::impl$0::initialize::closure_env$0<u64,std::sync::once_lock::impl$0::get_or_init::closure_env$0<u64,std::sync::once_lock::impl$0::try_insert::closure_env$0<u64> >,never$> > (void)
+00000001`8002b800 htsvsp!fallbackMethod (char *, char *)
+00000001`8000d0d0 htsvsp!core::ops::function::FnOnce::call_once<std::sync::once::impl$2::call_once_force::closure_env$0<std::sync::once_lock::impl$0::initialize::closure_env$0<u64,std::sync::once_lock::impl$0::get_or_init::closure_env$0<u64,std::sync::once_lock::impl$0::try_insert::closure_env$0<u64> >,never$> >,tuple$<ref$<std::sync::once::OnceState> > > (void)
+00000001`80027334 htsvsp!__acrt_get_process_end_policy (void)
+00000001`800100ed htsvsp!std::panicking::default_hook (void)
+00000001`8000e360 htsvsp!std::path::Path::is_absolute (void)
+00000001`80020e40 htsvsp!core::fmt::num::impl$10::fmt (void)
+00000001`80014560 htsvsp!std::panicking::panic_handler::impl$2::fmt (void)
+00000001`80022890 htsvsp!__scrt_uninitialize_type_info (void)
+00000001`800149d0 htsvsp!std::panicking::panic_handler::impl$4::fmt (void)
+00000001`80025690 htsvsp!strnlen (char *, unsigned int64)
+00000001`80030a72 htsvsp!_write_internal$fin$0 (int)
+00000001`8001fd50 htsvsp!core::unicode::unicode_data::white_space::lookup (void)
+00000001`8000c3f0 htsvsp!core::ptr::drop_glue<alloc::vec::Vec<alloc::boxed::Box<dyn$<core::ops::function::FnOnce<tuple$<>,assoc$<Output,tuple$<> > >,core::marker::Send>,alloc::alloc::Global>,alloc::alloc::Global> > (void)
+00000001`80025dfc htsvsp!_is_c_termination_complete (void)
+00000001`80014d40 htsvsp!alloc::io::impls::impl$9::write<alloc::alloc::Global> (void)
+00000001`80022910 htsvsp!_RTC_Initialize (void)
+00000001`80020330 htsvsp!core::fmt::builders::impl$2::write_str (void)
+00000001`80023880 htsvsp!__AdjustPointer (void *, struct PMD *)
+00000001`8001ffc0 htsvsp!core::unicode::unicode_data::default_ignorable_code_point::lookup_slow (void)
+00000001`800253d0 htsvsp!_NLG_Notify (void)
+00000001`80023710 htsvsp!__vcrt_thread_detach (void)
+00000001`80012cc0 htsvsp!std::sys::thread_local::guard::windows::free_fls_key_at_exit (void)
+00000001`8002b1b4 htsvsp!__acrt_update_thread_locale_data (void)
+00000001`800166f0 htsvsp!core::io::write::Write::write_all<std::sys::stdio::windows::Stderr> (void)
+00000001`80016390 htsvsp!core::fmt::Write::write_fmt<core::io::write::default_write_fmt::Adapter<std::sys::stdio::windows::Stderr> > (void)
+00000001`80010a30 htsvsp!std::sys::backtrace::output_filename (void)
+00000001`80026370 htsvsp!uninitialize_environment_internal<char> (char ***)
+00000001`8000fe4f htsvsp!std::alloc::default_alloc_error_hook (void)
+00000001`80029a60 htsvsp!_get_heap_handle (void)
+00000001`8002a2b8 htsvsp!__crt_seh_guarded_call<void>::operator()<<lambda_886d6c58226a84441f68b9f2b8217b83>,<lambda_ab61a845afdef5b7c387490eaf3616ee> &,<lambda_f7f22ab5edc0698d5f6905b0d3f44752> > (class __acrt_lock_and_call::__l2::<lambda_886d6c58226a84441f68b9f2b8217b83> *, class common_flush_all::__l2::<lambda_ab61a845afdef5b7c387490eaf3616ee> *, class __acrt_lock_and_call::__l2::<lambda_f7f22ab5edc0698d5f6905b0d3f44752> *)
+00000001`8003067a htsvsp!`dllmain_crt_process_detach'::`1'::fin$1 (void)
+00000001`80014bd0 htsvsp!alloc::io::impls::impl$9::write_all_vectored<alloc::alloc::Global> (void)
+00000001`8002d648 htsvsp!__acrt_stdio_free_buffer_nolock (struct _iobuf *)
+00000001`800147e0 htsvsp!core::fmt::impl$80::fmt<core::num::error::IntErrorKind> (void)
+00000001`80026828 htsvsp!uninitialize_environment (bool)
+00000001`8000cf10 htsvsp!core::ptr::drop_glue<std::sys::thread_local::abort_on_dtor_unwind::DtorUnwindGuard> (void)
+00000001`80025000 htsvsp!__FrameHandler3::FrameUnwindToState (unsigned int64 *, struct _xDISPATCHER_CONTEXT *, struct _s_FuncInfo *, int)
+00000001`80022c60 htsvsp!__scrt_is_ucrt_dll_in_use (void)
+00000001`80016950 htsvsp!panic_unwind::__rust_panic_cleanup (void)
+00000001`800236c0 htsvsp!__vcrt_initialize (void)
+00000001`8001e320 htsvsp!core::fmt::Formatter::pad (void)
+00000001`80027248 htsvsp!__acrt_initialize_locks (void)
+00000001`80021570 htsvsp!core::fmt::num::impl$16::fmt (void)
+00000001`80029818 htsvsp!__acrt_FlsAlloc (<function> *)
+00000001`80030929 htsvsp!`__crt_seh_guarded_call<void>::operator()<<lambda_efdfa57d1f175319df784efa44bb7b81>,<lambda_5f0a4c1567f8adc6734073e5d1e1b35c> &,<lambda_2e8a7d3640ea6ccb4c2413664c2db6fd> >'::`1'::fin$0 (struct __crt_seh_guarded_call<void> *, class __acrt_lock_and_call::__l2::<lambda_2e8a7d3640ea6ccb4c2413664c2db6fd> *)
+00000001`80020d40 htsvsp!core::fmt::impl$10::fmt (void)
+00000001`800219b0 htsvsp!core::fmt::impl$20::fmt (void)
+00000001`8002a820 htsvsp!__acrt_update_multibyte_info_explicit (struct __acrt_ptd *, struct __crt_multibyte_data **, unsigned int64)
+00000001`8002f3f1 htsvsp!std::sync::once_lock::OnceLock::initialize<u64,std::sync::once_lock::impl$0::get_or_init::closure_env$0<u64,std::sync::once_lock::impl$0::try_insert::closure_env$0<u64> >,never$> (void)
+00000001`8002693c htsvsp!__acrt_thread_attach (void)
+00000001`80020bb0 htsvsp!core::fmt::num::imp::impl$5::fmt (void)
+00000001`800271dc htsvsp!__acrt_initialize_ptd (void)
+00000001`80026cd8 htsvsp!__crt_seh_guarded_call<void>::operator()<<lambda_f2e299630e499de9f9a165e60fcd3db5>,<lambda_2ae9d31cdba2644fcbeaf08da7c24588> &,<lambda_40d01ff24d0e7b3814fdbdcee8eab3c7> > (class __acrt_lock_and_call::__l2::<lambda_f2e299630e499de9f9a165e60fcd3db5> *, class destroy_ptd::__l2::<lambda_2ae9d31cdba2644fcbeaf08da7c24588> *, class __acrt_lock_and_call::__l2::<lambda_40d01ff24d0e7b3814fdbdcee8eab3c7> *)
+00000001`80023df0 htsvsp!BuildCatchObjectHelperInternal<__FrameHandler3> (struct EHExceptionRecord *, void *, struct _s_HandlerType *, struct _s_CatchableType *)
+00000001`800309a0 htsvsp!_query_new_handler$fin$0 (void)
+00000001`80024d20 htsvsp!std::exception::`scalar deleting destructor' (void)
+00000001`800202c0 htsvsp!core::fmt::builders::impl$2::write_char (void)
+00000001`800144b0 htsvsp!core::io::write::default_write_fmt::impl$0::write_str<std::sys::stdio::windows::Stderr> (void)
+00000001`80029ac8 htsvsp!initialize_inherited_file_handles_nolock (void)
+00000001`8000f130 htsvsp!std::backtrace_rs::print::BacktraceFrameFmt::print_raw_with_column (void)
+00000001`8000cca0 htsvsp!core::ptr::drop_glue<core::io::error::Error> (void)
+00000001`8000db70 htsvsp!std::alloc::__default_lib_allocator::__rdl_alloc (void)
+00000001`8002d688 htsvsp!_isatty (int)
+00000001`80014bc0 htsvsp!uninitialize_global_state_isolation (bool)
+00000001`8002d70c htsvsp!__acrt_locale_free_monetary (struct lconv *)
+00000001`80027090 htsvsp!__acrt_getptd (void)
+00000001`80020210 htsvsp!core::fmt::num::imp::impl$0::fmt (void)
+00000001`80029ea0 htsvsp!_set_new_handler (<function> *)
+00000001`80029f00 htsvsp!_set_new_handler (int)
+00000001`8001d8e0 htsvsp!core::fmt::Formatter::debug_list (void)
+00000001`8002ce04 htsvsp!write_text_ansi_nolock (int, char *, unsigned int)
+00000001`8002dfc4 htsvsp!_close_nolock_internal (int, class __crt_cached_ptd_host *)
+00000001`8002f6c0 htsvsp!std::sys::sync::rwlock::futex::RwLock::read_contended (void)
+00000001`8002983c htsvsp!__acrt_FlsSetValue (unsigned long, void *)
+00000001`80014330 htsvsp!core::io::write::default_write_fmt::impl$0::write_str<core::io::cursor::Cursor<ref_mut$<slice2$<u8> > > > (void)
+00000001`8002da00 htsvsp!__ascii_wcsnicmp (wchar_t *, wchar_t *, unsigned int64)
+00000001`80029e10 htsvsp!_callnewh (unsigned int64)
+00000001`800148d0 htsvsp!core::fmt::impl$80::fmt<dyn$<core::fmt::Debug> > (void)
+00000001`80029d54 htsvsp!__acrt_execute_initializers (struct __acrt_initializer *, struct __acrt_initializer *)
+00000001`8002a560 htsvsp!_flushall (void)
+00000001`80010c50 htsvsp!std::thread::spawnhook::run_spawn_hooks (void)
+00000001`80026878 htsvsp!uninitialize_vcruntime (bool)
+00000001`8002e5c0 htsvsp!memcpy (void)
+00000001`800148d0 htsvsp!core::fmt::impl$83::fmt<dyn$<alloc::panicking::PanicPayload> > (void)
+00000001`8000f960 htsvsp!alloc::sync::Arc::drop_slow<std::thread::scoped::ScopeData,alloc::alloc::Global> (void)
+00000001`80025450 htsvsp!__vcrt_initialize_locks (void)
+00000001`8002f5d0 htsvsp!std::thread::scoped::ScopeData::overflow (void)
+00000001`8002e470 htsvsp!__GSHandlerCheck_EH (struct _EXCEPTION_RECORD *, void *, struct _CONTEXT *, struct _DISPATCHER_CONTEXT *)
+00000001`800219d0 htsvsp!core::fmt::impl$21::fmt (void)
+00000001`8002fe00 htsvsp!alloc::raw_vec::RawVecInner::finish_grow<alloc::alloc::Global> (void)
+00000001`800300d0 htsvsp!alloc::raw_vec::RawVecInner::finish_grow<alloc::alloc::Global> (void)
+00000001`8002c4f8 htsvsp!__acrt_lowio_destroy_handle_array (struct __crt_lowio_handle_data *)
+00000001`80026928 htsvsp!__acrt_initialize (void)
+00000001`80029a1c htsvsp!__acrt_uninitialize_winapi_thunks (bool)
+00000001`8000c590 htsvsp!core::ptr::drop_glue<alloc::string::String> (void)
+00000001`8000c590 htsvsp!core::ptr::drop_glue<alloc::string::String> (void)
+00000001`80025970 htsvsp!_initterm (<function> **, <function> **)
+00000001`80030a08 htsvsp!`__crt_seh_guarded_call<void>::operator()<<lambda_886d6c58226a84441f68b9f2b8217b83>,<lambda_ab61a845afdef5b7c387490eaf3616ee> &,<lambda_f7f22ab5edc0698d5f6905b0d3f44752> >'::`1'::fin$0 (struct __crt_seh_guarded_call<void> *, class __acrt_lock_and_call::__l2::<lambda_f7f22ab5edc0698d5f6905b0d3f44752> *)
+00000001`80014680 htsvsp!std::panicking::panic_handler::impl$3::as_str (void)
+00000001`800200a0 htsvsp!core::unicode::unicode_data::cf::lookup_slow (void)
+00000001`8002bcf4 htsvsp!__acrt_GetStringTypeA (struct __crt_locale_pointers *, unsigned long, char *, int, unsigned short *, int, int)
+00000001`8001edf0 htsvsp!core::fmt::write (void)
+00000001`80011020 htsvsp!std::panicking::panic_count::increase (void)
+00000001`80025df0 htsvsp!_exit (int)
+00000001`80016110 htsvsp!core::fmt::Write::write_fmt<core::io::write::default_write_fmt::Adapter<core::io::cursor::Cursor<ref_mut$<slice2$<u8> > > > > (void)
+00000001`80026fd8 htsvsp!replace_current_thread_locale_nolock (struct __acrt_ptd *, struct __crt_locale_data *)
+00000001`8000d130 htsvsp!std::thread::current::with_current_name::closure$0<std::panicking::default_hook::closure$0::closure_env$0,tuple$<> > (void)
+00000001`80021b90 htsvsp!core::fmt::num::impl$33::fmt (void)
+00000001`800263f4 htsvsp!__crt_seh_guarded_call<int>::operator()<<lambda_638799b9deba96c50f710eeac98168cd>,<lambda_22ebabd17bc4fa466a2aca6d8deb888d> &,<lambda_a6f7d7db0129f75315ebf26d50c089f1> > (class __acrt_lock_and_call::__l2::<lambda_638799b9deba96c50f710eeac98168cd> *, class _register_onexit_function::__l2::<lambda_22ebabd17bc4fa466a2aca6d8deb888d> *, class __acrt_lock_and_call::__l2::<lambda_a6f7d7db0129f75315ebf26d50c089f1> *)
+00000001`800234b0 htsvsp!__C_specific_handler (struct _EXCEPTION_RECORD *, void *, struct _CONTEXT *, struct _DISPATCHER_CONTEXT *)
+00000001`80023c00 htsvsp!__FrameHandler3::GetCurrentState (unsigned int64 *, struct _xDISPATCHER_CONTEXT *, struct _s_FuncInfo *)
+00000001`8002b670 htsvsp!common_tcsncpy_s<char> (char *, unsigned int64, char *, unsigned int64)
+00000001`80021b90 htsvsp!core::fmt::num::impl$32::fmt (void)
+00000001`80029f0c htsvsp!__crt_seh_guarded_call<void (__cdecl*)(int)>::operator()<<lambda_450d765d439847d4c735a33c368b5fc0>,<lambda_44731a7d0e6d81c3e6aa82d741081786> &,<lambda_601a2a7da3b7a96e9554ac7215c4b07c> > (class __acrt_lock_and_call::__l2::<lambda_450d765d439847d4c735a33c368b5fc0> *, class __acrt_get_sigabrt_handler::__l2::<lambda_44731a7d0e6d81c3e6aa82d741081786> *, class __acrt_lock_and_call::__l2::<lambda_601a2a7da3b7a96e9554ac7215c4b07c> *)
+00000001`80026950 htsvsp!__acrt_thread_detach (void)
+00000001`800240b0 htsvsp!FindHandler<__FrameHandler3> (struct EHExceptionRecord *, unsigned int64 *, struct _CONTEXT *, struct _xDISPATCHER_CONTEXT *, struct _s_FuncInfo *, unsigned char, int, unsigned int64 *)
+00000001`8002b290 htsvsp!_query_new_mode (void)
+00000001`800151d0 htsvsp!std::thread::local::impl$1::fmt (void)
+00000001`8002fd90 htsvsp!alloc::raw_vec::RawVecInner::grow_amortized<std::alloc::System> (void)
+00000001`80027ad0 htsvsp!__acrt_convert_wcs_mbs_cp<wchar_t,char,<lambda_d8593a27d1aa8c02be35c86a17d324c4>,__crt_win32_buffer_internal_dynamic_resizing> (wchar_t *, class __crt_win32_buffer<char,__crt_win32_buffer_internal_dynamic_resizing> *, class __acrt_wcs_to_mbs_cp::__l2::<lambda_d8593a27d1aa8c02be35c86a17d324c4> *, unsigned int)
+00000001`80022010 htsvsp!dllmain_crt_dispatch (struct HINSTANCE__ *, unsigned long, void *)
+00000001`80022730 htsvsp!__scrt_uninitialize_crt (bool, bool)
+00000001`8001cda0 htsvsp!alloc::fmt::format::format_inner (void)
+00000001`80026a30 htsvsp!malloc (unsigned int64)
+00000001`80026b10 htsvsp!calloc (unsigned int64, unsigned int64)
+00000001`80013550 htsvsp!std::sys::pal::windows::c::SetThreadDescription::load (void)
+00000001`8001d8a0 htsvsp!core::fmt::builders::DebugList::finish (void)
+00000001`80030929 htsvsp!`__crt_seh_guarded_call<void>::operator()<<lambda_2d41944a1d46af3157314b8a01080d33>,<lambda_8f455de75cd7d7f24b4096f044d8b9e6> &,<lambda_aa500f224e6afead328df44964fe2772> >'::`1'::fin$0 (struct __crt_seh_guarded_call<void> *, class __acrt_lock_and_call::__l2::<lambda_aa500f224e6afead328df44964fe2772> *)
+00000001`80023930 htsvsp!__vcrt_freefls (void *)
+00000001`8002e190 htsvsp!__GSHandlerCheckCommon (void *, struct _DISPATCHER_CONTEXT *, struct _GS_HANDLER_DATA *)
+00000001`80022640 htsvsp!__scrt_is_nonwritable_in_current_image (void *)
+00000001`800309b6 htsvsp!_set_new_handler$fin$0 (void)
+00000001`80029cd4 htsvsp!__acrt_initialize_lowio (void)
+00000001`80025de0 htsvsp!_cexit (void)
+00000001`8000cc80 htsvsp!core::ptr::drop_glue<std::sys::backtrace::_print_fmt::closure_env$0> (void)
+00000001`8002e580 htsvsp!_guard_xfg_dispatch_icall_nop (void)
+00000001`80022600 htsvsp!__scrt_initialize_crt (__scrt_module_type)
+00000001`800255b0 htsvsp!__std_exception_copy (struct __std_exception_data *, struct __std_exception_data *)
+00000001`8002a7ec htsvsp!__acrt_update_multibyte_info (struct __acrt_ptd *, struct __crt_multibyte_data **)
+00000001`80026960 htsvsp!__acrt_uninitialize (bool)
+00000001`800269a8 htsvsp!terminate (void)
+00000001`80023840 htsvsp!_IsExceptionObjectToBeDestroyed (void *)
+00000001`80029510 htsvsp!_recalloc_base (void *, unsigned int64, unsigned int64)
+00000001`800253f0 htsvsp!__NLG_Dispatch2 (void)
+00000001`8000ca20 htsvsp!core::ptr::drop_glue<alloc::vec::into_iter::IntoIter<alloc::boxed::Box<dyn$<core::ops::function::FnOnce<tuple$<>,assoc$<Output,tuple$<> > >,core::marker::Send>,alloc::alloc::Global>,alloc::alloc::Global> > (void)
+00000001`8002a70c htsvsp!_unlock_file (struct _iobuf *)
+00000001`8001f390 htsvsp!core::str::count::do_count_chars (void)
+00000001`80022220 htsvsp!dllmain_dispatch (struct HINSTANCE__ *, unsigned long, void *)
+00000001`800279cc htsvsp!__acrt_convert_wcs_mbs_cp<char,wchar_t,<lambda_7c9dea7b4ca7285d2cdb541a38da6275>,__crt_win32_buffer_internal_dynamic_resizing> (char *, class __crt_win32_buffer<wchar_t,__crt_win32_buffer_internal_dynamic_resizing> *, class __acrt_mbs_to_wcs_cp::__l2::<lambda_7c9dea7b4ca7285d2cdb541a38da6275> *, unsigned int)
+00000001`80011a90 htsvsp!std::sys::env::windows::getenv (void)
+00000001`8001e790 htsvsp!core::str::pattern::StrSearcher::new (void)
+00000001`80014bc0 htsvsp!__acrt_uninitialize_command_line (bool)
+00000001`80014f50 htsvsp!alloc::string::impl$63::write_char (void)
+00000001`8001cfa0 htsvsp!alloc::string::impl$63::write_char (void)
+00000001`80025d70 htsvsp!try_cor_exit_process (unsigned int)
+00000001`80025370 htsvsp!_CallMemberFunction2 (void *, void *, void *, int)
+00000001`80026b20 htsvsp!__crt_cached_ptd_host::get_raw_ptd (void)
+00000001`80021450 htsvsp!core::io::error::impl$15::drop (void)
+00000001`8002dd84 htsvsp!__dcrt_terminate_console_output (void)
+00000001`800146f0 htsvsp!core::fmt::impl$80::fmt<enum2$<core::option::Option<u8> > > (void)
+00000001`80028698 htsvsp!__crt_seh_guarded_call<void>::operator()<<lambda_efdfa57d1f175319df784efa44bb7b81>,<lambda_5f0a4c1567f8adc6734073e5d1e1b35c> &,<lambda_2e8a7d3640ea6ccb4c2413664c2db6fd> > (class __acrt_lock_and_call::__l2::<lambda_efdfa57d1f175319df784efa44bb7b81> *, class setmbcp_internal::__l2::<lambda_5f0a4c1567f8adc6734073e5d1e1b35c> *, class __acrt_lock_and_call::__l2::<lambda_2e8a7d3640ea6ccb4c2413664c2db6fd> *)
+00000001`8001feb0 htsvsp!core::unicode::unicode_data::grapheme_extend::lookup_slow (void)
+00000001`8002fc50 htsvsp!alloc::raw_vec::RawVec::grow_one<tuple$<ptr_mut$<u8>,void (*)(ptr_mut$<u8>)>,std::alloc::System> (void)
+00000001`800152c0 htsvsp!std::panicking::panic_handler::impl$1::take_box (void)
+00000001`80014690 htsvsp!std::panicking::panic_handler::impl$3::take_box (void)
+00000001`8002ae44 htsvsp!__acrt_set_locale_changed (void)
+00000001`8001d290 htsvsp!core::char::methods::impl$0::is_assigned (void)
+00000001`800225a0 htsvsp!__scrt_dllmain_uninitialize_c (void)
+00000001`8002dc94 htsvsp!fclose (struct _iobuf *)
+00000001`8000c3b0 htsvsp!core::ptr::drop_glue<enum2$<core::result::Result<tuple$<>,core::io::error::Error> > > (void)
+00000001`80025d40 htsvsp!exit_or_terminate_process (unsigned int, bool)
+00000001`80022760 htsvsp!atexit (<function> *)
+00000001`800232f0 htsvsp!_GetImageBase (void)
+00000001`80016250 htsvsp!core::fmt::Write::write_char<core::io::write::default_write_fmt::Adapter<std::sys::stdio::windows::Stderr> > (void)
+00000001`80010560 htsvsp!std::panicking::set_hook (void)
+00000001`80024c50 htsvsp!std::bad_exception::bad_exception (class std::bad_exception *)
+00000001`80024c90 htsvsp!std::bad_exception::bad_exception (void)
+00000001`8000da40 htsvsp!core::ops::function::FnOnce::call_once<std::sys::backtrace::_print_fmt::closure$1::closure_env$0,tuple$<ref$<std::backtrace_rs::symbolize::Symbol> > > (void)
+00000001`80026c50 htsvsp!__crt_seh_guarded_call<void>::operator()<<lambda_2d41944a1d46af3157314b8a01080d33>,<lambda_8f455de75cd7d7f24b4096f044d8b9e6> &,<lambda_aa500f224e6afead328df44964fe2772> > (class __acrt_lock_and_call::__l2::<lambda_2d41944a1d46af3157314b8a01080d33> *, class destroy_ptd::__l2::<lambda_8f455de75cd7d7f24b4096f044d8b9e6> *, class __acrt_lock_and_call::__l2::<lambda_aa500f224e6afead328df44964fe2772> *)
+00000001`80026f20 htsvsp!internal_get_ptd_head_slow (void)
+00000001`80014bc0 htsvsp!uninitialize_c (bool)
+00000001`800278e0 htsvsp!_calloc_base (unsigned int64, unsigned int64)
+00000001`80013e80 htsvsp!std::sys::backtrace::impl$0::print::impl$0::fmt (void)
+00000001`8001fa50 htsvsp!core::str::converts::from_utf8 (void)
+00000001`8002d818 htsvsp!__acrt_locale_free_numeric (struct lconv *)
+00000001`8000fb50 htsvsp!std::env::current_dir (void)
+00000001`80029820 htsvsp!__acrt_FlsFree (unsigned long)
+00000001`8002c700 htsvsp!_get_osfhandle (int)
+00000001`8001f990 htsvsp!core::str::count::char_count_general_case (void)
+00000001`80030230 htsvsp!core::cell::panic_already_borrowed (void)
+00000001`80023bd0 htsvsp!__vcrt_uninitialize_ptd (void)
+00000001`80010c40 htsvsp!std::thread::functions::sleep (void)
+00000001`8002cf10 htsvsp!write_text_utf16le_nolock (int, char *, unsigned int)
+00000001`800270ac htsvsp!__acrt_getptd_head (void)
+00000001`8002c2a0 htsvsp!_msize_base (void *)
+00000001`80022870 htsvsp!DllMain (struct HINSTANCE__ *, unsigned long, void *)
+00000001`80013c20 htsvsp!std::thread::spawnhook::impl$0::drop (void)
+00000001`80030210 htsvsp!core::str::slice_error_fail (void)
+00000001`80022c70 htsvsp!operator delete (void *)
+00000001`800227a0 htsvsp!operator delete (void *, unsigned int64)
+00000001`80022960 htsvsp!_RTC_Terminate (void)
+00000001`800283e4 htsvsp!__crt_win32_buffer<wchar_t,__crt_win32_buffer_internal_dynamic_resizing>::allocate (unsigned int64)
+00000001`800268c0 htsvsp!uninitialize_allocated_io_buffers (bool)
+00000001`80023ff0 htsvsp!BuildCatchObjectInternal<__FrameHandler3> (struct EHExceptionRecord *, void *, struct _s_HandlerType *, struct _s_CatchableType *)
+00000001`80021150 htsvsp!core::fmt::num::impl$54::fmt (void)
+00000001`8000c1e0 htsvsp!core::ptr::drop_glue<core::cell::UnsafeCell<enum2$<core::option::Option<enum2$<core::result::Result<tuple$<>,alloc::boxed::Box<dyn$<core::any::Any,core::marker::Send>,alloc::alloc::Global> > > > > > > (void)
+00000001`8002e160 htsvsp!`anonymous namespace'::_GsFailureOnError::_HandleError (void)
+00000001`8001e780 htsvsp!core::fmt::Formatter::write_str (void)
+00000001`8002731c htsvsp!__acrt_is_secure_process (void)
+00000001`8001c5f0 htsvsp!alloc::string::String::from_utf16 (void)
+00000001`800301a0 htsvsp!alloc::raw_vec::capacity_overflow (void)
+00000001`800169c0 htsvsp!panic_unwind::imp::throw_exception (void)
+00000001`8000c590 htsvsp!core::ptr::drop_glue<alloc::vec::Vec<u8,alloc::alloc::Global> > (void)
+00000001`800278b0 htsvsp!_errno (void)
+00000001`8002e170 htsvsp!__GSHandlerCheck (struct _EXCEPTION_RECORD *, void *, struct _CONTEXT *, struct _DISPATCHER_CONTEXT *)
+00000001`8000da20 htsvsp!std::sys::backtrace::_print_fmt::closure$0 (void)
+00000001`8001d320 htsvsp!core::char::methods::impl$0::escape_debug_ext (void)
+00000001`8002d2e4 htsvsp!_write_nolock (int, void *, unsigned int, class __crt_cached_ptd_host *)
+00000001`8000d4e0 htsvsp!std::sys::backtrace::_print_fmt::closure$1::closure$0 (void)
+00000001`8002984c htsvsp!__acrt_LCMapStringEx (wchar_t *, unsigned long, wchar_t *, int, wchar_t *, int, struct _nlsversioninfo *, void *, int64)
+00000001`80029f54 htsvsp!__acrt_get_sigabrt_handler (void)
+00000001`800263ec htsvsp!_initialize_narrow_environment (void)
+00000001`800148e0 htsvsp!std::backtrace_rs::symbolize::impl$4::fmt (void)
+00000001`8000dd30 htsvsp!std::panicking::__rust_foreign_exception (void)
+00000001`8002b0e4 htsvsp!__acrt_locale_release_lc_time_reference (struct __crt_lc_time_data *)
+00000001`80030630 htsvsp!core::io::error::os_functions::set_functions::set_functions_inner (void)
+00000001`800295b8 htsvsp!try_get_function_slow (`anonymous-namespace'::function_id, char *, `anonymous-namespace'::module_id *, `anonymous-namespace'::module_id *)
+00000001`8002a6a0 htsvsp!__acrt_uninitialize_stdio (void)
+00000001`80030840 htsvsp!`__FrameHandler3::CxxCallCatchBlock'::`1'::filt$0 (void)
+00000001`80027840 htsvsp!__acrt_errno_map_os_error (unsigned long)
+00000001`80025c5c htsvsp!common_exit (int, _crt_exit_cleanup_mode, _crt_exit_return_mode)
+00000001`80015070 htsvsp!core::fmt::num::impl$63::fmt (void)
+00000001`80021210 htsvsp!core::fmt::num::impl$63::fmt (void)
+00000001`8000dbd0 htsvsp!std::alloc::__default_lib_allocator::__rdl_dealloc (void)
+00000001`80027364 htsvsp!__crt_cached_ptd_host::get_raw_ptd_noexit (void)
+00000001`80023830 htsvsp!_CallMemberFunction0 (void *, void *)
+00000001`8002fcf0 htsvsp!alloc::raw_vec::RawVecInner::finish_grow<std::alloc::System> (void)
+00000001`80014bc0 htsvsp!initialize_environment (void)
+00000001`800273d0 htsvsp!__crt_state_management::dual_state_global<void (__cdecl*)(wchar_t const *,wchar_t const *,wchar_t const *,unsigned int,unsigned __int64)>::value (class __crt_cached_ptd_host *)
+00000001`8002632c htsvsp!free_environment<wchar_t> (wchar_t **)
+00000001`80028458 htsvsp!__acrt_convert_wcs_mbs_cp<wchar_t,char,<lambda_f788ae46380686e8b737efdd8c720d07>,__crt_win32_buffer_no_resizing> (wchar_t *, class __crt_win32_buffer<char,__crt_win32_buffer_no_resizing> *, class __acrt_wcs_to_mbs_cp::__l2::<lambda_f788ae46380686e8b737efdd8c720d07> *, unsigned int)
+00000001`80023250 htsvsp!_CreateFrameInfo (struct FrameInfo *, void *)
+00000001`80026780 htsvsp!_initialize_onexit_table (struct _onexit_table_t *)
+00000001`8002b224 htsvsp!_updatetlocinfoEx_nolock (struct __crt_locale_data **, struct __crt_locale_data *)
+00000001`8002e440 htsvsp!_ValidateImageBase (unsigned char *)
+00000001`80030510 htsvsp!core::panicking::panic (void)
+00000001`8000fa00 htsvsp!alloc::sync::Arc::drop_slow<std::thread::thread::Inner,std::alloc::System> (void)
+00000001`800169f0 htsvsp!panic_unwind::imp::exception_cleanup (void)
+00000001`80030929 htsvsp!`__crt_seh_guarded_call<void (__cdecl*)(int)>::operator()<<lambda_450d765d439847d4c735a33c368b5fc0>,<lambda_44731a7d0e6d81c3e6aa82d741081786> &,<lambda_601a2a7da3b7a96e9554ac7215c4b07c> >'::`1'::fin$0 (struct __crt_seh_guarded_call<void (__cdecl*)(int)> *, class __acrt_get_sigabrt_handler::__l2::<lambda_44731a7d0e6d81c3e6aa82d741081786> *, class __acrt_lock_and_call::__l2::<lambda_601a2a7da3b7a96e9554ac7215c4b07c> *)
+00000001`8002c1e8 htsvsp!__acrt_LCMapStringA (struct __crt_locale_pointers *, wchar_t *, unsigned long, char *, int, char *, int, int, int)
+00000001`8002da68 htsvsp!_query_app_type (void)
+00000001`8002d8b8 htsvsp!__acrt_locale_free_time (struct __crt_lc_time_data *)
+00000001`800157a0 htsvsp!core::str::pattern::impl$31::is_contained_in (void)
+00000001`80030330 htsvsp!core::panicking::panic_nounwind (void)
+00000001`80023720 htsvsp!__vcrt_uninitialize (bool)
+00000001`8002e090 htsvsp!__acrt_stdio_free_stream (class __crt_stdio_stream)
+00000001`80028854 htsvsp!getSystemCP (int)
+00000001`800299d8 htsvsp!__acrt_tls2_supported (void)
+00000001`80012590 htsvsp!std::sys::stdio::windows::write (void)
+00000001`80028de4 htsvsp!update_thread_multibyte_data_internal (struct __acrt_ptd *, struct __crt_multibyte_data **)
+00000001`80025b64 htsvsp!__crt_seh_guarded_call<void>::operator()<<lambda_d80eeec6fff315bfe5c115232f3240e3>,<lambda_6e4b09c48022b2350581041d5f6b0c4c> &,<lambda_2358e3775559c9db80273638284d5e45> > (class __acrt_lock_and_call::__l2::<lambda_d80eeec6fff315bfe5c115232f3240e3> *, class common_exit::__l2::<lambda_6e4b09c48022b2350581041d5f6b0c4c> *, class __acrt_lock_and_call::__l2::<lambda_2358e3775559c9db80273638284d5e45> *)
+00000001`800169a0 htsvsp!panic_unwind::imp::exception_copy (void)
+00000001`80022480 htsvsp!__scrt_dllmain_before_initialize_c (void)
+00000001`80027f8c htsvsp!expand_argument_wildcards<char> (char *, char *, class `anonymous-namespace'::argument_list<char> *)
+00000001`80027640 htsvsp!_invalid_parameter_internal (wchar_t *, wchar_t *, wchar_t *, unsigned int, unsigned int64, class __crt_cached_ptd_host *)
+00000001`80022350 htsvsp!_DllMainCRTStartup (struct HINSTANCE__ *, unsigned long, void *)
+00000001`80029940 htsvsp!__acrt_LocaleNameToLCID (wchar_t *, unsigned long)
+00000001`80027868 htsvsp!__acrt_errno_map_os_error_ptd (unsigned long, class __crt_cached_ptd_host *)
+00000001`8002bc58 htsvsp!_mbsdec (unsigned char *, unsigned char *)
+00000001`80025410 htsvsp!__except_validate_context_record (struct _CONTEXT *)
+00000001`80030560 htsvsp!core::slice::index::slice_index_fail (void)
+00000001`8001efb0 htsvsp!core::str::slice_error_fail_rt (void)
+00000001`800295b0 htsvsp!_recalloc (void *, unsigned int64, unsigned int64)
+00000001`800163d0 htsvsp!core::io::write::Write::write_vectored<std::sys::stdio::windows::Stderr> (void)
+00000001`800238b0 htsvsp!__FrameUnwindFilter (struct _EXCEPTION_POINTERS *)
+00000001`80025360 htsvsp!_CallMemberFunction1 (void *, void *, void *)
+00000001`8002741c htsvsp!__acrt_call_reportfault (int, unsigned long, unsigned long)
+00000001`8000dda0 htsvsp!std::time::Instant::checked_duration_since (void)
+00000001`8000c060 htsvsp!alloc::vec::Vec::extend_desugared<u16,alloc::alloc::Global,std::os::windows::ffi::EncodeWide> (void)
+00000001`8000db10 htsvsp!std::panicking::rust_panic (void)
+00000001`8000cc20 htsvsp!core::ptr::drop_glue<std::sync::nonpoison::rwlock::RwLockReadGuard<enum2$<std::panicking::Hook> > > (void)
+00000001`80027220 htsvsp!__acrt_uninitialize_ptd (bool)
+00000001`80030640 htsvsp!`dllmain_crt_process_attach'::`1'::fin$0 (void)
+00000001`80030690 htsvsp!`dllmain_dispatch'::`1'::filt$0 (struct HINSTANCE__ *, unsigned long, void *)
+00000001`800279b8 htsvsp!<lambda_a1ce4c8ae42411fd470c77163914f50e>::<lambda_invoker_cdecl> (void *, void *)
+00000001`80013370 htsvsp!std::sys::stdio::windows::impl$9::flush (void)
+00000001`8000f610 htsvsp!std::thread::spawnhook::ChildSpawnHooks::inherit_and_run (void)
+00000001`8000c610 htsvsp!core::ptr::drop_glue<alloc::boxed::Box<dyn$<core::any::Any,core::marker::Send>,alloc::alloc::Global> > (void)
+00000001`8000dd10 htsvsp!std::panicking::panic_handler (void)
+00000001`80013370 htsvsp!alloc::panicking::PanicPayload::as_str<std::panicking::begin_panic::Payload<ref$<str$> > > (void)
+00000001`8002646c htsvsp!<lambda_22ebabd17bc4fa466a2aca6d8deb888d>::operator() (void)
+00000001`80027760 htsvsp!__acrt_errno_from_os_error (unsigned long)
+00000001`8002f450 htsvsp!alloc::raw_vec::impl$7::reserve::do_reserve_and_handle<alloc::alloc::Global> (void)
+00000001`80030050 htsvsp!alloc::raw_vec::impl$7::reserve::do_reserve_and_handle<alloc::alloc::Global> (void)
+00000001`800228c0 htsvsp!__scrt_initialize_default_local_stdio_options (void)
+00000001`8000e0c0 htsvsp!std::thread::scoped::ScopeData::decrement_num_running_threads (void)
+00000001`800306d0 htsvsp!__scrt_is_nonwritable_in_current_image$filt$0 (void)
+00000001`800228f0 htsvsp!__crt_debugger_hook (int)
+00000001`8000e270 htsvsp!std::sys::thread::windows::Thread::join (void)
+00000001`8002d1b0 htsvsp!_write_internal (int, void *, unsigned int, class __crt_cached_ptd_host *)
+00000001`80022ff0 htsvsp!__FrameHandler3::GetRangeOfTrysToCheck (class __FrameHandler3::TryBlockMap *, int, struct _xDISPATCHER_CONTEXT *, struct _s_FuncInfo *, int)
+00000001`8002f0f0 htsvsp!strlen (void)
+00000001`800261b0 htsvsp!common_initialize_environment_nolock<char> (void)
+00000001`80027180 htsvsp!__acrt_getptd_noexit_explicit (class __crt_scoped_get_last_error_reset *, unsigned int64)
+00000001`80029bc8 htsvsp!initialize_stdio_handles_nolock (void)
+00000001`8001d700 htsvsp!core::fmt::builders::DebugStruct::finish (void)
+00000001`80014ef0 htsvsp!alloc::ffi::c_str::impl$61::fmt (void)
+00000001`80012d00 htsvsp!std::sys::thread_local::guard::windows::enable (void)
+00000001`800267a8 htsvsp!_register_onexit_function (struct _onexit_table_t *, <function> *)
+00000001`800308f0 htsvsp!`__FrameHandler3::FrameUnwindToState'::`1'::filt$0 (unsigned int64 *, struct _xDISPATCHER_CONTEXT *, struct _s_FuncInfo *, int)
+00000001`80026e08 htsvsp!destroy_fls (void *)
+00000001`8002b8a0 htsvsp!strpbrk (char *, char *)
+00000001`8002af0c htsvsp!__acrt_free_locale (struct __crt_locale_data *)
+00000001`80013380 htsvsp!std::sys::io::error::windows::decode_error_kind (void)
+00000001`8000f900 htsvsp!alloc::sync::Arc::drop_slow<std::sync::poison::mutex::Mutex<alloc::vec::Vec<u8,alloc::alloc::Global> >,alloc::alloc::Global> (void)
+00000001`80010020 htsvsp!std::panic::get_backtrace_style (void)
+00000001`8000cf80 htsvsp!std::sys::backtrace::__rust_end_short_backtrace<std::panicking::panic_handler::closure_env$0,never$> (void)
+00000001`80022530 htsvsp!__scrt_dllmain_crt_thread_detach (void)
+00000001`80030906 htsvsp!`__FrameHandler3::FrameUnwindToState'::`1'::fin$1 (unsigned int64 *, struct _xDISPATCHER_CONTEXT *, struct _s_FuncInfo *, int)
+00000001`80014dc0 htsvsp!alloc::string::impl$63::write_str (void)
+00000001`8001d0b0 htsvsp!alloc::string::impl$63::write_str (void)
+00000001`8000d960 htsvsp!std::panicking::panic_handler::closure$0 (void)
+00000001`8000df20 htsvsp!std::time::Instant::now (void)
+00000001`800223f0 htsvsp!__scrt_acquire_startup_lock (void)
+00000001`80021010 htsvsp!core::fmt::builders::impl$11::fmt<core::io::error::impl$4::fmt::closure$0::closure_env$0> (void)
+00000001`80030980 htsvsp!__acrt_lowio_ensure_fh_exists$fin$0 (void)
+00000001`80014bc0 htsvsp!report_memory_leaks (bool)
+00000001`800291e0 htsvsp!x_ismbbtype_l (struct __crt_locale_pointers *, unsigned int, int, int)
+00000001`80014bc0 htsvsp!alloc::io::impls::impl$9::is_write_vectored<alloc::alloc::Global> (void)
+00000001`8000ec10 htsvsp!std::path::Components::parse_next_component_back (void)
+00000001`80030ac0 htsvsp!_IsNonwritableInCurrentImage$filt$0 (void)
+00000001`80026a40 htsvsp!strcpy_s (char *, unsigned int64, char *)
+00000001`80030270 htsvsp!core::option::expect_failed (void)
+00000001`80030929 htsvsp!`__crt_seh_guarded_call<int>::operator()<<lambda_638799b9deba96c50f710eeac98168cd>,<lambda_22ebabd17bc4fa466a2aca6d8deb888d> &,<lambda_a6f7d7db0129f75315ebf26d50c089f1> >'::`1'::fin$0 (struct __crt_seh_guarded_call<int> *, class __acrt_lock_and_call::__l2::<lambda_a6f7d7db0129f75315ebf26d50c089f1> *)
+00000001`80027718 htsvsp!_invoke_watson (wchar_t *, wchar_t *, wchar_t *, unsigned int, unsigned int64)
+00000001`800259e4 htsvsp!_seh_filter_dll (unsigned long, struct _EXCEPTION_POINTERS *)
+00000001`80030a89 htsvsp!_fcloseall$fin$0 (void)
+00000001`8000fac0 htsvsp!alloc::sync::Arc::drop_slow<std::thread::spawnhook::SpawnHook,alloc::alloc::Global> (void)
+00000001`8002db24 htsvsp!_lseeki64_nolock_internal (int, int64, int, class __crt_cached_ptd_host *)
+00000001`8000c310 htsvsp!core::ptr::drop_glue<enum2$<core::result::Result<tuple$<>,alloc::boxed::Box<dyn$<core::any::Any,core::marker::Send>,alloc::alloc::Global> > > > (void)
+00000001`80022c80 htsvsp!__processor_features_init (void)
+00000001`80030a58 htsvsp!`__crt_seh_guarded_call<int>::operator()<<lambda_a37b2b86f63e897a80ea819b0eb08c01>,<lambda_38ce7e780aa69e748d6df282ebc68efe> &,<lambda_99fb1378e971ab6e7edea83e3a7a83a2> >'::`1'::fin$0 (struct __crt_seh_guarded_call<int> *, class __acrt_lowio_lock_fh_and_call::__l2::<lambda_99fb1378e971ab6e7edea83e3a7a83a2> *)
+00000001`8000ce40 htsvsp!core::ptr::drop_glue<std::thread::spawnhook::SpawnHook> (void)
+00000001`800276f4 htsvsp!_invalid_parameter_noinfo (void)
+00000001`800229b0 htsvsp!__isa_available_init (void)
+00000001`8000e4b0 htsvsp!std::path::Path::_strip_prefix (void)
+00000001`8002e540 htsvsp!_guard_dispatch_icall (void)
+00000001`80030a58 htsvsp!`__crt_seh_guarded_call<int>::operator()<<lambda_ad8af0d99a0adf03d037d7dffe354bb5>,<lambda_c9ba49e555ba839a7b07aa3fbecb7617> &,<lambda_2f1ebd5d68526518146ae959c9e734c8> >'::`1'::fin$0 (struct __crt_seh_guarded_call<int> *, class __acrt_lowio_lock_fh_and_call::__l2::<lambda_2f1ebd5d68526518146ae959c9e734c8> *)
+00000001`80028f08 htsvsp!_setmbcp_nolock (int, struct __crt_multibyte_data *)
+00000001`80022870 htsvsp!_get_startup_argv_mode (void)
+00000001`8002adac htsvsp!_fileno (struct _iobuf *)
+00000001`80021c38 htsvsp!FxDriverEntryUmWorker (struct _WUDF_LOADER_INTERFACE *, void *, struct _DRIVER_OBJECT_UM *, struct _UNICODE_STRING *)
+00000001`8002e380 htsvsp!__security_check_cookie (void)
+00000001`8002632c htsvsp!free_environment<char> (char **)
+00000001`8002c548 htsvsp!__acrt_lowio_ensure_fh_exists (int)
+00000001`8002f1b0 htsvsp!strncmp (void)
+00000001`80030929 htsvsp!`__crt_seh_guarded_call<void>::operator()<<lambda_0ae27a3a962d80f24befdcbee591983d>,<lambda_8d0ee55de4b1038c4002e0adecdf1839> &,<lambda_dc504788e8f1664fe9b84e20bfb512f2> >'::`1'::fin$0 (struct __crt_seh_guarded_call<void> *, class __acrt_lock_and_call::__l2::<lambda_dc504788e8f1664fe9b84e20bfb512f2> *)
+00000001`8002db70 htsvsp!_fclose_internal (struct _iobuf *, class __crt_cached_ptd_host *)
+00000001`8002a700 htsvsp!_lock_file (struct _iobuf *)
+00000001`80023740 htsvsp!__vcrt_uninitialize_critical (void)
+00000001`800122b0 htsvsp!std::sys::alloc::windows::process_heap_alloc (void)
+00000001`80026c10 htsvsp!__crt_seh_guarded_call<void>::operator()<<lambda_0ae27a3a962d80f24befdcbee591983d>,<lambda_8d0ee55de4b1038c4002e0adecdf1839> &,<lambda_dc504788e8f1664fe9b84e20bfb512f2> > (class __acrt_lock_and_call::__l2::<lambda_0ae27a3a962d80f24befdcbee591983d> *, class construct_ptd::__l2::<lambda_8d0ee55de4b1038c4002e0adecdf1839> *, class __acrt_lock_and_call::__l2::<lambda_dc504788e8f1664fe9b84e20bfb512f2> *)
+00000001`800233f0 htsvsp!_CxxThrowException (void *, struct _s__ThrowInfo *)
+00000001`8002dda0 htsvsp!__dcrt_write_console (void *, unsigned long, unsigned long *)
+00000001`80021460 htsvsp!core::fmt::num::imp::impl$15::fmt (void)
+00000001`80023c90 htsvsp!__FrameHandler3::GetUnwindTryBlock (unsigned int64 *, struct _xDISPATCHER_CONTEXT *, struct _s_FuncInfo *)
+00000001`800304ef htsvsp!core::panicking::panic_cannot_unwind (void)
+00000001`80021c30 htsvsp!FxDriverEntryUm (void *, void *, void *, struct _UNICODE_STRING *)
+00000001`8000dcc0 htsvsp!std::panicking::__rust_drop_panic (void)
+00000001`800122f0 htsvsp!std::sys::stdio::windows::write_valid_utf8_to_console (void)
+00000001`80025dd8 htsvsp!__acrt_initialize_thread_local_exit_callback (void *)
+00000001`8002be90 htsvsp!__acrt_LCMapStringA_stat (struct __crt_locale_pointers *, wchar_t *, unsigned long, char *, int, char *, int, int, int)
+00000001`8002fa60 htsvsp!std::sys::sync::once::futex::Once::call (void)
+00000001`80026880 htsvsp!uninitialize_allocated_memory (bool)
+00000001`800248e0 htsvsp!TypeMatchHelper<__FrameHandler3> (struct _s_HandlerType *, struct _s_CatchableType *, struct _s_ThrowInfo *)
+00000001`80022500 htsvsp!__scrt_dllmain_crt_thread_attach (void)
+00000001`8002d030 htsvsp!write_text_utf8_nolock (int, char *, unsigned int)
+00000001`80023780 htsvsp!__std_type_info_destroy_list (struct __type_info_node *)
+00000001`80020190 htsvsp!core::fmt::impl$12::pad_integral::write_prefix (void)
+00000001`80016230 htsvsp!core::fmt::Write::write_fmt<core::io::write::default_write_fmt::Adapter<alloc::vec::Vec<u8,alloc::alloc::Global> > > (void)
+00000001`8002dee4 htsvsp!_close_internal (int, class __crt_cached_ptd_host *)
+00000001`80012f10 htsvsp!std::sys::thread_local::guard::windows::cleanup (void)
+00000001`800223a0 htsvsp!__chkstk (void)
+00000001`8000eaf0 htsvsp!std::path::Components::include_cur_dir (void)
+00000001`8001d960 htsvsp!core::fmt::Formatter::pad_integral (void)
+00000001`800306f0 htsvsp!`_CallSETranslator<__FrameHandler3>'::`1'::filt$0 (struct EHExceptionRecord *, unsigned int64 *, struct _CONTEXT *, struct _xDISPATCHER_CONTEXT *)
+00000001`8000cfa0 htsvsp!std::sys::thread_local::native::eager::destroy<core::cell::Cell<enum2$<core::option::Option<alloc::sync::Arc<std::sync::poison::mutex::Mutex<alloc::vec::Vec<u8,alloc::alloc::Global> >,alloc::alloc::Global> > > > > (void)
+00000001`80013c10 htsvsp!core::any::impl$0::type_id<ref$<str$> > (void)
+00000001`8002ae80 htsvsp!__acrt_add_locale_ref (struct __crt_locale_data *)
+00000001`8000e070 htsvsp!std::thread::id::ThreadId::new (void)
+00000001`8001cf80 htsvsp!core::fmt::impl$48::fmt (void)
+00000001`80026b90 htsvsp!__crt_cached_ptd_host::update_locale_slow (void)
+00000001`800275a0 htsvsp!_invalid_parameter (wchar_t *, wchar_t *, wchar_t *, unsigned int, unsigned int64)
+00000001`8001e180 htsvsp!core::fmt::Formatter::debug_struct_field1_finish (void)
+00000001`8001e230 htsvsp!core::fmt::Formatter::debug_struct_field2_finish (void)
+00000001`800282dc htsvsp!_LocaleUpdate::_LocaleUpdate (struct __crt_locale_pointers *)
+00000001`800213e0 htsvsp!core::ops::range::impl$1::fmt<usize> (void)
+00000001`8000dd80 htsvsp!std::alloc::_::__rust_alloc_error_handler (void)
+00000001`80030161 htsvsp!alloc::alloc::handle_alloc_error (void)
+00000001`8000c5b0 htsvsp!core::ptr::drop_glue<alloc::sync::Arc<std::sync::poison::mutex::Mutex<alloc::vec::Vec<u8,alloc::alloc::Global> >,alloc::alloc::Global> > (void)
+00000001`8002621c htsvsp!create_environment<char> (char *)
+00000001`800263a8 htsvsp!__dcrt_uninitialize_environments_nolock (void)
+00000001`80029770 htsvsp!__acrt_AppPolicyGetProcessTerminationMethodInternal (AppPolicyProcessTerminationMethod *)
+00000001`80023750 htsvsp!__std_type_info_compare (struct __std_type_info_data *, struct __std_type_info_data *)
+00000001`800237c0 htsvsp!__DestructExceptionObject (struct EHExceptionRecord *, unsigned char)
+00000001`80023310 htsvsp!_GetThrowImageBase (void)
+00000001`800303f5 htsvsp!core::panicking::assert_failed_inner (void)
+00000001`80030aa2 htsvsp!`_fclose_internal'::`1'::fin$0 (struct _iobuf *)
+00000001`8002e4e0 htsvsp!__C_specific_handler_noexcept (struct _EXCEPTION_RECORD *, void *, struct _CONTEXT *, struct _DISPATCHER_CONTEXT *)
+00000001`80029e60 htsvsp!_query_new_handler (void)
+00000001`80014840 htsvsp!core::fmt::impl$82::fmt<core::panic::location::Location> (void)
+00000001`80022cf0 htsvsp!_CallSETranslator<__FrameHandler3> (struct EHExceptionRecord *, unsigned int64 *, struct _CONTEXT *, struct _xDISPATCHER_CONTEXT *, struct _s_FuncInfo *, unsigned long, unsigned int64 *, int)
+00000001`80020610 htsvsp!core::wtf8::impl$4::fmt (void)
+00000001`8002b2a0 htsvsp!_set_new_mode (int)
+00000001`8000c710 htsvsp!core::ptr::drop_glue<std::thread::lifecycle::Packet<tuple$<> > > (void)
+00000001`8000e930 htsvsp!std::sync::poison::mutex::Mutex::lock<alloc::vec::Vec<u8,alloc::alloc::Global> > (void)
+00000001`80021fe0 htsvsp!type_info::`scalar deleting destructor' (void)
+00000001`80030980 htsvsp!__acrt_initialize_lowio$fin$0 (void)
+00000001`8000c6a0 htsvsp!core::ptr::drop_glue<alloc::boxed::Box<std::thread::lifecycle::ThreadInit,alloc::alloc::Global> > (void)
+00000001`80011e80 htsvsp!std::sys::path::windows_prefix::parse_prefix (void)
+00000001`8000cce0 htsvsp!core::ptr::drop_glue<std::thread::lifecycle::ThreadInit> (void)
+00000001`8002c808 htsvsp!_commit (int)
+00000001`8002e0b0 htsvsp!__acrt_initialize_fma3 (void)
+00000001`80021c10 htsvsp!core::fmt::Write::write_fmt<core::fmt::builders::PadAdapter> (void)
+00000001`80029268 htsvsp!__acrt_initialize_command_line (void)
+00000001`800205e0 htsvsp!core::fmt::impl$80::fmt<usize> (void)
+00000001`8001d920 htsvsp!core::fmt::Formatter::debug_struct (void)
+00000001`80027598 htsvsp!__acrt_initialize_invalid_parameter_handler (void *)
+00000001`80015790 htsvsp!core::fmt::impl$28::fmt<core::ffi::c_void> (void)
+00000001`8002ff00 htsvsp!std::panicking::panic_count::is_zero_slow_path (void)
+00000001`80023120 htsvsp!__FrameHandler3::UnwindNestedFrames (unsigned int64 *, struct EHExceptionRecord *, struct _CONTEXT *, unsigned int64 *, void *, struct _s_FuncInfo *, int, int, struct _s_HandlerType *, struct _xDISPATCHER_CONTEXT *, unsigned char)
+00000001`80030861 htsvsp!`__FrameHandler3::CxxCallCatchBlock'::`1'::fin$1 (void)
+00000001`800307a0 htsvsp!__DestructExceptionObject$filt$0 (unsigned char)
+00000001`8002a568 htsvsp!__acrt_initialize_stdio (void)
+00000001`80021650 htsvsp!core::fmt::impl$19::fmt (void)
+00000001`800228e0 htsvsp!__scrt_get_dyn_tls_init_callback (void)
+00000001`80014a30 htsvsp!alloc::io::impls::impl$9::write_vectored<alloc::alloc::Global> (void)
+00000001`8002a720 htsvsp!_malloc_base (unsigned int64)
+00000001`800251b0 htsvsp!IsInExceptionSpec (struct EHExceptionRecord *, struct _s_ESTypeList *)
+00000001`8002abb4 htsvsp!__crt_mbstring::__mbrtowc_utf8 (wchar_t *, char *, unsigned int64, struct _Mbstatet *, class __crt_cached_ptd_host *)
+00000001`80030929 htsvsp!`__crt_seh_guarded_call<void>::operator()<<lambda_f2e299630e499de9f9a165e60fcd3db5>,<lambda_2ae9d31cdba2644fcbeaf08da7c24588> &,<lambda_40d01ff24d0e7b3814fdbdcee8eab3c7> >'::`1'::fin$0 (struct __crt_seh_guarded_call<void> *, class __acrt_lock_and_call::__l2::<lambda_40d01ff24d0e7b3814fdbdcee8eab3c7> *)
+00000001`80028b74 htsvsp!setmbcp_internal (int, bool, struct __acrt_ptd *, struct __crt_multibyte_data **)
+00000001`80026804 htsvsp!initialize_c (void)
+00000001`8002661c htsvsp!<lambda_f03950bc5685219e0bcd2087efbe011e>::operator() (void)
+00000001`8000cfc0 htsvsp!std::sys::thread_local::native::eager::destroy<core::cell::Cell<std::thread::spawnhook::SpawnHooks> > (void)
+00000001`80023cc0 htsvsp!__FrameHandler3::SetState (unsigned int64 *, struct _xDISPATCHER_CONTEXT *, struct _s_FuncInfo *, int)
+00000001`80020eb0 htsvsp!core::fmt::builders::impl$10::fmt<core::io::error::impl$4::fmt::closure_env$0> (void)
+00000001`800297cc htsvsp!__acrt_AreFileApisANSI (void)
+00000001`80028eec htsvsp!__acrt_update_thread_multibyte_data (void)
+00000001`8002fec0 htsvsp!std::thread::local::panic_access_error (void)
+00000001`8002b084 htsvsp!__acrt_locale_add_lc_time_reference (struct __crt_lc_time_data *)
+00000001`8002ec60 htsvsp!memset_repstos (void)
+00000001`800135e0 htsvsp!std::sys::thread::windows::impl$0::new::thread_start (void)
+00000001`8002a210 htsvsp!__acrt_initialize_user_matherr (void *)
+00000001`800279b0 htsvsp!select_heap (void *)
+00000001`80024d00 htsvsp!std::bad_exception::~bad_exception (void)
+00000001`80026998 htsvsp!__acrt_uninitialize_critical (bool)
+00000001`80011490 htsvsp!std::backtrace_rs::symbolize::dbghelp::resolve (void)
+00000001`80028574 htsvsp!__acrt_GetModuleFileNameA (struct HINSTANCE__ *, char *, unsigned long)
+00000001`800288d4 htsvsp!setSBCS (struct __crt_multibyte_data *)
+00000001`800269d0 htsvsp!free (void *)
+00000001`80030353 htsvsp!core::panicking::panic_bounds_check (void)
+00000001`80023290 htsvsp!_FindAndUnlinkFrame (struct FrameInfo *)
+00000001`8001ed40 htsvsp!core::fmt::pointer_fmt_inner (void)
+00000001`8003017b htsvsp!alloc::raw_vec::handle_error (void)
+00000001`80021b40 htsvsp!core::io::error::impl$25::fmt (void)
+00000001`8002c5f0 htsvsp!__acrt_lowio_lock_fh (int)
+00000001`80023920 htsvsp!__std_terminate (void)
+00000001`80014dc0 htsvsp!alloc::io::impls::impl$9::write_all<alloc::alloc::Global> (void)
+00000001`80013370 htsvsp!alloc::io::impls::impl$9::flush<alloc::alloc::Global> (void)
+00000001`8002f9a0 htsvsp!std::sys::sync::rwlock::futex::RwLock::wake_writer_or_readers (void)
+00000001`80015f90 htsvsp!core::fmt::Write::write_char<core::io::write::default_write_fmt::Adapter<core::io::cursor::Cursor<ref_mut$<slice2$<u8> > > > > (void)
+00000001`80024f70 htsvsp!ExFilterRethrow (struct _EXCEPTION_POINTERS *, struct EHExceptionRecord *, int *)
+00000001`8001d780 htsvsp!core::fmt::builders::DebugSet::entry (void)
+00000001`80021fc0 htsvsp!_guard_check_icall_nop (unsigned int64)
+00000001`8002f010 htsvsp!memcmp (void)
+00000001`80027e10 htsvsp!copy_and_add_argument_to_buffer<char> (char *, char *, unsigned int64, class `anonymous-namespace'::argument_list<char> *)
+00000001`800267f0 htsvsp!initialize_global_variables (void)
+00000001`8001fc60 htsvsp!core::slice::memchr::memchr_aligned (void)
+00000001`80028e8c htsvsp!__acrt_initialize_multibyte (void)
+00000001`8002d884 htsvsp!free_crt_array_internal (void **, unsigned int64)
+00000001`8002c77c htsvsp!__crt_seh_guarded_call<int>::operator()<<lambda_a37b2b86f63e897a80ea819b0eb08c01>,<lambda_38ce7e780aa69e748d6df282ebc68efe> &,<lambda_99fb1378e971ab6e7edea83e3a7a83a2> > (class __acrt_lowio_lock_fh_and_call::__l2::<lambda_a37b2b86f63e897a80ea819b0eb08c01> *, class _commit::__l2::<lambda_38ce7e780aa69e748d6df282ebc68efe> *, class __acrt_lowio_lock_fh_and_call::__l2::<lambda_99fb1378e971ab6e7edea83e3a7a83a2> *)
+00000001`80024d20 htsvsp!std::bad_exception::`scalar deleting destructor' (void)
+00000001`80013370 htsvsp!core::ops::function::FnOnce::call_once<core::io::error::impl$7::DEFAULT::closure_env$2,tuple$<i32> > (void)
+00000001`8000e9c0 htsvsp!std::sys::pal::windows::handle::Handle::synchronous_write (void)
+00000001`80025570 htsvsp!_CallSettingFrame (void)
+00000001`80016930 htsvsp!panic_unwind::__rust_start_panic (void)
+00000001`8002aa08 htsvsp!__crt_mbstring::__mbrtoc32_utf8 (char32_t *, char *, unsigned int64, struct _Mbstatet *, class __crt_cached_ptd_host *)
+00000001`80026430 htsvsp!__crt_seh_guarded_call<int>::operator()<<lambda_7777bce6b2f8c936911f934f8298dc43>,<lambda_f03950bc5685219e0bcd2087efbe011e> &,<lambda_3883c3dff614d5e0c5f61bb1ac94921c> > (class __acrt_lock_and_call::__l2::<lambda_7777bce6b2f8c936911f934f8298dc43> *, class _execute_onexit_table::__l2::<lambda_f03950bc5685219e0bcd2087efbe011e> *, class __acrt_lock_and_call::__l2::<lambda_3883c3dff614d5e0c5f61bb1ac94921c> *)
+00000001`800135c0 htsvsp!std::sys::pal::windows::c::SetThreadDescription::fallback (void)
+00000001`80014430 htsvsp!core::io::write::default_write_fmt::impl$0::write_str<alloc::vec::Vec<u8,alloc::alloc::Global> > (void)
+00000001`80024cc0 htsvsp!std::exception::exception (class std::exception *)
+00000001`800303a0 htsvsp!core::panicking::panic_nounwind_fmt (void)
+00000001`80022880 htsvsp!__scrt_initialize_type_info (void)
+00000001`8002c280 htsvsp!initialize_multibyte (void)
+00000001`80016440 htsvsp!core::io::write::Write::write_all_vectored<std::sys::stdio::windows::Stderr> (void)
+00000001`800259a8 htsvsp!_initterm_e (<function> **, <function> **)
+00000001`80022700 htsvsp!__scrt_release_startup_lock (bool)
+00000001`80025650 htsvsp!__std_exception_destroy (struct __std_exception_data *)
+00000001`80024660 htsvsp!FindHandlerForForeignException<__FrameHandler3> (struct EHExceptionRecord *, unsigned int64 *, struct _CONTEXT *, struct _xDISPATCHER_CONTEXT *, struct _s_FuncInfo *, int, int, unsigned int64 *)
+00000001`800272e4 htsvsp!__acrt_unlock (__acrt_lock_id)
+00000001`80022180 htsvsp!dllmain_crt_process_detach (bool)
+00000001`80010700 htsvsp!std::backtrace_rs::dbghelp::enum_loaded_modules_callback (void)
+00000001`8001cd30 htsvsp!alloc::sync::arcinner_layout_for_value_layout (void)
+00000001`800225e0 htsvsp!__scrt_dllmain_uninitialize_critical (void)
+00000001`8001dfd0 htsvsp!core::fmt::Formatter::debug_tuple_field2_finish (void)
+00000001`80020f00 htsvsp!core::fmt::num::imp::impl$10::fmt (void)
+00000001`8002b2d0 htsvsp!qsort (void *, unsigned int64, unsigned int64, <function> *)
+00000001`8000cbd0 htsvsp!core::ptr::drop_glue<std::sync::poison::mutex::MutexGuard<alloc::vec::Vec<u8,alloc::alloc::Global> > > (void)
+00000001`800145a0 htsvsp!std::path::impl$124::eq (void)
+00000001`80022da0 htsvsp!__FrameHandler3::FrameUnwindToEmptyState (unsigned int64 *, struct _xDISPATCHER_CONTEXT *, struct _s_FuncInfo *)
+00000001`80014e40 htsvsp!std::sys::stdio::windows::impl$9::write (void)
+00000001`800259f8 htsvsp!_seh_filter_exe (unsigned long, struct _EXCEPTION_POINTERS *)
+00000001`80030a25 htsvsp!`__crt_seh_guarded_call<void>::operator()<<lambda_410d79af7f07d98d83a3f525b3859a53>,<lambda_3e16ef9562a7dcce91392c22ab16ea36> &,<lambda_38119f0e861e05405d8a144b9b982f0a> >'::`1'::fin$0 (struct __crt_seh_guarded_call<void> *, class __acrt_uninitialize_locale::__l2::<lambda_3e16ef9562a7dcce91392c22ab16ea36> *, class __acrt_lock_and_call::__l2::<lambda_38119f0e861e05405d8a144b9b982f0a> *)
+00000001`80010000 htsvsp!std::alloc::rust_oom (void)
+00000001`800148b0 htsvsp!core::fmt::impl$82::fmt<str$> (void)
+00000001`800205f0 htsvsp!core::fmt::impl$82::fmt<str$> (void)
+00000001`80013370 htsvsp!core::ops::function::FnOnce::call_once<core::io::error::impl$7::DEFAULT::closure_env$0,tuple$<i32,ref_mut$<core::fmt::Formatter> > > (void)
+00000001`80028950 htsvsp!setSBUpLow (struct __crt_multibyte_data *)
+00000001`8000e0f0 htsvsp!std::thread::scoped::ScopeData::increment_num_running_threads (void)
+00000001`80023a80 htsvsp!__vcrt_getptd_noexit (void)
+00000001`80014810 htsvsp!core::fmt::impl$80::fmt<u8> (void)
+00000001`80010930 htsvsp!std::io::stdio::try_set_output_capture (void)
+00000001`80012980 htsvsp!std::sys::thread::windows::sleep (void)
+00000001`80028378 htsvsp!__crt_win32_buffer<char,__crt_win32_buffer_internal_dynamic_resizing>::allocate (unsigned int64)
+00000001`80029400 htsvsp!__dcrt_get_narrow_environment_from_os (void)
+00000001`8002dbec htsvsp!_fclose_nolock_internal (struct _iobuf *, class __crt_cached_ptd_host *)
+00000001`80030967 htsvsp!`update_thread_multibyte_data_internal'::`1'::fin$0 (void)
+00000001`8002de6c htsvsp!__crt_seh_guarded_call<int>::operator()<<lambda_ad8af0d99a0adf03d037d7dffe354bb5>,<lambda_c9ba49e555ba839a7b07aa3fbecb7617> &,<lambda_2f1ebd5d68526518146ae959c9e734c8> > (class __acrt_lowio_lock_fh_and_call::__l2::<lambda_ad8af0d99a0adf03d037d7dffe354bb5> *, class _close_internal::__l2::<lambda_c9ba49e555ba839a7b07aa3fbecb7617> *, class __acrt_lowio_lock_fh_and_call::__l2::<lambda_2f1ebd5d68526518146ae959c9e734c8> *)
+00000001`8002ac00 htsvsp!__crt_mbstring::__mbsrtowcs_utf8 (wchar_t *, char **, unsigned int64, struct _Mbstatet *, class __crt_cached_ptd_host *)
+00000001`80022900 htsvsp!__scrt_fastfail (unsigned int)
+00000001`8002c44c htsvsp!__acrt_lowio_create_handle_array (void)
+00000001`8000d7b0 htsvsp!std::alloc::rust_oom::closure$0 (void)
+00000001`800163b0 htsvsp!core::fmt::Write::write_fmt<alloc::string::String> (void)
+00000001`8001d270 htsvsp!core::fmt::Write::write_fmt<alloc::string::String> (void)
+00000001`8001cbb0 htsvsp!alloc::ffi::c_str::CString::_from_vec_unchecked (void)
+00000001`8000da50 htsvsp!core::ops::function::FnOnce::call_once<std::sys::backtrace::_print_fmt::closure_env$0,tuple$<ref_mut$<core::fmt::Formatter>,enum2$<std::backtrace_rs::types::BytesOrWideString> > > (void)
+00000001`80014e70 htsvsp!core::str::error::impl$11::fmt (void)
+00000001`8000cdd0 htsvsp!core::ptr::drop_glue<std::thread::spawnhook::SpawnHooks> (void)
+00000001`800254e0 htsvsp!__vcrt_uninitialize_locks (void)
+00000001`8002d9e0 htsvsp!__strncnt (char *, unsigned int64)
+00000001`800149f0 htsvsp!core::num::error::impl$7::fmt (void)
+00000001`80029dd4 htsvsp!__acrt_execute_uninitializers (struct __acrt_initializer *, struct __acrt_initializer *)
+00000001`80029844 htsvsp!__acrt_InitializeCriticalSectionEx (struct _RTL_CRITICAL_SECTION *, unsigned long, unsigned long)
+00000001`80022ee0 htsvsp!__FrameHandler3::GetEstablisherFrame (unsigned int64 *, struct _xDISPATCHER_CONTEXT *, struct _s_FuncInfo *, unsigned int64 *)
+00000001`80021e38 htsvsp!FxStubBindClasses (struct _WUDF_LOADER_INTERFACE *, void *, struct _WDF_BIND_INFO *)
+00000001`8002c640 htsvsp!_free_osfhnd (int)
+00000001`8002db2c htsvsp!_putwch_nolock (wchar_t)
+00000001`80022070 htsvsp!dllmain_crt_process_attach (struct HINSTANCE__ *, void *)
+00000001`8001d120 htsvsp!alloc::ffi::c_str::impl$1::new::impl$1::spec_new_impl (void)
+00000001`8000e110 htsvsp!std::thread::builder::Builder::name (void)
+00000001`80021020 htsvsp!core::fmt::num::imp::impl$11::fmt (void)
+00000001`80023cd0 htsvsp!__FrameHandler3::SetUnwindTryBlock (unsigned int64 *, struct _xDISPATCHER_CONTEXT *, struct _s_FuncInfo *, int)
+00000001`8002b10c htsvsp!__acrt_release_locale_ref (struct __crt_locale_data *)
+00000001`8000f870 htsvsp!alloc::sync::Arc::drop_slow<std::thread::lifecycle::Packet<tuple$<> >,alloc::alloc::Global> (void)
+00000001`80021b70 htsvsp!core::cell::impl$29::fmt (void)
+00000001`8001fdb0 htsvsp!core::unicode::unicode_data::cn_planes_0_3::lookup_slow (void)
+00000001`80027be4 htsvsp!common_expand_argv_wildcards<char> (char **, char ***)
+00000001`800269d8 htsvsp!abort (void)
+00000001`8000e180 htsvsp!std::sys::thread::windows::Thread::new (void)
+00000001`800228b0 htsvsp!__local_stdio_scanf_options (void)
+00000001`80030004 htsvsp!std::panicking::catch_unwind::cleanup (void)
+00000001`800227b0 htsvsp!__security_init_cookie (void)
+00000001`8002a7b4 htsvsp!__acrt_update_locale_info_explicit (struct __acrt_ptd *, struct __crt_locale_data **, unsigned int64)
+00000001`8000cc80 htsvsp!core::ptr::drop_glue<std::panicking::panic_handler::FormatStringPayload> (void)
+00000001`80013370 htsvsp!std::sys::io::error::windows::is_interrupted (void)
+00000001`80023950 htsvsp!__vcrt_freeptd_for_this_thread (void)
+00000001`80029f84 htsvsp!__acrt_initialize_signal_handlers (void *)
+00000001`80015ed0 htsvsp!core::io::write::Write::write_fmt<alloc::vec::Vec<u8,alloc::alloc::Global> > (void)
+00000001`80014760 htsvsp!core::fmt::impl$80::fmt<alloc::vec::Vec<u8,alloc::alloc::Global> > (void)
+00000001`80021440 htsvsp!core::fmt::impl$13::write_char (void)
+00000001`80028450 htsvsp!__acrt_expand_narrow_argv_wildcards (char **, char ***)
+00000001`8002d9c0 htsvsp!_guard_check_icall (unsigned int64)
+00000001`8002a218 htsvsp!__crt_seh_guarded_call<void>::operator()<<lambda_842d9ff0dc9ef11c61343bbaebe7f885>,<lambda_c5860995281e5c4ce005b3de8f5874ee> &,<lambda_d90129c13df834fdcbf8d2b88dafcf2d> > (class __acrt_lock_stream_and_call::__l2::<lambda_842d9ff0dc9ef11c61343bbaebe7f885> *, class common_flush_all::__l2::<lambda_ab61a845afdef5b7c387490eaf3616ee>::()::__l4::<lambda_c5860995281e5c4ce005b3de8f5874ee> *, class __acrt_lock_stream_and_call::__l2::<lambda_d90129c13df834fdcbf8d2b88dafcf2d> *)
+00000001`800270f0 htsvsp!__acrt_getptd_noexit (void)
+00000001`80010bd0 htsvsp!std::sys::backtrace::lock (void)
+00000001`8001fd40 htsvsp!core::io::error::os_functions::get_os_functions (void)
+00000001`8002f4e0 htsvsp!core::str::pattern::simd_contains::closure$2 (void)
+00000001`800139a0 htsvsp!std::sys::pal::windows::to_u16s::inner (void)
+00000001`80027960 htsvsp!_free_base (void *)
+00000001`80023350 htsvsp!_SetThrowImageBase (unsigned int64)
+00000001`80013d30 htsvsp!std::thread::thread::thread_name_string::impl$0::from (void)
+00000001`800252d0 htsvsp!Is_bad_exception_allowed (struct _s_ESTypeList *)
+00000001`8002c370 htsvsp!wcsncmp (wchar_t *, wchar_t *, unsigned int64)
+00000001`80022440 htsvsp!__scrt_dllmain_after_initialize_c (void)
+00000001`8002add4 htsvsp!__crt_seh_guarded_call<void>::operator()<<lambda_410d79af7f07d98d83a3f525b3859a53>,<lambda_3e16ef9562a7dcce91392c22ab16ea36> &,<lambda_38119f0e861e05405d8a144b9b982f0a> > (class __acrt_lock_and_call::__l2::<lambda_410d79af7f07d98d83a3f525b3859a53> *, class __acrt_uninitialize_locale::__l2::<lambda_3e16ef9562a7dcce91392c22ab16ea36> *, class __acrt_lock_and_call::__l2::<lambda_38119f0e861e05405d8a144b9b982f0a> *)
+00000001`800299a4 htsvsp!__acrt_initialize_winapi_thunks (void)
+00000001`80029320 htsvsp!__acrt_WideCharToMultiByte (unsigned int, unsigned long, wchar_t *, int, char *, int, char *, int *)
+00000001`8002a858 htsvsp!_mbtowc_internal (wchar_t *, char *, unsigned int64, class __crt_cached_ptd_host *)
+00000001`8002788c htsvsp!__doserrno (void)
+00000001`80026838 htsvsp!initialize_pointers (void)
+00000001`80029aa0 htsvsp!__acrt_uninitialize_heap (bool)
+00000001`8002c3a4 htsvsp!__acrt_DownlevelLocaleNameToLCID (wchar_t *)
+00000001`80022550 htsvsp!__scrt_dllmain_exception_filter (struct HINSTANCE__ *, unsigned long, void *, <function> *, unsigned long, struct _EXCEPTION_POINTERS *)
+00000001`800309cc htsvsp!raise$fin$0 (void)
+00000001`8002e160 htsvsp!__report_gsfailure (unsigned int64)
+00000001`8002e5b0 htsvsp!memcpy_repmovs (void)
+00000001`8002672c htsvsp!_crt_atexit (<function> *)
+00000001`80026e28 htsvsp!destroy_ptd_array (struct __acrt_ptd *)
+00000001`800228a0 htsvsp!__local_stdio_printf_options (void)
+00000001`800205c0 htsvsp!core::fmt::impl$80::fmt<str$> (void)
+00000001`80012b50 htsvsp!std::sys::thread_local::destructors::list::register (void)
+00000001`8001d770 htsvsp!core::ffi::c_str::CStr::to_str (void)
+00000001`8002f870 htsvsp!std::sys::sync::rwlock::futex::RwLock::write_contended (void)
+00000001`8002dd30 htsvsp!__dcrt_lowio_ensure_console_output_initialized (void)
+00000001`8002fc80 htsvsp!alloc::raw_vec::RawVec::grow_one<u16,alloc::alloc::Global> (void)
+00000001`80020d60 htsvsp!core::io::error::impl$10::fmt (void)
+00000001`8002d6e8 htsvsp!__crt_mbstring::reset_and_return (unsigned int64, struct _Mbstatet *)
+00000001`800301c4 htsvsp!core::panicking::assert_failed<usize,usize> (void)
+00000001`80016130 htsvsp!core::fmt::Write::write_char<core::io::write::default_write_fmt::Adapter<alloc::vec::Vec<u8,alloc::alloc::Global> > > (void)
+00000001`8002c8a0 htsvsp!write_double_translated_ansi_nolock (int, char *, unsigned int, class __crt_cached_ptd_host *)
+00000001`80011060 htsvsp!std::backtrace_rs::symbolize::dbghelp::resolve_with_inline (void)
+00000001`80021c00 htsvsp!core::ops::function::FnOnce::call_once<core::io::error::impl$7::DEFAULT::closure_env$1,tuple$<i32> > (void)
+00000001`8002c618 htsvsp!__acrt_lowio_unlock_fh (int)
+00000001`80013100 htsvsp!std::sys::io::error::windows::format_error (void)
+00000001`800302d0 htsvsp!core::result::unwrap_failed (void)
+00000001`80025820 htsvsp!wcslen (wchar_t *)
+00000001`8000cc40 htsvsp!core::ptr::drop_glue<core::io::write::default_write_fmt::Adapter<core::io::cursor::Cursor<ref_mut$<slice2$<u8> > > > > (void)
+00000001`8002a9d0 htsvsp!__crt_mbstring::__mblen_utf8 (char *)
+00000001`8002a400 htsvsp!__acrt_stdio_flush_nolock (struct _iobuf *, class __crt_cached_ptd_host *)
+00000001`80029d10 htsvsp!__acrt_uninitialize_lowio (bool)
+00000001`8002c2e0 htsvsp!_msize (void *)
+00000001`80030929 htsvsp!`__crt_seh_guarded_call<void>::operator()<<lambda_aa87e3671a710a21b5dc78c0bdf72e11>,<lambda_92619d2358a28f41a33ba319515a20b9> &,<lambda_6992ecaafeb10aed2b74cb1fae11a551> >'::`1'::fin$0 (struct __crt_seh_guarded_call<void> *, class __acrt_lock_and_call::__l2::<lambda_6992ecaafeb10aed2b74cb1fae11a551> *)
+00000001`80030929 htsvsp!`__crt_seh_guarded_call<int>::operator()<<lambda_7777bce6b2f8c936911f934f8298dc43>,<lambda_f03950bc5685219e0bcd2087efbe011e> &,<lambda_3883c3dff614d5e0c5f61bb1ac94921c> >'::`1'::fin$0 (struct __crt_seh_guarded_call<int> *, class __acrt_lock_and_call::__l2::<lambda_3883c3dff614d5e0c5f61bb1ac94921c> *)
+00000001`80026d38 htsvsp!construct_ptd_array (struct __acrt_ptd *)
+00000001`8001d570 htsvsp!core::fmt::builders::DebugStruct::field (void)
+00000001`80030530 htsvsp!core::panicking::panic_fmt (void)
+00000001`80024d70 htsvsp!__FrameHandler3::CxxCallCatchBlock (struct _EXCEPTION_RECORD *)
+00000001`80014bc0 htsvsp!initialize_global_state_isolation (void)
+00000001`80025380 htsvsp!std::exception::what (void)
+00000001`80029e50 htsvsp!__acrt_initialize_new_handler (void *)
+00000001`80027300 htsvsp!__acrt_app_verifier_enabled (void)
+00000001`8000c5c0 htsvsp!core::ptr::drop_glue<alloc::sync::Arc<std::thread::spawnhook::SpawnHook,alloc::alloc::Global> > (void)
+00000001`80013c00 htsvsp!core::any::impl$0::type_id<alloc::string::String> (void)
+00000001`80029fa4 htsvsp!raise (int)
+00000001`8002da70 htsvsp!common_lseek_nolock<__int64> (int, int64, int, class __crt_cached_ptd_host *)
+00000001`8000c590 htsvsp!core::ptr::drop_glue<alloc::ffi::c_str::NulError> (void)
+00000001`8001de90 htsvsp!core::fmt::Formatter::debug_tuple_field1_finish (void)
+00000001`8002ffe0 htsvsp!std::thread::id::impl$0::new::exhausted (void)
+00000001`8001c8c0 htsvsp!alloc::wtf8::Wtf8Buf::from_wide (void)
+00000001`80020cd0 htsvsp!core::fmt::num::impl$8::fmt (void)
+00000001`8002a39c htsvsp!common_flush_all (bool)
+00000001`8002e3f0 htsvsp!_IsNonwritableInCurrentImage (void *)
+00000001`800272ac htsvsp!__acrt_uninitialize_locks (bool)
+00000001`80025b9c htsvsp!<lambda_6e4b09c48022b2350581041d5f6b0c4c>::operator() (void)
+00000001`8000f4d0 htsvsp!std::thread::thread::Thread::new (void)
+00000001`80030943 htsvsp!`<lambda_6e4b09c48022b2350581041d5f6b0c4c>::operator()'::`1'::filt$0 (void)
+00000001`80026c90 htsvsp!__crt_seh_guarded_call<void>::operator()<<lambda_aa87e3671a710a21b5dc78c0bdf72e11>,<lambda_92619d2358a28f41a33ba319515a20b9> &,<lambda_6992ecaafeb10aed2b74cb1fae11a551> > (class __acrt_lock_and_call::__l2::<lambda_aa87e3671a710a21b5dc78c0bdf72e11> *, class construct_ptd::__l2::<lambda_92619d2358a28f41a33ba319515a20b9> *, class __acrt_lock_and_call::__l2::<lambda_6992ecaafeb10aed2b74cb1fae11a551> *)
+00000001`80025400 htsvsp!__NLG_Return2 (void)
+00000001`8002673c htsvsp!_execute_onexit_table (struct _onexit_table_t *)
+00000001`8000c290 htsvsp!core::ptr::drop_glue<enum2$<core::option::Option<core::cell::Cell<std::thread::spawnhook::SpawnHooks> > > > (void)
+00000001`8002ec70 htsvsp!memset (void)
+00000001`800302b0 htsvsp!core::option::unwrap_failed (void)
+00000001`80023d80 htsvsp!__FrameHandler3::StateFromIp (struct _s_FuncInfo *, struct _xDISPATCHER_CONTEXT *, unsigned int64)
+00000001`80031308 htsvsp!_imp_accept = <no type information>
+00000001`80037934 htsvsp!RNvNtNtNtCs5tl1yFn7Ubu_4core7unicode12unicode_data11white_space14WHITESPACE_MAP = <no type information>
+00000001`800340d0 htsvsp!fltused = <no type information>
+00000001`80032418 htsvsp!anon.74937711231ed23017d40200289fdaf2.14.llvm.16990672811774751478 = <no type information>
+00000001`8003f3f0 htsvsp!_log10_256_lead = <no type information>
+00000001`8003250a htsvsp!anon.74937711231ed23017d40200289fdaf2.24.llvm.16990672811774751478 = <no type information>
+00000001`8000ab80 htsvsp!RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request13output_buffer (_RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request13output_buffer)
+00000001`8000b160 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5queue13retrieve_next (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5queue13retrieve_next)
+00000001`80031170 htsvsp!_imp_GetCurrentDirectoryW = <no type information>
+00000001`80008200 htsvsp!RNvNtNtCsdfJGulZoK4j_6HtsVsp7network6client11reader_main (_RNvNtNtCsdfJGulZoK4j_6HtsVsp7network6client11reader_main)
+00000001`8003260f htsvsp!anon.74937711231ed23017d40200289fdaf2.34.llvm.16990672811774751478 = <no type information>
+00000001`80047288 htsvsp!_IMPORT_DESCRIPTOR_ntdll = <no type information>
+00000001`8000a970 htsvsp!RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request11file_object (_RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request11file_object)
+00000001`80031048 htsvsp!_imp_VirtualProtect = <no type information>
+00000001`800326f5 htsvsp!anon.74937711231ed23017d40200289fdaf2.44.llvm.16990672811774751478 = <no type information>
+00000001`80001040 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp3log7persist (_RNvNtCsdfJGulZoK4j_6HtsVsp3log7persist)
+00000001`800310d8 htsvsp!_imp_FreeEnvironmentStringsW = <no type information>
+00000001`80031290 htsvsp!_imp_RaiseException = <no type information>
+00000001`800327f0 htsvsp!anon.74937711231ed23017d40200289fdaf2.54.llvm.16990672811774751478 = <no type information>
+00000001`80040fa8 htsvsp!type_info::`RTTI Complete Object Locator' = <no type information>
+00000001`8001c04b htsvsp!RNvXs_Cs9tQioDIrol4_14rustc_demangleNtB4_13DemangleStyleNtNtCs5tl1yFn7Ubu_4core3fmt7Display3fmt (_RNvXs_Cs9tQioDIrol4_14rustc_demangleNtB4_13DemangleStyleNtNtCs5tl1yFn7Ubu_4core3fmt7Display3fmt)
+00000001`80031038 htsvsp!_imp_LCMapStringW = <no type information>
+00000001`800310f0 htsvsp!_imp_GetCurrentThreadId = <no type information>
+00000001`80047188 htsvsp!TI2?AVbad_exceptionstd = <no type information>
+00000001`8000b4d0 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3211append_line (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3211append_line)
+00000001`8003180a htsvsp!anon.db7ae9d10c0d33ef617a0d70b897c0a3.28.llvm.17581363416712287783 = <no type information>
+00000001`80001610 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp5queue12evt_io_write.llvm.17581363416712287783 (_RNvNtCsdfJGulZoK4j_6HtsVsp5queue12evt_io_write.llvm.17581363416712287783)
+00000001`80041070 htsvsp!std::exception::`RTTI Base Class Descriptor at (0,-1,0,64)' = <no type information>
+00000001`80009f90 htsvsp!RNvMNtNtCs5PMvxBlLtOj_3wdk3wdf5timerNtB2_5Timer6create (_RNvMNtNtCs5PMvxBlLtOj_3wdk3wdf5timerNtB2_5Timer6create)
+00000001`80031018 htsvsp!_imp_CreateFileW = <no type information>
+00000001`8000bb50 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3219wsa_wait_for_events (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3219wsa_wait_for_events)
+00000001`80031338 htsvsp!_imp_WSAEventSelect = <no type information>
+00000001`80032430 htsvsp!anon.74937711231ed23017d40200289fdaf2.15.llvm.16990672811774751478 = <no type information>
+00000001`80032528 htsvsp!anon.74937711231ed23017d40200289fdaf2.25.llvm.16990672811774751478 = <no type information>
+00000001`80032623 htsvsp!anon.74937711231ed23017d40200289fdaf2.35.llvm.16990672811774751478 = <no type information>
+00000001`80048028 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp6device14DEVICE_CONTEXT = <no type information>
+00000001`8003270f htsvsp!anon.74937711231ed23017d40200289fdaf2.45.llvm.16990672811774751478 = <no type information>
+00000001`80031258 htsvsp!_imp_GetFileType = <no type information>
+00000001`80009e50 htsvsp!RNvCs6dWlJzLIJ2Z_7___rustc35___rust_no_alloc_shim_is_unstable_v2 (_RNvCs6dWlJzLIJ2Z_7___rustc35___rust_no_alloc_shim_is_unstable_v2)
+00000001`80048c10 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp3log5LEVEL.0.llvm.17581363416712287783 = <no type information>
+00000001`80006370 htsvsp!RINvNtNtCse32JJ5O6R1_3std6thread9lifecycle15spawn_uncheckedNCNvNtNtCsdfJGulZoK4j_6HtsVsp7network7service17spawn_accept_loop0uEB13_ (_RINvNtNtCse32JJ5O6R1_3std6thread9lifecycle15spawn_uncheckedNCNvNtNtCsdfJGulZoK4j_6HtsVsp7network7service17spawn_accept_loop0uEB13_)
+00000001`80032809 htsvsp!anon.74937711231ed23017d40200289fdaf2.55.llvm.16990672811774751478 = <no type information>
+00000001`800313b0 htsvsp!_imp_NtWriteFile = <no type information>
+00000001`80031390 htsvsp!_imp_WakeByAddressSingle = <no type information>
+00000001`80031090 htsvsp!_imp_SetEvent = <no type information>
+00000001`80031838 htsvsp!anon.db7ae9d10c0d33ef617a0d70b897c0a3.29.llvm.17581363416712287783 = <no type information>
+00000001`80031260 htsvsp!_imp_FormatMessageW = <no type information>
+00000001`80031238 htsvsp!_imp_GetModuleHandleExW = <no type information>
+00000001`80031310 htsvsp!_imp_listen = <no type information>
+00000001`80032446 htsvsp!anon.74937711231ed23017d40200289fdaf2.16.llvm.16990672811774751478 = <no type information>
+00000001`800472ec htsvsp!_NULL_IMPORT_DESCRIPTOR_bcryptprimitives = <no type information>
+00000001`8000a850 htsvsp!RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request10forward_to (_RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request10forward_to)
+00000001`80040410 htsvsp!_log_F_inv_qword = <no type information>
+00000001`80032546 htsvsp!anon.74937711231ed23017d40200289fdaf2.26.llvm.16990672811774751478 = <no type information>
+00000001`800025e0 htsvsp!RNvNtNtCsdfJGulZoK4j_6HtsVsp7network7service11accept_main (_RNvNtNtCsdfJGulZoK4j_6HtsVsp7network7service11accept_main)
+00000001`800471a8 htsvsp!CTA2?AVbad_exceptionstd = <no type information>
+00000001`8003263c htsvsp!anon.74937711231ed23017d40200289fdaf2.36.llvm.16990672811774751478 = <no type information>
+00000001`800031b0 htsvsp!RINvXs0_NtNtNtCs5tl1yFn7Ubu_4core4iter8adapters3mapINtB6_3MapINtNtNtBc_4char6decode11DecodeUtf16INtNtB8_6cloned6ClonedINtNtNtBc_5slice4iter4ItertEEENCNvMNtCsgnJKlIo1UCU_5alloc6stringNtB2r_6String16from_utf16_lossy0ENtNtNtBa_6traits8iterator8Iterator4folduNCINvNvB3r_8for_each4callcNCINvXsd_B2r_B2U_INtNtB3v_7collect6ExtendcE6extendBN_E0E0ECsdfJGulZoK4j_6HtsVsp (_RINvXs0_NtNtNtCs5tl1yFn7Ubu_4core4iter8adapters3mapINtB6_3MapINtNtNtBc_4char6decode11DecodeUtf16INtNtB8_6cloned6ClonedINtNtNtBc_5slice4iter4ItertEEENCNvMNtCsgnJKlIo1UCU_5alloc6stringNtB2r_6String16from_utf16_lossy0ENtNtNtBa_6traits8iterator8Iterator4folduNCINvNvB3r_8for_each4callcNCINvXsd_B2r_B2U_INtNtB3v_7collect6ExtendcE6extendBN_E0E0ECsdfJGulZoK4j_6HtsVsp)
+00000001`80041718 htsvsp!RNvNtNtNtCse32JJ5O6R1_3std6thread7current2id2ID = <no type information>
+00000001`8000b580 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3211connect_any (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3211connect_any)
+00000001`800312a0 htsvsp!_imp_GetStartupInfoW = <no type information>
+00000001`80032728 htsvsp!anon.74937711231ed23017d40200289fdaf2.46.llvm.16990672811774751478 = <no type information>
+00000001`800311d0 htsvsp!_imp_FlsGetValue = <no type information>
+00000001`80031190 htsvsp!_imp_FindClose = <no type information>
+00000001`80009ea0 htsvsp!RNvCs9DVjTq1Aubp_9wdk_panic18install_panic_hook (_RNvCs9DVjTq1Aubp_9wdk_panic18install_panic_hook)
+00000001`80032823 htsvsp!anon.74937711231ed23017d40200289fdaf2.56.llvm.16990672811774751478 = <no type information>
+00000001`80002120 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp5queue20evt_read_queue_ready.llvm.17581363416712287783 (_RNvNtCsdfJGulZoK4j_6HtsVsp5queue20evt_read_queue_ready.llvm.17581363416712287783)
+00000001`800312e0 htsvsp!_imp_connect = <no type information>
+00000001`80005d10 htsvsp!RINvNtNtCse32JJ5O6R1_3std6thread9lifecycle15spawn_uncheckedNCNvNtNtCsdfJGulZoK4j_6HtsVsp7network6client16spawn_reader_for0uEB13_ (_RINvNtNtCse32JJ5O6R1_3std6thread9lifecycle15spawn_uncheckedNCNvNtNtCsdfJGulZoK4j_6HtsVsp7network6client16spawn_reader_for0uEB13_)
+00000001`8000ba70 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3213shutdown_both (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3213shutdown_both)
+00000001`800312e8 htsvsp!_imp_WSACleanup = <no type information>
+00000001`80048ba8 htsvsp!std::exception `RTTI Type Descriptor' = <no type information>
+00000001`800312d8 htsvsp!_imp_socket = <no type information>
+00000001`80040fd0 htsvsp!type_info::`RTTI Class Hierarchy Descriptor' = <no type information>
+00000001`80040fe8 htsvsp!type_info::`RTTI Base Class Array' = <no type information>
+00000001`80005370 htsvsp!RINvNtCs3iyGXmeYabM_10htsvsp_wdf8property27physical_device_object_nameKj80_ECsdfJGulZoK4j_6HtsVsp (_RINvNtCs3iyGXmeYabM_10htsvsp_wdf8property27physical_device_object_nameKj80_ECsdfJGulZoK4j_6HtsVsp)
+00000001`80031040 htsvsp!_imp_LoadLibraryExW = <no type information>
+00000001`8000bd10 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win329set_event (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win329set_event)
+00000001`800311b0 htsvsp!_imp_WaitForSingleObjectEx = <no type information>
+00000001`8003245b htsvsp!anon.74937711231ed23017d40200289fdaf2.17.llvm.16990672811774751478 = <no type information>
+00000001`8000ba90 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3215set_tcp_nodelay (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3215set_tcp_nodelay)
+00000001`80016a48 htsvsp!RINvMNtCs5tl1yFn7Ubu_4core3stre18trim_start_matchesReECs9tQioDIrol4_14rustc_demangle (_RINvMNtCs5tl1yFn7Ubu_4core3stre18trim_start_matchesReECs9tQioDIrol4_14rustc_demangle)
+00000001`80031030 htsvsp!_imp_CreateEventW = <no type information>
+00000001`8000b2d0 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5queue23retrieve_by_file_object (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5queue23retrieve_by_file_object)
+00000001`80031230 htsvsp!_imp_FlsAlloc = <no type information>
+00000001`80004dc0 htsvsp!RNvNtNtCsdfJGulZoK4j_6HtsVsp5ioctl6vendor6handle (_RNvNtNtCsdfJGulZoK4j_6HtsVsp5ioctl6vendor6handle)
+00000001`80041710 htsvsp!RNvNtNtCse32JJ5O6R1_3std6thread7current7CURRENT = <no type information>
+00000001`8000b470 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3210last_error (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3210last_error)
+00000001`80032563 htsvsp!anon.74937711231ed23017d40200289fdaf2.27.llvm.16990672811774751478 = <no type information>
+00000001`80031220 htsvsp!_imp_Sleep = <no type information>
+00000001`8001bfd6 htsvsp!RNvXs1g_NtCs5tl1yFn7Ubu_4core3fmtReNtB6_5Debug3fmtCs9tQioDIrol4_14rustc_demangle (_RNvXs1g_NtCs5tl1yFn7Ubu_4core3fmtReNtB6_5Debug3fmtCs9tQioDIrol4_14rustc_demangle)
+00000001`80009e40 htsvsp!RNvCs6dWlJzLIJ2Z_7___rustc14___rust_realloc (_RNvCs6dWlJzLIJ2Z_7___rustc14___rust_realloc)
+00000001`80031078 htsvsp!_imp_UnhandledExceptionFilter = <no type information>
+00000001`80032650 htsvsp!anon.74937711231ed23017d40200289fdaf2.37.llvm.16990672811774751478 = <no type information>
+00000001`80031178 htsvsp!_imp_GetCommandLineW = <no type information>
+00000001`80002500 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp5queue6create (_RNvNtCsdfJGulZoK4j_6HtsVsp5queue6create)
+00000001`80031180 htsvsp!_imp_lstrlenW = <no type information>
+00000001`80031050 htsvsp!_imp_GetCommandLineA = <no type information>
+00000001`80032743 htsvsp!anon.74937711231ed23017d40200289fdaf2.47.llvm.16990672811774751478 = <no type information>
+00000001`80032830 htsvsp!anon.74937711231ed23017d40200289fdaf2.57.llvm.16990672811774751478 = <no type information>
+00000001`800310d0 htsvsp!_imp_HeapFree = <no type information>
+00000001`8001c0e3 htsvsp!RNvXsr_NtCs5tl1yFn7Ubu_4core3fmtShNtB5_5Debug3fmtCs9tQioDIrol4_14rustc_demangle (_RNvXsr_NtCs5tl1yFn7Ubu_4core3fmtShNtB5_5Debug3fmtCs9tQioDIrol4_14rustc_demangle)
+00000001`80004a10 htsvsp!RNvNtNtCsdfJGulZoK4j_6HtsVsp5ioctl6serial6handle (_RNvNtNtCsdfJGulZoK4j_6HtsVsp5ioctl6serial6handle)
+00000001`80048120 htsvsp!_imp__RNvNCNvNtNtCse32JJ5O6R1_3std6thread9lifecycle15spawn_unchecked03MIN = <no type information>
+00000001`80003080 htsvsp!RINvNtCs5tl1yFn7Ubu_4core3ptr9drop_glueINtNtCsgnJKlIo1UCU_5alloc5boxed3BoxDINtNtNtB4_3ops8function6FnOnceuEp6OutputuNtNtB4_6marker4SendEL_EECsdfJGulZoK4j_6HtsVsp.llvm.8033364674778970610 (_RINvNtCs5tl1yFn7Ubu_4core3ptr9drop_glueINtNtCsgnJKlIo1UCU_5alloc5boxed3BoxDINtNtNtB4_3ops8function6FnOnceuEp6OutputuNtNtB4_6marker4SendEL_EECsdfJGulZoK4j_6HtsVsp.llvm.8033364674778970610)
+00000001`8001c525 htsvsp!RNvYINtCs9tQioDIrol4_14rustc_demangle21SizeLimitedFmtAdapterQNtNtCs5tl1yFn7Ubu_4core3fmt9FormatterENtBZ_5Write10write_charB5_ (_RNvYINtCs9tQioDIrol4_14rustc_demangle21SizeLimitedFmtAdapterQNtNtCs5tl1yFn7Ubu_4core3fmt9FormatterENtBZ_5Write10write_charB5_)
+00000001`800312f8 htsvsp!_imp_closesocket = <no type information>
+00000001`800324a0 htsvsp!anon.74937711231ed23017d40200289fdaf2.20.llvm.16990672811774751478 = <no type information>
+00000001`80007d60 htsvsp!RNvXs1i_NtCs5tl1yFn7Ubu_4core3fmtReNtB6_7Display3fmtCsdfJGulZoK4j_6HtsVsp (_RNvXs1i_NtCs5tl1yFn7Ubu_4core3fmtReNtB6_7Display3fmtCsdfJGulZoK4j_6HtsVsp)
+00000001`8000b080 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5queue13create_manual (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5queue13create_manual)
+00000001`80031198 htsvsp!_imp_ExitProcess = <no type information>
+00000001`800325b6 htsvsp!anon.74937711231ed23017d40200289fdaf2.30.llvm.16990672811774751478 = <no type information>
+00000001`80048b80 htsvsp!std::bad_exception `RTTI Type Descriptor' = <no type information>
+00000001`8003268d htsvsp!anon.74937711231ed23017d40200289fdaf2.40.llvm.16990672811774751478 = <no type information>
+00000001`80007e50 htsvsp!RNvMs0_NtNtCsdfJGulZoK4j_6HtsVsp7network6clientNtB5_16ClientThreadSlot12join_bounded (_RNvMs0_NtNtCsdfJGulZoK4j_6HtsVsp7network6clientNtB5_16ClientThreadSlot12join_bounded)
+00000001`80032787 htsvsp!anon.74937711231ed23017d40200289fdaf2.50.llvm.16990672811774751478 = <no type information>
+00000001`8000c010 htsvsp!RNvXs_NtCs3iyGXmeYabM_10htsvsp_wdf8registryNtB4_11RegistryKeyNtNtNtCs5tl1yFn7Ubu_4core3ops4drop4Drop4drop (_RNvXs_NtCs3iyGXmeYabM_10htsvsp_wdf8registryNtB4_11RegistryKeyNtNtNtCs5tl1yFn7Ubu_4core3ops4drop4Drop4drop)
+00000001`80031068 htsvsp!_imp_GetACP = <no type information>
+00000001`80017de2 htsvsp!RNvCs9tQioDIrol4_14rustc_demangle8demangle (_RNvCs9tQioDIrol4_14rustc_demangle8demangle)
+00000001`80002450 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp5queue33complete_current_with_information (_RNvNtCsdfJGulZoK4j_6HtsVsp5queue33complete_current_with_information)
+00000001`80017d8f htsvsp!RNvCs9tQioDIrol4_14rustc_demangle12try_demangle (_RNvCs9tQioDIrol4_14rustc_demangle12try_demangle)
+00000001`80031328 htsvsp!_imp_WSAResetEvent = <no type information>
+00000001`800311a8 htsvsp!_imp_WideCharToMultiByte = <no type information>
+00000001`800022f0 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp5queue23evt_read_request_cancel (_RNvNtCsdfJGulZoK4j_6HtsVsp5queue23evt_read_request_cancel)
+00000001`8000b480 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3210socket_tcp (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3210socket_tcp)
+00000001`80048c50 htsvsp!RNvNtCse32JJ5O6R1_3std5alloc4HOOK = <no type information>
+00000001`80031330 htsvsp!_imp_WSACreateEvent = <no type information>
+00000001`800023c0 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp5queue24complete_current_request (_RNvNtCsdfJGulZoK4j_6HtsVsp5queue24complete_current_request)
+00000001`80048c48 htsvsp!RNvNCNvNtNtCse32JJ5O6R1_3std6thread9lifecycle15spawn_unchecked03MIN = <no type information>
+00000001`800310b0 htsvsp!_imp_EnterCriticalSection = <no type information>
+00000001`80031368 htsvsp!_imp_bind = <no type information>
+00000001`8003237e htsvsp!anon.74937711231ed23017d40200289fdaf2.11.llvm.16990672811774751478 = <no type information>
+00000001`80031380 htsvsp!_imp_WakeByAddressAll = <no type information>
+00000001`800324bb htsvsp!anon.74937711231ed23017d40200289fdaf2.21.llvm.16990672811774751478 = <no type information>
+00000001`80031100 htsvsp!_imp_GetCurrentProcess = <no type information>
+00000001`80009e30 htsvsp!RNvCs6dWlJzLIJ2Z_7___rustc14___rust_dealloc (_RNvCs6dWlJzLIJ2Z_7___rustc14___rust_dealloc)
+00000001`800325cf htsvsp!anon.74937711231ed23017d40200289fdaf2.31.llvm.16990672811774751478 = <no type information>
+00000001`80041048 htsvsp!std::exception::`RTTI Class Hierarchy Descriptor' = <no type information>
+00000001`80041060 htsvsp!std::exception::`RTTI Base Class Array' = <no type information>
+00000001`8001c019 htsvsp!RNvXs1i_NtCs5tl1yFn7Ubu_4core3fmtRNtCs9tQioDIrol4_14rustc_demangle13DemangleStyleNtB6_7Display3fmtBy_ (_RNvXs1i_NtCs5tl1yFn7Ubu_4core3fmtRNtCs9tQioDIrol4_14rustc_demangle13DemangleStyleNtB6_7Display3fmtBy_)
+00000001`800313a0 htsvsp!_imp_RtlPcToFileHeader = <no type information>
+00000001`800416f0 htsvsp!RNvNCNKNvNtNtCse32JJ5O6R1_3std6thread9spawnhook11SPAWN_HOOKS0023___RUST_STD_INTERNAL_VAL = <no type information>
+00000001`800326a6 htsvsp!anon.74937711231ed23017d40200289fdaf2.41.llvm.16990672811774751478 = <no type information>
+00000001`80009f40 htsvsp!RNvMNtNtCs5PMvxBlLtOj_3wdk3wdf5timerNtB2_5Timer5start (_RNvMNtNtCs5PMvxBlLtOj_3wdk3wdf5timerNtB2_5Timer5start)
+00000001`8002f230 htsvsp!RINvNvMs5_NtCsgnJKlIo1UCU_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsdfJGulZoK4j_6HtsVsp (_RINvNvMs5_NtCsgnJKlIo1UCU_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsdfJGulZoK4j_6HtsVsp)
+00000001`800327a3 htsvsp!anon.74937711231ed23017d40200289fdaf2.51.llvm.16990672811774751478 = <no type information>
+00000001`80048ce8 htsvsp!RNvNtNtNtNtCse32JJ5O6R1_3std3sys12thread_local5guard7windows19ACTIVE_ENABLE_CALLS = <no type information>
+00000001`80031388 htsvsp!_imp_WaitOnAddress = <no type information>
+00000001`80048070 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp6driver7GLOBALS = <no type information>
+00000001`80031130 htsvsp!_imp_RtlCaptureContext = <no type information>
+00000001`80001880 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp5queue16evt_file_cleanup (_RNvNtCsdfJGulZoK4j_6HtsVsp5queue16evt_file_cleanup)
+00000001`800312c8 htsvsp!KERNEL32_NULL_THUNK_DATA = <no type information>
+00000001`800095a0 htsvsp!RNvNtNtCsdfJGulZoK4j_6HtsVsp7network6client16spawn_reader_for (_RNvNtNtCsdfJGulZoK4j_6HtsVsp7network6client16spawn_reader_for)
+00000001`80031340 htsvsp!_imp_WSAWaitForMultipleEvents = <no type information>
+00000001`800310c0 htsvsp!_imp_GetLastError = <no type information>
+00000001`8001ba09 htsvsp!RNvXs0_Cs9tQioDIrol4_14rustc_demangleINtB5_21SizeLimitedFmtAdapterQNtNtCs5tl1yFn7Ubu_4core3fmt9FormatterENtB15_5Write9write_strB5_ (_RNvXs0_Cs9tQioDIrol4_14rustc_demangleINtB5_21SizeLimitedFmtAdapterQNtNtCs5tl1yFn7Ubu_4core3fmt9FormatterENtB15_5Write9write_strB5_)
+00000001`80034480 htsvsp!_xmm = <no type information>
+00000001`800323a7 htsvsp!anon.74937711231ed23017d40200289fdaf2.12.llvm.16990672811774751478 = <no type information>
+00000001`80002c70 htsvsp!RNvNtNtCsdfJGulZoK4j_6HtsVsp7network7service9configure (_RNvNtNtCsdfJGulZoK4j_6HtsVsp7network7service9configure)
+00000001`800324d6 htsvsp!anon.74937711231ed23017d40200289fdaf2.22.llvm.16990672811774751478 = <no type information>
+00000001`80006fa0 htsvsp!RNvMs1_NtNtCse32JJ5O6R1_3std6thread9lifecycleINtB5_9JoinInneruE4joinCsdfJGulZoK4j_6HtsVsp (_RNvMs1_NtNtCse32JJ5O6R1_3std6thread9lifecycleINtB5_9JoinInneruE4joinCsdfJGulZoK4j_6HtsVsp)
+00000001`80031160 htsvsp!_imp_SetThreadStackGuarantee = <no type information>
+00000001`80031008 htsvsp!_imp_OutputDebugStringA = <no type information>
+00000001`800313b8 htsvsp!_imp_RtlUnwindEx = <no type information>
+00000001`800325e5 htsvsp!anon.74937711231ed23017d40200289fdaf2.32.llvm.16990672811774751478 = <no type information>
+00000001`80031120 htsvsp!_imp_GetCurrentProcessId = <no type information>
+00000001`800310e0 htsvsp!_imp_WaitForSingleObject = <no type information>
+00000001`800326c0 htsvsp!anon.74937711231ed23017d40200289fdaf2.42.llvm.16990672811774751478 = <no type information>
+00000001`80031250 htsvsp!_imp_FlsSetValue = <no type information>
+00000001`800327ba htsvsp!anon.74937711231ed23017d40200289fdaf2.52.llvm.16990672811774751478 = <no type information>
+00000001`800311d8 htsvsp!_imp_GetEnvironmentVariableW = <no type information>
+00000001`8001bfab htsvsp!RNvXs1g_NtCs5tl1yFn7Ubu_4core3fmtRNtNtNtB8_3num5error12IntErrorKindNtB6_5Debug3fmtCs9tQioDIrol4_14rustc_demangle (_RNvXs1g_NtCs5tl1yFn7Ubu_4core3fmtRNtNtNtB8_3num5error12IntErrorKindNtB6_5Debug3fmtCs9tQioDIrol4_14rustc_demangle)
+00000001`8000b620 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3211wsa_cleanup (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3211wsa_cleanup)
+00000001`80031300 htsvsp!_imp_getaddrinfo = <no type information>
+00000001`80002020 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp5queue20cancel_pending_reads (_RNvNtCsdfJGulZoK4j_6HtsVsp5queue20cancel_pending_reads)
+00000001`80031128 htsvsp!_imp_FlushFileBuffers = <no type information>
+00000001`80031298 htsvsp!_imp_IsProcessorFeaturePresent = <no type information>
+00000001`80003900 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp6device21evt_driver_device_add (_RNvNtCsdfJGulZoK4j_6HtsVsp6device21evt_driver_device_add)
+00000001`80037900 htsvsp!_xmm = <no type information>
+00000001`80031150 htsvsp!_imp_GetEnvironmentStringsW = <no type information>
+00000001`8000a8c0 htsvsp!RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request10read_input (_RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request10read_input)
+00000001`800311e0 htsvsp!_imp_HeapAlloc = <no type information>
+00000001`80031088 htsvsp!_imp_FreeLibrary = <no type information>
+00000001`80032400 htsvsp!anon.74937711231ed23017d40200289fdaf2.13.llvm.16990672811774751478 = <no type information>
+00000001`80041020 htsvsp!std::exception::`RTTI Complete Object Locator' = <no type information>
+00000001`80031060 htsvsp!_imp_GetOEMCP = <no type information>
+00000001`800410f0 htsvsp!std::bad_exception::`RTTI Base Class Descriptor at (0,-1,0,64)' = <no type information>
+00000001`800324f0 htsvsp!anon.74937711231ed23017d40200289fdaf2.23.llvm.16990672811774751478 = <no type information>
+00000001`8000a9c0 htsvsp!RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request12input_buffer (_RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request12input_buffer)
+00000001`800310e8 htsvsp!_imp_SetLastError = <no type information>
+00000001`800325fb htsvsp!anon.74937711231ed23017d40200289fdaf2.33.llvm.16990672811774751478 = <no type information>
+00000001`800311e8 htsvsp!_imp_GetModuleFileNameW = <no type information>
+00000001`800326db htsvsp!anon.74937711231ed23017d40200289fdaf2.43.llvm.16990672811774751478 = <no type information>
+00000001`8000ad10 htsvsp!RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request8complete (_RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request8complete)
+00000001`8000bbf0 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win328bind_any (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win328bind_any)
+00000001`800327d5 htsvsp!anon.74937711231ed23017d40200289fdaf2.53.llvm.16990672811774751478 = <no type information>
+00000001`800070f0 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp5ioctl8dispatch (_RNvNtCsdfJGulZoK4j_6HtsVsp5ioctl8dispatch)
+00000001`80031348 htsvsp!_imp_setsockopt = <no type information>
+00000001`8000baf0 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3215wsa_reset_event (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3215wsa_reset_event)
+00000001`80031118 htsvsp!_imp_CreateThread = <no type information>
+00000001`80048000 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp5queue15REQUEST_CONTEXT = <no type information>
+00000001`80005100 htsvsp!RNvXsp_NtCsgnJKlIo1UCU_5alloc3vecINtB5_3VecINtNtB7_5boxed3BoxDINtNtNtCs5tl1yFn7Ubu_4core3ops8function6FnOnceuEp6OutputuNtNtB15_6marker4SendEL_EENtNtB13_4drop4Drop4dropCsdfJGulZoK4j_6HtsVsp (_RNvXsp_NtCsgnJKlIo1UCU_5alloc3vecINtB5_3VecINtNtB7_5boxed3BoxDINtNtNtCs5tl1yFn7Ubu_4core3ops8function6FnOnceuEp6OutputuNtNtB15_6marker4SendEL_EENtNtB13_4drop4Drop4dropCsdfJGulZoK4j_6HtsVsp)
+00000001`8000b600 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3211reset_event (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3211reset_event)
+00000001`80031148 htsvsp!_imp_TerminateProcess = <no type information>
+00000001`80031200 htsvsp!_imp_GetConsoleMode = <no type information>
+00000001`800313a8 htsvsp!_imp_RtlNtStatusToDosError = <no type information>
+00000001`80033df0 htsvsp!_xmm = <no type information>
+00000001`80031080 htsvsp!_imp_IsDebuggerPresent = <no type information>
+00000001`80031c30 htsvsp!_xmm = <no type information>
+00000001`8000b670 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3212close_handle (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3212close_handle)
+00000001`8002f2d0 htsvsp!RNvMs7_NtCsgnJKlIo1UCU_5alloc7raw_vecINtB5_6RawVecNtNtNtCsdfJGulZoK4j_6HtsVsp7network8shutdown4StepE8grow_oneBS_ (_RNvMs7_NtCsgnJKlIo1UCU_5alloc7raw_vecINtB5_6RawVecNtNtNtCsdfJGulZoK4j_6HtsVsp7network8shutdown4StepE8grow_oneBS_)
+00000001`800339ab htsvsp!anon.3731803daec5c11194a6b0cfef461bfc.34.llvm.5642519230817078326 = <no type information>
+00000001`80021fd0 htsvsp!OutputDebugStringA (OutputDebugStringA)
+00000001`800471e8 htsvsp!CT??_R0?AVexceptionstd = <no type information>
+00000001`800471c0 htsvsp!CT??_R0?AVbad_exceptionstd = <no type information>
+00000001`8000bb20 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3216wsa_event_select (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3216wsa_event_select)
+00000001`80048138 htsvsp!_imp__RNvNtNtNtCs5tl1yFn7Ubu_4core2io5error12os_functions12OS_FUNCTIONS = <no type information>
+00000001`8001bea2 htsvsp!RNvXs1_Cs9tQioDIrol4_14rustc_demangleNtB5_8DemangleNtNtCs5tl1yFn7Ubu_4core3fmt7Display3fmt (_RNvXs1_Cs9tQioDIrol4_14rustc_demangleNtB5_8DemangleNtNtCs5tl1yFn7Ubu_4core3fmt7Display3fmt)
+00000001`80041098 htsvsp!std::bad_exception::`RTTI Complete Object Locator' = <no type information>
+00000001`800311f8 htsvsp!_imp_WriteConsoleW = <no type information>
+00000001`800310b8 htsvsp!_imp_EncodePointer = <no type information>
+00000001`80031360 htsvsp!_imp_recv = <no type information>
+00000001`80031098 htsvsp!_imp_DeleteCriticalSection = <no type information>
+00000001`80031208 htsvsp!_imp_GetConsoleOutputCP = <no type information>
+00000001`800311a0 htsvsp!_imp_GetProcAddress = <no type information>
+00000001`80009ca0 htsvsp!RNvNtNtCsdfJGulZoK4j_6HtsVsp7network6client9configure (_RNvNtNtCsdfJGulZoK4j_6HtsVsp7network6client9configure)
+00000001`8000bd30 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf7unicode18symbolic_link_name (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf7unicode18symbolic_link_name)
+00000001`8000bb00 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3216wsa_create_event (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3216wsa_create_event)
+00000001`800339e7 htsvsp!anon.3731803daec5c11194a6b0cfef461bfc.35.llvm.5642519230817078326 = <no type information>
+00000001`80031350 htsvsp!_imp_freeaddrinfo = <no type information>
+00000001`8000b6a0 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3212create_event (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3212create_event)
+00000001`800312b8 htsvsp!_imp_GetSystemTimeAsFileTime = <no type information>
+00000001`80031108 htsvsp!_imp_HeapReAlloc = <no type information>
+00000001`80048050 htsvsp!RNvCs6dWlJzLIJ2Z_7___rustc22___rust_panic_type_info = <no type information>
+00000001`800310f8 htsvsp!_imp_GetStdHandle = <no type information>
+00000001`80009e20 htsvsp!RNvCs6dWlJzLIJ2Z_7___rustc12___rust_alloc (_RNvCs6dWlJzLIJ2Z_7___rustc12___rust_alloc)
+00000001`800310c8 htsvsp!_imp_GetProcessHeap = <no type information>
+00000001`80031280 htsvsp!_imp_FindNextFileW = <no type information>
+00000001`80031320 htsvsp!_imp_WSACloseEvent = <no type information>
+00000001`8001c007 htsvsp!RNvXs1h_NtCs5tl1yFn7Ubu_4core3fmtQShNtB6_5Debug3fmtCs9tQioDIrol4_14rustc_demangle (_RNvXs1h_NtCs5tl1yFn7Ubu_4core3fmtQShNtB6_5Debug3fmtCs9tQioDIrol4_14rustc_demangle)
+00000001`800312c0 htsvsp!_imp_HeapSize = <no type information>
+00000001`8000b690 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3212close_socket (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3212close_socket)
+00000001`800312d0 htsvsp!_imp_WSAGetLastError = <no type information>
+00000001`80031070 htsvsp!_imp_IsValidCodePage = <no type information>
+00000001`80031268 htsvsp!_imp_GetModuleHandleA = <no type information>
+00000001`80031158 htsvsp!_imp_SetFilePointerEx = <no type information>
+00000001`800311f0 htsvsp!_imp_MultiByteToWideChar = <no type information>
+00000001`800311c8 htsvsp!_imp_ReleaseMutex = <no type information>
+00000001`80031270 htsvsp!_imp_QueryPerformanceFrequency = <no type information>
+00000001`8000aa90 htsvsp!RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request12write_output (_RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request12write_output)
+00000001`80031210 htsvsp!_imp_CreateWaitableTimerExW = <no type information>
+00000001`80031490 htsvsp!anon.db7ae9d10c0d33ef617a0d70b897c0a3.2.llvm.17581363416712287783 = <no type information>
+00000001`8000bcb0 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win329send_some (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win329send_some)
+00000001`80031010 htsvsp!_imp_GetStringTypeW = <no type information>
+00000001`80048bd0 htsvsp!type_info `RTTI Type Descriptor' = <no type information>
+00000001`80031358 htsvsp!_imp_send = <no type information>
+00000001`80034490 htsvsp!_xmm = <no type information>
+00000001`800410c0 htsvsp!std::bad_exception::`RTTI Class Hierarchy Descriptor' = <no type information>
+00000001`800410d8 htsvsp!std::bad_exception::`RTTI Base Class Array' = <no type information>
+00000001`8000bae0 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3215wsa_close_event (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3215wsa_close_event)
+00000001`800311b8 htsvsp!_imp_LoadLibraryA = <no type information>
+00000001`80031278 htsvsp!_imp_SetStdHandle = <no type information>
+00000001`8000ac20 htsvsp!RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request15mark_cancelable (_RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request15mark_cancelable)
+00000001`80031138 htsvsp!_imp_RtlLookupFunctionEntry = <no type information>
+00000001`80031110 htsvsp!_imp_QueryPerformanceCounter = <no type information>
+00000001`80040ff8 htsvsp!type_info::`RTTI Base Class Descriptor at (0,-1,0,64)' = <no type information>
+00000001`800069d0 htsvsp!RINvXs5_NtCsgnJKlIo1UCU_5alloc6stringNtB6_6StringINtNtNtNtCs5tl1yFn7Ubu_4core4iter6traits7collect12FromIteratorcE9from_iterINtNtNtBS_8adapters3map3MapINtNtNtBU_4char6decode11DecodeUtf16INtNtB22_6cloned6ClonedINtNtNtBU_5slice4iter4ItertEEENCNvMB6_Bz_16from_utf16_lossy0EECsdfJGulZoK4j_6HtsVsp (_RINvXs5_NtCsgnJKlIo1UCU_5alloc6stringNtB6_6StringINtNtNtNtCs5tl1yFn7Ubu_4core4iter6traits7collect12FromIteratorcE9from_iterINtNtNtBS_8adapters3map3MapINtNtNtBU_4char6decode11DecodeUtf16INtNtB22_6cloned6ClonedINtNtNtBU_5slice4iter4ItertEEENCNvMB6_Bz_16from_utf16_lossy0EECsdfJGulZoK4j_6HtsVsp)
+00000001`80031d30 htsvsp!anon.e5601618f07545baf6b93ecde2d06351.9.llvm.8033364674778970610 = <no type information>
+00000001`80031d10 htsvsp!anon.e5601618f07545baf6b93ecde2d06351.8.llvm.8033364674778970610 = <no type information>
+00000001`800312b0 htsvsp!_imp_InitializeSListHead = <no type information>
+00000001`80031140 htsvsp!_imp_RtlVirtualUnwind = <no type information>
+00000001`80031058 htsvsp!_imp_GetCPInfo = <no type information>
+00000001`8000acc0 htsvsp!RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request25complete_with_information (_RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request25complete_with_information)
+00000001`80048d80 htsvsp!`__local_stdio_printf_options'::`2'::_OptionsStorage = <no type information>
+00000001`80048ce0 htsvsp!RNvNtNtCse32JJ5O6R1_3std9panicking11panic_count18GLOBAL_PANIC_COUNT = <no type information>
+00000001`8003174e htsvsp!anon.db7ae9d10c0d33ef617a0d70b897c0a3.23.llvm.17581363416712287783 = <no type information>
+00000001`80032474 htsvsp!anon.74937711231ed23017d40200289fdaf2.18.llvm.16990672811774751478 = <no type information>
+00000001`80031240 htsvsp!_imp_GetModuleHandleW = <no type information>
+00000001`80032580 htsvsp!anon.74937711231ed23017d40200289fdaf2.28.llvm.16990672811774751478 = <no type information>
+00000001`80032664 htsvsp!anon.74937711231ed23017d40200289fdaf2.38.llvm.16990672811774751478 = <no type information>
+00000001`8000c000 htsvsp!RNvXs2_NtCs3iyGXmeYabM_10htsvsp_wdf5win32NtB5_12AddrInfoListNtNtNtCs5tl1yFn7Ubu_4core3ops4drop4Drop4drop (_RNvXs2_NtCs3iyGXmeYabM_10htsvsp_wdf5win32NtB5_12AddrInfoListNtNtNtCs5tl1yFn7Ubu_4core3ops4drop4Drop4drop)
+00000001`80032755 htsvsp!anon.74937711231ed23017d40200289fdaf2.48.llvm.16990672811774751478 = <no type information>
+00000001`800313c8 htsvsp!ntdll_NULL_THUNK_DATA = <no type information>
+00000001`800472b0 htsvsp!_IMPORT_DESCRIPTOR_WS2_32 = <no type information>
+00000001`80002f10 htsvsp!RNvYNtNtNtNtCse32JJ5O6R1_3std3sys5stdio7windows6StderrNtNtNtCs5tl1yFn7Ubu_4core2io5write5Write9write_allCsdfJGulZoK4j_6HtsVsp.llvm.17581363416712287783 (_RNvYNtNtNtNtCse32JJ5O6R1_3std3sys5stdio7windows6StderrNtNtNtCs5tl1yFn7Ubu_4core2io5write5Write9write_allCsdfJGulZoK4j_6HtsVsp.llvm.17581363416712287783)
+00000001`80031288 htsvsp!_imp_InterlockedFlushSList = <no type information>
+00000001`8001ab77 htsvsp!RNvXNtCs9tQioDIrol4_14rustc_demangle6legacyNtB2_8DemangleNtNtCs5tl1yFn7Ubu_4core3fmt7Display3fmt (_RNvXNtCs9tQioDIrol4_14rustc_demangle6legacyNtB2_8DemangleNtNtCs5tl1yFn7Ubu_4core3fmt7Display3fmt)
+00000001`800072f0 htsvsp!RNvNtNtCsdfJGulZoK4j_6HtsVsp7network8shutdown13reset_signals (_RNvNtNtCsdfJGulZoK4j_6HtsVsp7network8shutdown13reset_signals)
+00000001`8003176d htsvsp!anon.db7ae9d10c0d33ef617a0d70b897c0a3.24.llvm.17581363416712287783 = <no type information>
+00000001`80031378 htsvsp!WS2_32_NULL_THUNK_DATA = <no type information>
+00000001`80048128 htsvsp!RNvNtNtNtCs5tl1yFn7Ubu_4core2io5error12os_functions12OS_FUNCTIONS = <no type information>
+00000001`800322c8 htsvsp!anon.74937711231ed23017d40200289fdaf2.4.llvm.16990672811774751478 = <no type information>
+00000001`8003248d htsvsp!anon.74937711231ed23017d40200289fdaf2.19.llvm.16990672811774751478 = <no type information>
+00000001`80031028 htsvsp!_imp_ResetEvent = <no type information>
+00000001`80031000 htsvsp!_imp_CloseHandle = <no type information>
+00000001`800322e8 htsvsp!anon.74937711231ed23017d40200289fdaf2.5.llvm.16990672811774751478 = <no type information>
+00000001`8000b630 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3211wsa_startup (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3211wsa_startup)
+00000001`8003fc00 htsvsp!_log10_256_tail = <no type information>
+00000001`80037910 htsvsp!_xmm = <no type information>
+00000001`8003aab0 htsvsp!_xmm = <no type information>
+00000001`800344a0 htsvsp!_xmm = <no type information>
+00000001`80037920 htsvsp!_xmm = <no type information>
+00000001`800378e0 htsvsp!_xmm = <no type information>
+00000001`8003259d htsvsp!anon.74937711231ed23017d40200289fdaf2.29.llvm.16990672811774751478 = <no type information>
+00000001`80031188 htsvsp!_imp_FindFirstFileExW = <no type information>
+00000001`80032300 htsvsp!anon.74937711231ed23017d40200289fdaf2.6.llvm.16990672811774751478 = <no type information>
+00000001`800378d0 htsvsp!_xmmfff10000ffff2000ffffff8100000000 = <no type information>
+00000001`800313c0 htsvsp!_imp_DbgPrintEx = <no type information>
+00000001`80032679 htsvsp!anon.74937711231ed23017d40200289fdaf2.39.llvm.16990672811774751478 = <no type information>
+00000001`80032318 htsvsp!anon.74937711231ed23017d40200289fdaf2.7.llvm.16990672811774751478 = <no type information>
+00000001`8000bc50 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win329recv_into (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win329recv_into)
+00000001`8003276e htsvsp!anon.74937711231ed23017d40200289fdaf2.49.llvm.16990672811774751478 = <no type information>
+00000001`800012f0 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp5queue11evt_io_read.llvm.17581363416712287783 (_RNvNtCsdfJGulZoK4j_6HtsVsp5queue11evt_io_read.llvm.17581363416712287783)
+00000001`8000ba00 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3213accept_socket (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3213accept_socket)
+00000001`80033945 htsvsp!anon.3731803daec5c11194a6b0cfef461bfc.31.llvm.5642519230817078326 = <no type information>
+00000001`800312a8 htsvsp!_imp_SetUnhandledExceptionFilter = <no type information>
+00000001`80031168 htsvsp!_imp_GetCurrentThread = <no type information>
+00000001`8004729c htsvsp!_IMPORT_DESCRIPTOR_KERNEL32 = <no type information>
+00000001`80031228 htsvsp!_imp_FlsFree = <no type information>
+00000001`8001ba33 htsvsp!RNvXs0_NtCs9tQioDIrol4_14rustc_demangle2v0NtB5_5IdentNtNtCs5tl1yFn7Ubu_4core3fmt7Display3fmt (_RNvXs0_NtCs9tQioDIrol4_14rustc_demangle2v0NtB5_5IdentNtNtCs5tl1yFn7Ubu_4core3fmt7Display3fmt)
+00000001`800378f0 htsvsp!_xmm = <no type information>
+00000001`800050f0 htsvsp!RNvXsm_NtCs5tl1yFn7Ubu_4core3fmtONtNtNtCs3aHyWZVLXau_7wdk_sys5types8bindings12WDFREQUEST__NtB5_7Pointer3fmtCsdfJGulZoK4j_6HtsVsp (_RNvXsm_NtCs5tl1yFn7Ubu_4core3fmtONtNtNtCs3aHyWZVLXau_7wdk_sys5types8bindings12WDFREQUEST__NtB5_7Pointer3fmtCsdfJGulZoK4j_6HtsVsp)
+00000001`8000b6d0 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3212resolve_ipv4 (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3212resolve_ipv4)
+00000001`8001bfe8 htsvsp!RNvXs1g_NtCs5tl1yFn7Ubu_4core3fmtRhNtB6_5Debug3fmtCs9tQioDIrol4_14rustc_demangle (_RNvXs1g_NtCs5tl1yFn7Ubu_4core3fmtRhNtB6_5Debug3fmtCs9tQioDIrol4_14rustc_demangle)
+00000001`80031218 htsvsp!_imp_SetWaitableTimer = <no type information>
+00000001`8001c5d1 htsvsp!RNvYINtCs9tQioDIrol4_14rustc_demangle21SizeLimitedFmtAdapterQNtNtCs5tl1yFn7Ubu_4core3fmt9FormatterENtBZ_5Write9write_fmtB5_ (_RNvYINtCs9tQioDIrol4_14rustc_demangle21SizeLimitedFmtAdapterQNtNtCs5tl1yFn7Ubu_4core3fmt9FormatterENtBZ_5Write9write_fmtB5_)
+00000001`80031020 htsvsp!_imp_WriteFile = <no type information>
+00000001`8000ac70 htsvsp!RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request17unmark_cancelable (_RNvMNtCs3iyGXmeYabM_10htsvsp_wdf7requestNtB2_7Request17unmark_cancelable)
+00000001`8000ba40 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3213listen_socket (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3213listen_socket)
+00000001`800310a0 htsvsp!_imp_InitializeCriticalSectionEx = <no type information>
+00000001`80033959 htsvsp!anon.3731803daec5c11194a6b0cfef461bfc.32.llvm.5642519230817078326 = <no type information>
+00000001`80009900 htsvsp!RNvNtNtCsdfJGulZoK4j_6HtsVsp7network6client21connect_client_socket.llvm.5642519230817078326 (_RNvNtNtCsdfJGulZoK4j_6HtsVsp7network6client21connect_client_socket.llvm.5642519230817078326)
+00000001`8000adf0 htsvsp!RNvMNtCs3iyGXmeYabM_10htsvsp_wdf8registryNtB2_11RegistryKey18open_devicemap_key (_RNvMNtCs3iyGXmeYabM_10htsvsp_wdf8registryNtB2_11RegistryKey18open_devicemap_key)
+00000001`8000a010 htsvsp!RNvNtCs5PMvxBlLtOj_3wdk5print6__print (_RNvNtCs5PMvxBlLtOj_3wdk5print6__print)
+00000001`800310a8 htsvsp!_imp_LeaveCriticalSection = <no type information>
+00000001`8000b350 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5queue24create_manual_with_ready (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5queue24create_manual_with_ready)
+00000001`80031370 htsvsp!_imp_WSAEnumNetworkEvents = <no type information>
+00000001`80007390 htsvsp!RNvNtNtCsdfJGulZoK4j_6HtsVsp7network8shutdown4stop (_RNvNtNtCsdfJGulZoK4j_6HtsVsp7network8shutdown4stop)
+00000001`800311c0 htsvsp!_imp_CreateMutexA = <no type information>
+00000001`8002f340 htsvsp!RNvMs8_NtCsgnJKlIo1UCU_5alloc7raw_vecNtB5_11RawVecInner11finish_growCsdfJGulZoK4j_6HtsVsp.llvm.17581363416712287783 (_RNvMs8_NtCsgnJKlIo1UCU_5alloc7raw_vecNtB5_11RawVecInner11finish_growCsdfJGulZoK4j_6HtsVsp.llvm.17581363416712287783)
+00000001`80002200 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp5queue21evt_io_device_control.llvm.17581363416712287783 (_RNvNtCsdfJGulZoK4j_6HtsVsp5queue21evt_io_device_control.llvm.17581363416712287783)
+00000001`8000b1e0 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5queue23create_default_parallel (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5queue23create_default_parallel)
+00000001`8000ad60 htsvsp!RNvMNtCs3iyGXmeYabM_10htsvsp_wdf8registryNtB2_11RegistryKey15open_device_key (_RNvMNtCs3iyGXmeYabM_10htsvsp_wdf8registryNtB2_11RegistryKey15open_device_key)
+00000001`80001ea0 htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp5queue18drain_manual_queue.llvm.17581363416712287783 (_RNvNtCsdfJGulZoK4j_6HtsVsp5queue18drain_manual_queue.llvm.17581363416712287783)
+00000001`80048130 htsvsp!_imp__RNvNtNtNtCs5tl1yFn7Ubu_4core7unicode12unicode_data11white_space14WHITESPACE_MAP = <no type information>
+00000001`80048c60 htsvsp!RNvNtCse32JJ5O6R1_3std9panicking4HOOK = <no type information>
+00000001`800051f0 htsvsp!DriverEntry (DriverEntry)
+00000001`80031318 htsvsp!_imp_shutdown = <no type information>
+00000001`8003396d htsvsp!anon.3731803daec5c11194a6b0cfef461bfc.33.llvm.5642519230817078326 = <no type information>
+00000001`80009ef0 htsvsp!RNvMNtNtCs5PMvxBlLtOj_3wdk3wdf5timerNtB2_5Timer4stop (_RNvMNtNtCs5PMvxBlLtOj_3wdk3wdf5timerNtB2_5Timer4stop)
+00000001`80031398 htsvsp!api-ms-win-core-synch-l1-2-0_NULL_THUNK_DATA = <no type information>
+00000001`80031248 htsvsp!_imp_IsThreadAFiber = <no type information>
+00000001`800472c4 htsvsp!_IMPORT_DESCRIPTOR_api-ms-win-core-synch-l1-2-0 = <no type information>
+00000001`800312f0 htsvsp!_imp_WSAStartup = <no type information>
+00000001`800472d8 htsvsp!_NULL_IMPORT_DESCRIPTOR = <no type information>
+00000001`8000bb80 htsvsp!RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3223wsa_enum_network_events (_RNvNtCs3iyGXmeYabM_10htsvsp_wdf5win3223wsa_enum_network_events)
+00000001`80048d88 htsvsp!`__local_stdio_scanf_options'::`2'::_OptionsStorage = <no type information>
+00000001`80021e9c htsvsp!FxGetNextClassBindInfo =  (inline caller) htsvsp!FxStubBindClasses+64
+00000001`8002f3fb htsvsp!std::sync::once::Once::call_once_force =  (inline caller) htsvsp!std::sync::once_lock::OnceLock::initialize<u64,std::sync::once_lock::impl$0::get_or_init::closure_env$0<u64,std::sync::once_lock::impl$0::try_insert::closure_env$0<u64> >,never$>+a
+00000001`8002f3fb htsvsp!std::sys::sync::once::futex::Once::is_completed =  (inline caller) htsvsp!std::sync::once_lock::OnceLock::initialize<u64,std::sync::once_lock::impl$0::get_or_init::closure_env$0<u64,std::sync::once_lock::impl$0::try_insert::closure_env$0<u64> >,never$>+a
+00000001`8002f3fb htsvsp!core::sync::atomic::Atomic::load =  (inline caller) htsvsp!std::sync::once_lock::OnceLock::initialize<u64,std::sync::once_lock::impl$0::get_or_init::closure_env$0<u64,std::sync::once_lock::impl$0::try_insert::closure_env$0<u64> >,never$>+a
+00000001`8002f3fb htsvsp!core::sync::atomic::atomic_load =  (inline caller) htsvsp!std::sync::once_lock::OnceLock::initialize<u64,std::sync::once_lock::impl$0::get_or_init::closure_env$0<u64,std::sync::once_lock::impl$0::try_insert::closure_env$0<u64> >,never$>+a
+0:000> q
+quit:
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\atlmfc.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\ObjectiveC.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\concurrency.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\cpp_rest.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\stl.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Data.Json.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Geolocation.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Sensors.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Media.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\windows.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\winrt.natvis'
