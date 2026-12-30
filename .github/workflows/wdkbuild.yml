@@ -27,6 +27,11 @@ jobs:
         
     - name: Setup NuGet
       run: nuget restore .\packages.config -PackagesDirectory .\packages\ 
+
+    - name: Install cargo-wdk
+      # htsvsp.sln contains rust/htsvsp.vcxproj, which builds the driver package
+      # with cargo-wdk; pinned to the version PLAN.md §2.5.2 was checked against.
+      run: cargo install cargo-wdk --version 0.2.0 --locked
       
     - name: Build
       working-directory: ${{env.GITHUB_WORKSPACE}}

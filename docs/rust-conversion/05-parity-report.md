@@ -119,7 +119,7 @@ the data path's per-request lines sit behind `TRACE_LEVEL_VERBOSE`, so a release
 
 | Gate | What it requires | Status 2026-12-26 |
 |---|---|---|
-| **G1** | `build.ps1 -buildSystem cargo` succeeds; clippy + fmt clean | **green** — build number 98, `Release x64 Build Complete Status 0` (`m7/framework-build-rust-x64.log`); clippy `-D warnings` and `fmt --check` exit 0 |
+| **G1** | `build.ps1 -buildSystem cargo` succeeds; clippy + fmt clean | **green** — build number 98, `Release x64 Build Complete Status 0` (`m7/framework-build-rust-x64.log`); clippy `-D warnings` and `fmt --check` exit 0. **Restated at M8 review round 2 (2026-12-27):** the gate's substance is "the framework builds the signed package", and it is now measured through the *one* build — `rust/htsvsp.vcxproj` in `htsvsp.sln`, so `build.ps1` (MSBuild mode) builds the applications and the driver together. Build number 112 → `Release x64 Build Complete Status 0`, staged `bin/Release/x64/htsvsp/htsvsp.dll` (316,416 bytes), INF `DriverVer = 12/27/2026,1.0.0.112`. `-buildSystem cargo` remains available and unchanged (`PLAN.md` §3 M8 deviation 5); it is no longer how this repository is built. |
 | **G2** | package without `--sample`, strict `infverif`, `inf2cat` signability `Errors: None`, staged under `bin/<config>/<platform>/`, no `VCRUNTIME140.dll` in the imports | **green** — `cargo wdk build` runs `stampinf`, `inf2cat`, `infverif` and signs both files; staged to `bin/Release/x64/htsvsp/` |
 | **G3** | `cargo test --workspace` green (includes the ABI size assertions) | **green** — 72 tests, 0 failed, 1 ignored doctest |
 | **G4** | install on the DUT, device Started, uninstall clean, no `WUDFHost` crash | **green at M6** — `dut-run-m6-9.log`, 21/21 checks, ten cycles |
@@ -199,10 +199,26 @@ as **failed** rather than quietly replaced:
 ## 9. What M8 still owes
 
 * **A clean install** of the Rust package (not an upgrade over the C++ one) with the full parity
-  matrix green on the DUT — the M4/G5 and M5/M6 numbers above were measured on installs/
-  upgrades in that order, not on a clean machine.
+  matrix green on the DUT — **done at M8**: `scripts/dut-smoke/payload-m8.ps1` purges the guest and
+  gates on being clean (`M8-CLEAN PASS packages=0 devnode_gone=True`), installs the single Rust
+  package and reproduces the 44-record matrix byte-identically on two runs —
+  `VERDICT=PASS deltas=0 cases=44`, transcript sha256 `3eed196b…`, which is the committed blob's
+  hash (line-ending normalised; the worktree copy hashes differently under `core.autocrlf=true`).
+  Evidence: `docs/w11test-baseline/2026-12-27/m8/dut-run-m8-{1,2}.log`.
 * **The G6 throughput bullet** (§4): the port is at 0.683–0.735 of the C++ baseline on
-  4096-byte reads. §7.4 makes that a blocker for sign-off.
-* **The WinDbg session against a Xen/XCP-ng pty** (`03` §6.2 step 4) — the one use case the
-  product exists for (R27 needs the hypervisor).
-* **Retirement of `ComPort/*.cpp`**, the solution entry, the CodeQL paths, and the §9 checklist.
+  4096-byte reads. §7.4 makes that a blocker for sign-off; M5 was merged with the shortfall
+  recorded (deviation 10 in the M5 section), so this bullet is **still short** and is the one
+  measured parity number the sign-off has to weigh.
+* **The WinDbg session against a Xen/XCP-ng pty** (`03` §6.2 step 4) — **measured at M8, not met**.
+  The pty exists (`W10LTSC21H2`: `platform:hvm_serial=tcp::7002,server,nodelay,nowait` on
+  `xentest2`), the DUT reaches it (`M8-KD-REACH PASS`), the driver's client mode connects to it
+  (`transport state 2` = `CLIENT_UP`), and `kd.exe` opens `\\.\COM3` and writes 544 bytes — but the
+  guest returns nothing: it is at its Windows lock screen, i.e. booted without serial kernel
+  debugging, and enabling that (`bcdedit /debug on`, `bcdedit /dbgsettings serial debugport:1
+  baudrate:115200`) needs a login inside the guest. Evidence:
+  `docs/w11test-baseline/2026-12-27/m8/{dut-run-m8-2.log,xen-pty-evidence.txt}`.
+* **Retirement of `ComPort/*.cpp`**, the solution entry, the CodeQL paths, and the §9 checklist —
+  **done at M8** for the deletion, the solution entry (`htsVsp` out of `htsvsp.sln`, and CI still
+  builds the solution) and the CodeQL paths (`languages: rust`, `build-mode: none`); the §9
+  checklist is the reviewer's. Note the CodeQL job never covered `App/**` — its old
+  `projectPath` was `./ComPort` — so no C++-app analysis was lost that ever existed.

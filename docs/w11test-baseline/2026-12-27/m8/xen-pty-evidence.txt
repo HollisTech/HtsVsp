@@ -1,0 +1,65 @@
+# M8 DoD 2 - hypervisor side, captured 2026-12-27T14:19:34-05:00 on tryst
+
+## 1. access: the Xen hosts take root SSH with the on-disk default key, no agent
+$ ssh -o BatchMode=yes -o IdentityAgent=none root@xentest hostname
+xentest
+$ for h in xentest xentest2 xenserver1 xenserver-2 xenserver-3; do ssh -o BatchMode=yes root@$h hostname; done
+xentest
+xentest2
+xenserver1
+xenserver-2
+xenserver-3
+
+## 2. product and pool
+$ ssh root@xentest "grep -E \"PRODUCT_BRAND|PRODUCT_VERSION\" /etc/xensource-inventory; xe pool-list params=name-label"
+PRODUCT_VERSION='8.3.0'
+PRODUCT_VERSION_TEXT='8.3'
+PRODUCT_BRAND='XCP-ng'
+COMPANY_PRODUCT_BRAND='XCP-ng'
+name-label ( RW)    : TEST
+
+
+
+## 3. the pty: the guest serial port is a TCP server on its host
+$ xe vm-param-get uuid=<W10LTSC21H2> param-name=platform | sed s/"; "/"\n"/g | grep hvm_serial
+ hvm_serial: tcp::7002,server,nodelay,nowait
+$ xe vm-param-get uuid=<W10LTSC21H2> param-name=resident-on  # then host name
+080ea18d-741d-4225-a5b9-df7314ad8e1a
+running
+$ ss -ltnp | grep 7002   (on xentest2, the resident host)
+LISTEN   0         1                   0.0.0.0:7002             0.0.0.0:*        users:(("qemu-system-i38",pid=3458069,fd=28))                                  
+LISTEN   0         1                      [::]:7002                [::]:*        users:(("qemu-system-i38",pid=3458069,fd=29))                                  
+
+## 4. the host firewall rule this needed (docs/README.md process: open tcp 7001-7010)
+$ iptables -L RH-Firewall-1-INPUT -n --line-numbers | tail -4   (xentest2)
+9    ACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpt:21064
+10   ACCEPT     udp  --  0.0.0.0/0            0.0.0.0/0            multiport dports 5404,5405
+11   ACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpts:7001:7010
+12   REJECT     all  --  0.0.0.0/0            0.0.0.0/0            reject-with icmp-host-prohibited
+$ iptables -L RH-Firewall-1-INPUT -n --line-numbers | tail -4   (xentest)
+9    ACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpt:21064
+10   ACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpts:7001:7010
+11   ACCEPT     udp  --  0.0.0.0/0            0.0.0.0/0            multiport dports 5404,5405
+12   REJECT     all  --  0.0.0.0/0            0.0.0.0/0            reject-with icmp-host-prohibited
+
+## 5. the guest is alive (ARP) but answers no service (its own firewall)
+$ ping -c2 192.168.1.51 ; arp -an | grep ba:b4:c3   (from xentest2, the guest host)
+2 packets transmitted, 0 received, 100% packet loss, time 1027ms
+
+? (192.168.1.51) at ba:b4:c3:33:f9:b7 [ether] on xenbr0
+$ test 7002 reachable from the DUT: see M8-KD-REACH in docs/w11test-baseline/2026-12-27/m8/dut-run-m8-2.log
+
+## 6. what the guest is doing: its console, via the QEMU VNC socket
+# /run/xen/vnc-<domid> on the resident host, forwarded with ssh -L and read with a
+# minimal RFB client; one shift keypress wakes a blanked display. The frame showed
+# the Windows lock screen (2:17, Sunday December 27). Saved as
+# w10ltsc21h2-console-2026-12-27.png beside this file.
+$ xl list   (xentest2)
+Name                                        ID   Mem VCPUs	State	Time(s)
+Domain-0                                     0  1840     4     r-----  772504.8
+adorno ubunto 24.04 LTS                      1  4097     2     -b----  792594.9
+W10LTSC21H2                                  7  4097     4     -b----   58160.4
+
+## 7. the other Windows VMs on the pool are not bootable Windows installs
+$ xe vm-start uuid=<Win1124H2xcp> ; console shows the UEFI Interactive Shell (no OS on disk)
+# Win11xcp and its snapshots are halted; Win1124H2xcp has no installed OS (UEFI shell).

@@ -1,0 +1,33 @@
+# PDB source inventory — M8 review round 5 (2026-12-30)
+
+Which source files each packaged PDB names, measured on this tree after `[profile.release]
+debug = "full"` (`d12433a`) and the pre-change build left in the cargo target directory.
+
+Method: a PDB stores the source paths of the compilation units it covers as plain ASCII in its
+string table, so the paths can be counted without a debugger. Each file was scanned for ASCII
+strings matching `htsvsp\src\<name>.rs` (driver) or `htsvsp-probe\src\<name>.rs` (probe):
+
+```python
+import re
+pat = re.compile(rb"htsvsp\\src\\[A-Za-z0-9_]+\.rs")          # driver
+# pat = re.compile(rb"htsvsp-probe\\src\\[A-Za-z0-9_]+\.rs")   # probe
+names = sorted({m.group(0).decode().split("\\")[-1] for m in pat.finditer(open(path, "rb").read())})
+```
+
+| PDB | Bytes | `htsvsp\src\` sources named | `htsvsp-probe\src\` sources named |
+|---|---|---|---|
+| `rust/target/x86_64-pc-windows-msvc/release/build/htsvsp/a162033aef24f50a/out/HtsVsp.pdb` (pre-change, 2026-12-29 14:57) | 4,542,464 | **0** | 0 |
+| `bin/Release/x64/htsvsp/htsvsp.pdb` | 5,378,048 | **6** — `device.rs`, `driver.rs`, `lib.rs`, `log.rs`, `queue.rs`, `serial.rs` | 0 |
+| `bin/Debug/x64/htsvsp/htsvsp.pdb` | 7,983,104 | **6** — same six | 0 |
+| `bin/Release/ARM64/htsvsp/htsvsp.pdb` | 5,320,704 | **6** — same six | 0 |
+| `rust/target/release/htsvsp_probe.pdb` (Release, `cargo build -p htsvsp-probe --release`) | 6,475,776 | 0 | **5** — `cases.rs`, `datapath.rs`, `json.rs`, `main.rs`, `win32.rs` |
+
+The probe crate has five source files (`rust/htsvsp-probe/src/`: `cases.rs`, `datapath.rs`,
+`json.rs`, `main.rs`, `win32.rs`), and its release PDB names all five — an earlier record said
+"four", which matches only a debug build from before `datapath.rs` existed
+(`rust/target/debug/build/htsvsp-probe/ed667d14ec673717/out/htsvsp_probe.pdb`, 6,287,360 bytes,
+four sources) and not the crate as it is.
+
+Debugger-side counterpart, on the same pre-change build (`cdb-before-source-line.txt`): `u` on the
+mangled symbol prints the symbol with no `[file @ line]` annotation, where the changed build prints
+`[C:\...\rust\htsvsp\src\device.rs @ 544]` (`cdb-after-source-line.txt`).

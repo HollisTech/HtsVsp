@@ -2,10 +2,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.3.11527.330 d18.3
 MinimumVisualStudioVersion = 12.0
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ComPort", "ComPort", "{F7F21610-DDE7-4709-9C48-68A0ABD1FF65}"
-EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "htsVsp", "ComPort\htsvsp.vcxproj", "{65A037CB-9245-442A-A791-5CFC34E97BF7}"
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "App", "App", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "vspControl", "App\vspControl\vspControl.vcxproj", "{91BB54C2-1EC4-4255-87EB-3928EB64610D}"
@@ -13,6 +9,8 @@ EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "unitTest", "App\unitTest\unitTest.vcxproj", "{17909B1A-FCF4-4B06-A07F-3CE6E95D56AF}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FileTransfer", "App\FileTransfer\FileTransfer.vcxproj", "{8E3B293A-676A-4811-B98B-C9E87A4986B5}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "htsvsp", "rust\htsvsp.vcxproj", "{50417C73-9C1E-42B1-B451-1D42C644DC9B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -22,14 +20,6 @@ Global
 		Release|x64 = Release|x64
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{65A037CB-9245-442A-A791-5CFC34E97BF7}.Debug|ARM64.ActiveCfg = Debug|ARM64
-		{65A037CB-9245-442A-A791-5CFC34E97BF7}.Debug|ARM64.Build.0 = Debug|ARM64
-		{65A037CB-9245-442A-A791-5CFC34E97BF7}.Debug|x64.ActiveCfg = Debug|x64
-		{65A037CB-9245-442A-A791-5CFC34E97BF7}.Debug|x64.Build.0 = Debug|x64
-		{65A037CB-9245-442A-A791-5CFC34E97BF7}.Release|ARM64.ActiveCfg = Release|ARM64
-		{65A037CB-9245-442A-A791-5CFC34E97BF7}.Release|ARM64.Build.0 = Release|ARM64
-		{65A037CB-9245-442A-A791-5CFC34E97BF7}.Release|x64.ActiveCfg = Release|x64
-		{65A037CB-9245-442A-A791-5CFC34E97BF7}.Release|x64.Build.0 = Release|x64
 		{91BB54C2-1EC4-4255-87EB-3928EB64610D}.Debug|ARM64.ActiveCfg = Debug|ARM64
 		{91BB54C2-1EC4-4255-87EB-3928EB64610D}.Debug|ARM64.Build.0 = Debug|ARM64
 		{91BB54C2-1EC4-4255-87EB-3928EB64610D}.Debug|x64.ActiveCfg = Debug|x64
@@ -54,12 +44,19 @@ Global
 		{8E3B293A-676A-4811-B98B-C9E87A4986B5}.Release|ARM64.Build.0 = Release|x64
 		{8E3B293A-676A-4811-B98B-C9E87A4986B5}.Release|x64.ActiveCfg = Release|x64
 		{8E3B293A-676A-4811-B98B-C9E87A4986B5}.Release|x64.Build.0 = Release|x64
+		{50417C73-9C1E-42B1-B451-1D42C644DC9B}.Debug|ARM64.ActiveCfg = Debug|ARM64
+		{50417C73-9C1E-42B1-B451-1D42C644DC9B}.Debug|ARM64.Build.0 = Debug|ARM64
+		{50417C73-9C1E-42B1-B451-1D42C644DC9B}.Debug|x64.ActiveCfg = Debug|x64
+		{50417C73-9C1E-42B1-B451-1D42C644DC9B}.Debug|x64.Build.0 = Debug|x64
+		{50417C73-9C1E-42B1-B451-1D42C644DC9B}.Release|ARM64.ActiveCfg = Release|ARM64
+		{50417C73-9C1E-42B1-B451-1D42C644DC9B}.Release|ARM64.Build.0 = Release|ARM64
+		{50417C73-9C1E-42B1-B451-1D42C644DC9B}.Release|x64.ActiveCfg = Release|x64
+		{50417C73-9C1E-42B1-B451-1D42C644DC9B}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
-		{65A037CB-9245-442A-A791-5CFC34E97BF7} = {F7F21610-DDE7-4709-9C48-68A0ABD1FF65}
 		{91BB54C2-1EC4-4255-87EB-3928EB64610D} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{17909B1A-FCF4-4B06-A07F-3CE6E95D56AF} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{8E3B293A-676A-4811-B98B-C9E87A4986B5} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}

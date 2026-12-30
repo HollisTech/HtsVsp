@@ -1,0 +1,235 @@
+
+=== environment ===
+time=2026-12-30T08:18:06.6714308-05:00
+host=W11TEST identity=NT AUTHORITY\SYSTEM
+os=Microsoft Windows 11 Enterprise build=22631
+target pty=192.168.1.4:7002 baud=115200 kd timeout=120s
+
+=== inputs under test ===
+htsvsp.cat                    8110 bytes  sha256=c7ec72b0f086b4b4e9a330fc6d5c697d1bd16e397c644db231774fdff517ff43
+htsvsp.dll                  315904 bytes  sha256=94c25e9ec44af777f764a3ac907d57e8a12305c1daf514c2a6a79ed1252d6c1d
+htsvsp.inf                    6280 bytes  sha256=e65e8b170d2cff78ebf83a23e4c0d68d9a8d9c81834fe2760995c47f9794f1f7
+htsvsp.pdb                 5378048 bytes  sha256=2122f41769bdbac9c2c980391206047c5f6271b5ecac0e05c414ba51da31dd60
+vspControl.exe              475136 bytes  sha256=b58a3df7b497c408f4823127f0ef639df53ae3c7dd8ff13e9a1512a5f0944d7d
+WDRLocalTestCert.cer           809 bytes  sha256=0778aed026878d4780f80a0dcca3efd7f8157334a7d7068562ad281a82131bfc
+devcon.exe                  120376 bytes  sha256=a2f47f0800e328b6503420c13a3852e38324b419012710f36463ed3e5bed4a35
+htsvsp-probe.exe            462848 bytes  sha256=a68cbedc10d3db7cf509a9b6945a7cad631e6a438b6378ed9689edc90916b465
+m8-ioctl.run1.json           14265 bytes  sha256=3eed196b83626f38e9fff78b2a7b50484df24530f6af4a4783c9180a4176ff57
+m8-ioctl.run1.meta.json        483 bytes  sha256=dcc5f3957d673f7babfb38d95175d41c6d3d7191af11ce3a42304541a93ef208
+m8-ioctl.run2.json           14265 bytes  sha256=3eed196b83626f38e9fff78b2a7b50484df24530f6af4a4783c9180a4176ff57
+m8-ioctl.run2.meta.json        483 bytes  sha256=cc91aeb4f187bfa61710966582b68cdf873a9530021ceed8e7330a82de78765e
+m8-kd.log                     1224 bytes  sha256=55bf378144d6759de654c66cb6b09f4b811bb925c1fd53cf8674fce7af49668a
+m8-kd.stderr.log                 0 bytes  sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+m8-kd.stdout.log              1222 bytes  sha256=67983c405f50e3a2d6253108f010ffa5c6a92b8c5cb2ebfb0a017fb49d4ceaff
+staged rust dll sha256=94c25e9ec44af777f764a3ac907d57e8a12305c1daf514c2a6a79ed1252d6c1d
+staged inf DriverVer = 12/30/2026,1.0.0.130
+C++ package staged alongside: False
+kd.exe 10.0.26100.1742 (WinBuild.160101.0800) sha256=1808f1d47d87af0e7929a86f8d0d0cbbc6f9e1d4168b2316766db5de0e74e9c8
+
+=== pre-state (what the purge has to remove) ===
+Microsoft PnP Utility
+
+No devices were found on the system.
+
+store packages before: 
+SERIALCOMM values before: \Device\000000ab=COM3; \Device\000000ac=COM3
+
+=== purge: devnode, every htsvsp store package, stale WUDFHost ===
+Microsoft PnP Utility
+
+pnputil /remove-device exit=0
+
+=== clean-state gate (M8 DoD 1: a clean install, not an upgrade) ===
+remaining store packages: 0
+devnode gone: True
+M8-CLEAN PASS packages=0 devnode_gone=True
+
+=== trust WDRLocalTestCert ===
+imported into LocalMachine\Root
+imported into LocalMachine\TrustedPublisher
+
+=== install the rust package (the only driver package on this guest) ===
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m8\rust\htsvsp.inf.
+Drivers installed successfully.
+
+devcon install exit=0
+published name: oem12.inf
+M8-INSTALL PASS devcon exit=0
+
+=== verify: Started, and the module that answers is the staged DLL ===
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem12.inf
+
+
+M8-STARTED PASS status Started=True
+  mapping: WUDFHost pid=5080 version=1.0.0.130-ec9e37f sha256=94c25e9ec44af777f764a3ac907d57e8a12305c1daf514c2a6a79ed1252d6c1d file=c:\windows\system32\driverstore\filerepository\htsvsp.inf_amd64_0447047ff209754a\htsvsp.dll
+M8-HOSTLOAD PASS mappings=1 loaded_version=1.0.0.130-ec9e37f staged=94c25e9ec44af777f764a3ac907d57e8a12305c1daf514c2a6a79ed1252d6c1d loaded=94c25e9ec44af777f764a3ac907d57e8a12305c1daf514c2a6a79ed1252d6c1d
+
+=== parity matrix, run 1 (44 records against the committed fixture) ===
+probe port=COM3 (value name \Device\000000ab)
+probe exit=0
+probe transcript sha256=3eed196b83626f38e9fff78b2a7b50484df24530f6af4a4783c9180a4176ff57
+M8-PROBE1 PASS exit=0
+
+=== parity matrix, run 2 (determinism) ===
+probe exit=0
+run1=3EED196B83626F38E9FFF78B2A7B50484DF24530F6AF4A4783C9180A4176FF57
+run2=3EED196B83626F38E9FFF78B2A7B50484DF24530F6AF4A4783C9180A4176FF57
+M8-PROBE2 PASS exit=0
+M8-DETERMINISM PASS byte-identical=True
+
+=== transcript head (the host diffs the whole file against the fixture) ===
+{
+  "schema": "htsvsp.parity.ioctl/1",
+  "probe_version": "0.1.0",
+  "port": "COM3",
+  "matrix": "PLAN.md 7.3",
+  "codes_covered": 30,
+
+=== DoD 2 - reach the Xen pty from this guest ===
+M8-KD-REACH PASS tcp=192.168.1.4:7002 reachable=True
+
+=== DoD 2 - point the virtual COM port at the pty (client mode) ===
+configuring htsvsp at COM3 as client of 192.168.1.4:7002
+found htsvsp at \\.\COM3
+htsvsp at \\.\COM3 configured
+vspControl configure exit=0
+--- vspControl --report (after configure, before kd) ---
+found htsvsp at \\.\COM3
+found htsvsp at \\.\COM3
+bytes written:     0
+bytes read:        0
+interval events:   0
+total tm events:   0
+total sock events: 0
+read sock events:  0
+recv data success: 0
+read queue events: 0
+read de-queues:    0
+wait timeouts:     0
+peer disconnects:  0
+reconnects:        0
+reconnect givups:  0
+reads no transport:0
+queue drains:      0
+file cleanups:     0
+transport state:   2
+wait units:        3
+trace level:       1
+
+=== DoD 2 - WinDbg (kd.exe) on that COM port ===
+kd -k com:port=COM3,baud=115200 -y "C:\ProgramData\hermes-lc\m8\sym" -logo "C:\ProgramData\hermes-lc\m8\m8-kd.log" -c "vertarget; .echo M8-KD-SESSION; q"
+kd did not exit within 120s: stopping it (no target answered)
+--- m8-kd.stdout.log ---
+
+************* Preparing the environment for Debugger Extensions Gallery repositories **************
+   ExtensionRepository : Implicit
+   UseExperimentalFeatureForNugetShare : true
+   AllowNugetExeUpdate : true
+   NonInteractiveNuget : true
+   AllowNugetMSCredentialProviderInstall : true
+   AllowParallelInitializationOfLocalRepositories : true
+
+   EnableRedirectToV8JsProvider : false
+
+   -- Configuring repositories
+      ----> Repository : LocalInstalled, Enabled: true
+      ----> Repository : UserExtensions, Enabled: true
+
+>>>>>>>>>>>>> Preparing the environment for Debugger Extensions Gallery repositories completed, duration 0.015 seconds
+
+************* Waiting for Debugger Extensions Gallery to Initialize **************
+
+>>>>>>>>>>>>> Waiting for Debugger Extensions Gallery to Initialize completed, duration 0.000 seconds
+   ----> Repository : LocalInstalled, Enabled: true, Packages count: 0
+   ----> Repository : UserExtensions, Enabled: true, Packages count: 0
+
+Microsoft (R) Windows Debugger Version 10.0.26100.1742 AMD64
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+Opened \\.\COM3
+Kernel Debug Target Status: [no_debuggee]; Retries: [0] times in last [7] seconds.
+Waiting to reconnect...
+--- m8-kd.log ---
+Opened log file 'C:\ProgramData\hermes-lc\m8\m8-kd.log'
+
+************* Preparing the environment for Debugger Extensions Gallery repositories **************
+   ExtensionRepository : Implicit
+   UseExperimentalFeatureForNugetShare : true
+   AllowNugetExeUpdate : true
+   NonInteractiveNuget : true
+   AllowNugetMSCredentialProviderInstall : true
+   AllowParallelInitializationOfLocalRepositories : true
+
+   EnableRedirectToV8JsProvider : false
+
+   -- Configuring repositories
+      ----> Repository : LocalInstalled, Enabled: true
+      ----> Repository : UserExtensions, Enabled: true
+
+>>>>>>>>>>>>> Preparing the environment for Debugger Extensions Gallery repositories completed, duration 0.015 seconds
+
+************* Waiting for Debugger Extensions Gallery to Initialize **************
+
+>>>>>>>>>>>>> Waiting for Debugger Extensions Gallery to Initialize completed, duration 0.000 seconds
+   ----> Repository : LocalInstalled, Enabled: true, Packages count: 0
+   ----> Repository : UserExtensions, Enabled: true, Packages count: 0
+
+Microsoft (R) Windows Debugger Version 10.0.26100.1742 AMD64
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+Opened \\.\COM3
+Waiting to reconnect...
+--- m8-kd.stderr.log ---
+M8-KD FAIL connection_established=False commands_ran=False kd_exited=False
+M8-KD-DIAG no debugger connection: the pty answered nothing, or the target is not configured for serial kernel debugging (bcdedit /debug on, /dbgsettings serial debugport:1 baudrate=115200)
+--- vspControl --report (after kd) ---
+found htsvsp at \\.\COM3
+found htsvsp at \\.\COM3
+bytes written:     544
+bytes read:        0
+interval events:   0
+total tm events:   236
+total sock events: 0
+read sock events:  0
+recv data success: 0
+read queue events: 237
+read de-queues:    237
+wait timeouts:     0
+peer disconnects:  0
+reconnects:        0
+reconnect givups:  0
+reads no transport:0
+queue drains:      0
+file cleanups:     0
+transport state:   2
+wait units:        3
+trace level:       1
+M8-KD-BYTES transport_state=2 bytes_written=544 bytes_read=0
+
+=== uninstall, and prove nothing is left (the C++ package is retired) ===
+ROOT\PORTS\0000                                             : Removed
+1 device(s) were removed.
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver exit=0
+M8-CLEANUP PASS packages=0 devnode_gone=True
+SERIALCOMM values after: \Device\000000ab=COM3; \Device\000000ac=COM3
+WUDFHost after: 
+
+=== verdict ===
+M8-DOD1 PASS (clean install, staged module loaded, 44-record matrix byte-identical)
+M8-DOD2 FAIL (kd.exe over the Xen pty: reach=True configure=True connection=False bytes_written=544)
+VERDICT=FAIL
+
+=== done ===

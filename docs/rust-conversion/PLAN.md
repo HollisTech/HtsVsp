@@ -89,6 +89,8 @@ rust/
 ├── Cargo.lock                 # committed; wdk-build walks up to find it — never set CARGO_TARGET_DIR (02a §3)
 ├── .cargo/config.toml         # rustflags = ["-C","target-feature=+crt-static"]  (hard gate, 02 §1.2)
 ├── rust-toolchain.toml        # channel = "stable", targets = ["x86_64-pc-windows-msvc"]
+├── htsvsp.vcxproj             # the driver AS AN MSBUILD PROJECT — one `cargo wdk build` per
+│                              # configuration+platform, driven by the solution (M8 review round 2)
 ├── .gitignore                 # target/ + htsvsp/htsvsp.inx (generated, D5)
 │                              # no PowerShell anywhere in rust/ — the front-end is ..\BuildTools\build.ps1 (D12)
 │
@@ -132,7 +134,8 @@ Notes that are load-bearing:
 * **`htsvsp-abi` is a real crate, not a module**, so `htsvsp-probe` can depend on it without linking WDF — which is how the ABI gets validated against the *C++* driver before any Rust driver code exists (§7.2).
 * Only `htsvsp` carries `[package.metadata.wdk.driver-model]` (R5: one WDK configuration per graph).
 * `cargo wdk build` run from `rust/`, **without `--sample`**: in cargo-wdk 0.2.0 that flag is `is_sample_class` (`cli.rs:127-129`) and its only consumer is `run_infverif` (`package_task.rs:595-627`) — it appends `/samples` (or `/msft` on older WDK builds) to `infverif`, or skips `infverif` outright on the buggy WDK build range. It is a rule class for `infverif`, **not** a workspace selector, and our INF has to pass the strict, no-flag rule set (M0 DoD). Extra `infverif` arguments, if wanted, go through `--infverif-args` (`cli.rs:182-192`), which rejects mode flags and INF paths by design.
-* **The build front-end lives in the framework, not in this tree** (D12): `..\BuildTools\build.ps1 -buildSystem cargo` maps `-configurations`/`-platforms`/`-target` onto `--profile`/`--target-arch`/`cargo wdk build|clean`, runs `versionfiles.ps1` for the gitignored `inc/ntverp.h`, exports `STAMPINF_VERSION`, writes the same three log files the MSBuild path writes and stages the package into `bin/<config>/<platform>/`. What the capability covers, and what it deliberately refuses, is §2.5.
+* **The build front-end lives in the framework, not in this tree** (D12): `..\BuildTools\build.ps1 -buildSystem cargo` maps `-configurations`/`-platforms`/`-target` onto `--profile`/`--target-arch`/`cargo wdk build|clean`, runs `versionfiles.ps1` for the gitignored `inc/ntverp.h`, exports `STAMPINF_VERSION`, writes the same three log files the MSBuild path writes and stages the package into `bin/<config>/<platform>/`. What the capability covers, and what it deliberately refuses, is §2.5. **The cargo path is a capability of the framework, not the way this repository is built** (M8 review round 2, 2026-12-27): the owner's ruling is that there is one build that builds everything, so `rust/htsvsp.vcxproj` (below) puts the driver in `htsvsp.sln` and the plain `build.ps1` builds the applications and the driver package together.
+* **The Rust driver is a project in the solution, not a second build beside it** (M8 review round 2, 2026-12-27). `rust/htsvsp.vcxproj` is a `ConfigurationType=Utility` MSBuild project whose build step is exactly one `cargo wdk build --target-arch <amd64|arm64> --profile <release|dev>` per configuration and platform, staging the package `cargo wdk` wrote into `bin/<Configuration>/<Platform>/htsvsp`. Three inputs come from the build rather than from a second resolver, which is why it is an MSBuild project at all: **the WDK content root** (`WDKContentRoot` is set by the `Microsoft.Windows.WDK` NuGet package's own props through the repository's `directory.build.props` — the same WDK servicing the C++ apps import, no `packages.config` parsing in CI), **libclang** (from `LIBCLANG_PATH`, then the toolset's own `VCToolsInstallDir\Llvm\x64\bin`, then the LLVM installer's default location, then a PATH search — each rule answering only when the DLL is actually there, and the rule that answered is printed), and **the WDK host tools** (`infverif.exe` is always the x64 host build even for an ARM64 package, and is taken from the x64 WDK package *at the same version as the content root*; the ARM64 package ships `tools\<sdkver>\ARM64` and nothing for the host, which is how the first ARM64 run of this project failed with `program not found`). The version is still one authority: the project's `VersionFiles` target runs the framework's `versionfiles.ps1` exactly as `htsCommon.targets` does for a C++ build, and `STAMPINF_VERSION` reaches `stampinf` through cargo-wdk's process environment.
 
 ### 2.2 File-by-file mapping
 
@@ -165,7 +168,7 @@ Line counts from `01` §2, so the sizes are honest.
 | `BuildTools/` submodule (`build.ps1`, `signobject.ps1`, `driverProject.ps1`, …) | Builds the C++ apps and the C++ driver until M8; owns version stamping and symbol store. | **Changed (D12/§2.5).** `build.ps1` gains a cargo path — `-buildSystem`, `-buildArgs`, `-libclangPath`, `Cargo.toml` discovery, `doCargoBuild`, the diagnostics split, `bin/` staging, and `versionfiles.ps1` + `STAMPINF_VERSION` — with `docs/build.md`, `readme.md` and a hermetic cargo fixture under `tests/`. The MSBuild path and every existing caller are unchanged. The change lands in the submodule's own repository first (its CI is the proof), then `feature-rust` bumps the gitlink. Version numbers keep coming from `buildFuncs.psm1::buildNumber` + `versionfiles.ps1` (D11/§2.4) — now called by the framework itself rather than by a script beside it. |
 | `App/**` (all four projects, incl. the 17 gtest cases) | D3. Also the parity harness. | No. |
 | `inc/htsvsp.h`, `inc/cxxopts.hpp`, `inc/Logger.h`, `inc/version.h`, `inc/version.props` | Headers for code that stays. `htsvsp.h` is the ABI authority (D4). | No (read-only for bindgen). |
-| `.github/workflows/wdkbuild.yml`, `codeql-driver.yml` | Continue to cover the C++ solution. | Extended at M7 with a `rust/**`-filtered job; not replaced. |
+| `.github/workflows/wdkbuild.yml`, `codeql-driver.yml` | Continue to cover the C++ solution. | **Changed at M8.** `wdkbuild.yml` is the only job left that builds the C++ solution (and it is what proves `htsvsp.sln` still builds without `htsVsp`). `codeql-driver.yml` no longer analyses C/C++ at all: since M8 it runs the official CodeQL action with `languages: rust`, `build-mode: none` over `paths: [rust/**, inc/**]`, keeping the job name `Analysis`. The C++ driver — which was the CodeQL subject — is retired, and the old configuration's `projectPath` was `./ComPort`, so `App/**` was never part of the analysis either. |
 | `htsvsp.sln`, `directory.build.props`, `packages.config` | Still build the apps. | `htsvsp.vcxproj` removed from the solution at M8 (D2 end state). |
 
 ### 2.4 Version data: `M.m.p.<buildnumber>`, one authority, both builds (D11)
@@ -1052,6 +1055,16 @@ tree, `54673e31…` with `INF UmdfLibraryVersion=2.33.0`.
     Deviation 7's second half is superseded by this: the SDK signing tools no longer come from a
     step that guesses the newest `Windows Kits\10\bin\*\x64`, and the WDK content root still comes
     from `packages.config` (Q11's follow-up, unchanged).
+    **Superseded as a mechanism, kept as the reasoning (M8 review round 2, 2026-12-27).** Both halves
+    above describe a *second* build path beside MSBuild, and that path is gone: the owner's ruling on
+    `pullrequestreview-6524879212` was "there should be one build that builds everything … I suggest
+    an msbuild rust project", so `rust/htsvsp.vcxproj` puts the driver inside `htsvsp.sln` (M8
+    deviation 5) and a plain `build.ps1` imports the toolset environment and the WDK NuGet props
+    itself. `cargoEnv.ps1` is therefore no longer called by this repository's CI, and the `BuildTools`
+    gitlink no longer carries it (the pin is back on the submodule's `main`, `a0f29d5`, so this
+    repository again depends only on merged framework commits — the `cargoEnv.ps1` PR
+    `BuildTools#22` is no longer needed by this branch). The reasoning above is kept because it is
+    why the resolution rules inside `rust/htsvsp.vcxproj` are ordered the way they are.
 
 
 
@@ -1064,6 +1077,267 @@ tree, `54673e31…` with `INF UmdfLibraryVersion=2.33.0`.
 * Full parity matrix green on a clean install of the Rust package (not an upgrade over the C++ one).
 * A WinDbg session against a Xen/XCP-ng pty works end-to-end — the one use case the product exists for (`03` §6.2 step 4).
 * Reviewer sign-off recorded on the card; §9 checklist complete.
+
+**Status 2026-12-27: IMPLEMENTED — awaiting review. DoD 1 is measured and green; DoD 2 is measured
+and NOT met — the product path is proven as far as a targetless guest allows, and the one remaining
+step needs a login inside the Xen guest; DoD 3 is yours.** The C++ driver is
+retired on `feature-rust-m8` (branch cut from `origin/main` `e7d4569`, the merge of `HtsVsp#37`):
+`ComPort/` is gone from the tree, the INF, resource script and `serial.h` moved into the Rust tree
+where the package compiles them, `htsVsp` is out of `htsvsp.sln`, and the CI and CodeQL paths follow.
+Package `1.0.0.110` built through the framework from this tree, `Release x64 Build Complete
+Status 0`, staged DLL sha256 `ff8f3d96…`. **Re-verified 2026-12-28 08:05 EST: nothing moved** —
+branch head still `8263536`, `HtsVsp#38` open with `merged: false`, host gates re-run green
+(`cargo build`, 72 tests, fmt and clippy exit 0), M8 remains the last milestone in this plan, and
+no later work exists to start. **Status 2026-12-30: still IMPLEMENTED — awaiting review, with review
+round 4 answered (deviation 6).** `HtsVsp#40` (the resubmitted PR) is open, `merged: false`,
+`mergeable_state: blocked` (CODEOWNERS wants one approving review); its head carries the build change
+that makes every package ship a usable symbol file, and the DUT re-measured DoD 1 on that package:
+`1.0.0.131-d12433a`, clean install, staged == loaded `c62c7224…`, `VERDICT=PASS deltas=0 cases=44`.
+DoD 2 is still the one open item, and its blocker is now measured precisely rather than described:
+the guest needs two `bcdedit` commands it cannot be given without a login, **and** the pty serves one
+client at a time — on 2026-12-30 `ss -tnp` on `xentest2` showed its single accepted connection held
+by `192.168.1.59` (`CavWin11`), so a DUT `kd` cannot attach while another machine is debugging.
+
+**Review round 2 (2026-12-27, `pullrequestreview-6524879212`) is answered on this branch
+(deviation 5): "there should be one build that builds everything … I suggest an msbuild rust
+project".** `rust/htsvsp.vcxproj` is now a project in `htsvsp.sln`, so one `build.ps1` builds the
+three applications *and* the Rust driver package; the second build system, the hand-parsed WDK
+content root and the `cargoEnv.ps1` toolchain step are gone from CI, because the NuGet WDK props
+and the toolset environment supply what they used to resolve by hand. Measured through the
+framework on this tree: `Release x64` build number **112** → `Release x64 Build Complete Status 0`,
+`cargo: release amd64`, `WDKContentRoot=packages\Microsoft.Windows.WDK.x64.10.0.28000.2526\c`,
+staged `bin/Release/x64/htsvsp/htsvsp.dll` (316,416 bytes), INF `DriverVer = 12/27/2026,1.0.0.112`;
+`Debug x64` and
+`Release ARM64` likewise build and stage through the same project (`bin/Release/ARM64/htsvsp`,
+packaged DLL 312,320 bytes — the number the M7 record cites). No driver source changed, so the DUT
+was not re-run this round.
+
+**Evidence** in `docs/w11test-baseline/2026-12-27/m8/` (`dut-run-m8-1.log` for the first DoD 1 run,
+`dut-run-m8-2.log` for the run that re-measures DoD 1 and attempts DoD 2 in the same boot,
+`xen-pty-evidence.txt` for the hypervisor side, the two transcripts with their meta files, and the
+console screendumps).
+
+* **DoD 1 — the parity matrix on a clean install (met).** `scripts/dut-smoke/payload-m8.ps1` purges
+  the guest first and *gates on being clean*: zero `htsvsp` store packages, no devnode
+  (`M8-CLEAN PASS packages=0 devnode_gone=True`), then installs the single Rust package
+  (`oem12.inf`, `M8-INSTALL PASS`, `M8-STARTED PASS`) and checks the loaded module is the staged
+  DLL by sha256 — exactly one `WUDFHost` mapping, named by pid and full version
+  (`M8-HOSTLOAD PASS mappings=1 loaded_version=1.0.0.110-e7d4569 staged ff8f3d96… loaded ff8f3d96…`).
+  The probe then runs the 44-record matrix twice; the two transcripts are byte-identical
+  (`sha256 3eed196b83626f38e9fff78b2a7b50484df24530f6af4a4783c9180a4176ff57`), and that hash is the
+  **committed blob's** hash, line-ending normalised — the worktree copy hashes differently under
+  `core.autocrlf=true`, so compare blobs, not checkouts — so the diff is zero by construction and by
+  measurement: `scripts/parity/compare_run.py` reports `VERDICT=PASS deltas=0 cases=44`. Uninstall
+  leaves no devnode and no package (`M8-CLEANUP PASS`). `VERDICT=PASS` for DoD 1 in both runs.
+* **DoD 2 — WinDbg over a Xen/XCP-ng pty (measured, NOT met).** The *product* path is proven; the
+  *target* is not. What was measured on 2026-12-27, in one boot of the DUT, with the evidence in
+  `dut-run-m8-2.log` and `xen-pty-evidence.txt`:
+  * **Access exists.** `ssh root@<host>` works on all five Xen hosts (`xentest`, `xentest2`,
+    `xenserver1`, `xenserver-2`, `xenserver-3`) with the on-disk default key and no agent
+    (`IdentityAgent=none`); pool `TEST` runs XCP-ng 8.3.0 and `xe` is at `/opt/xensource/bin/xe`.
+  * **The pty exists.** `W10LTSC21H2` (running on `xentest2`) carries
+    `platform:hvm_serial = tcp::7002,server,nodelay,nowait`, and `ss -ltnp` shows qemu listening on
+    `0.0.0.0:7002`. The host firewall needed the rule the project's own README documents
+    (`-A RH-Firewall-1-INPUT -p tcp --dport 7001:7010 -j ACCEPT`, added live on `xentest` and
+    `xentest2` — **not** persisted to `/etc/sysconfig/iptables`, so it disappears on the next host
+    reboot).
+  * **The driver reaches it.** From the DUT, `M8-KD-REACH PASS tcp=192.168.1.4:7002`; then
+    `vspControl --client --port 7002 --ipaddress 192.168.1.4 --selectPort 3` returns 0 and
+    `vspControl --report` shows `transport state: 2` (`HTS_VSP_TRANSPORT_CLIENT_UP`) — the socket is
+    **connected to the hypervisor pty**.
+  * **kd.exe opens the port and transmits.** `kd -k com:port=COM3,baud=115200` reports
+    `Opened \\.\COM3`, and the driver's counters afterwards read `bytes written: 544`,
+    `bytes read: 0`, `total tm events: 237`, `read de-queues: 238`.
+  * **Nothing comes back.** kd prints `Kernel Debug Target Status: [no_debuggee]; Retries: [0] times
+    in last [7] seconds` / `Waiting to reconnect...` until the 120 s bound stops it: the guest is not
+    answering as a kernel-debug target.
+  * **Why.** The guest is a live Windows 10 LTSC install — ARP resolves `192.168.1.51` ↔
+    `ba:b4:c3:33:f9:b7`, and its console (read over the QEMU VNC socket, `w10ltsc21h2-console-2026-
+    12-27.png`) shows the **lock screen**, so no interactive session is logged in — but it has no
+    XO guest tools and is booted without serial kernel
+    debugging. **Corrected 2026-12-28 08:05 EST: the earlier record also said it answered no LAN
+    service, and that is wrong** — TCP `3389`
+    completes a TLS handshake and `135` accepts a connection from the build host (`445`, `5985`,
+    `5986` are closed), so RDP to `192.168.1.51` is a way into this guest without the Xen console.
+    The other Windows VMs on the pool are not usable targets: `Win11xcp` and its two
+    snapshots are halted, and `Win1124H2xcp` boots to the `UEFI Interactive Shell` with no installed
+    OS (`win1124h2xcp-console-2026-12-27.png`). A Windows guest that cannot be logged into cannot
+    have `bcdedit /debug on` + `bcdedit /dbgsettings serial debugport:1 baudrate:115200` applied to
+    it, and the pty carries nothing until it can.
+  * **The one remaining step** is therefore: log into a Windows VM on pool `TEST` (or supply one
+    already prepared), run those two `bcdedit` commands, reboot it, and re-run
+    `scripts/dut-smoke/payload-m8.ps1` — the payload already does everything else
+    (`stage-m8.sh` stages the WinDbg engine, the payload configures the COM port as the pty's client
+    and runs kd with a bounded log). **Three ways to close it, for the reviewer to pick:**
+    (a) supply the guest login for `W10LTSC21H2` (or any Windows VM on the pool) — the credentials
+    are not on this host and are not in the vault, and there is no unattended route to them: the
+    disk could be edited offline from dom0, but rewriting another user's guest OS is not something
+    this card may do unasked. Re-measured 2026-12-28 08:05 EST: reaching that guest is one RDP
+    session from a lab workstation to `192.168.1.51` — no Xen console, no host-side change, and the
+    hypervisor pty rule is still in place (host `xentest2` up 80 days), so a login is the *only*
+    missing input and the re-run after it is unattended;
+    (b) accept the Hyper-V named-pipe equivalent as the substitute proof (same driver path, different
+    hypervisor) and record it as a deviation; (c) keep M8 open as the last item. **Measured
+    2026-12-30: the pty serves one client at a time.** In the run whose log opens at 08:18:06 EST
+    the DUT reached it (`M8-KD-REACH PASS tcp=192.168.1.4:7002`); in the run whose log opens at
+    08:24:34 EST it did not
+    (`M8-KD-REACH FAIL reachable=False`, `transport state: 0`), while qemu still listened on
+    `0.0.0.0:7002` and the host's firewall rule was in place — `ss -tnp` on `xentest2` showed the
+    listener's single accepted connection held by `192.168.1.59`
+    (`CavWin11.home.coneroddy.com`). A second debugger cannot attach until that session closes, so
+    "the pty is free" is a precondition of the DoD 2 re-run, not an assumption
+    (`docs/w11test-baseline/2026-12-30/m8-pdb/`).
+* **DoD 3 — sign-off and the §9 checklist** are the reviewer's, not this card's.
+
+**Deviations from the plan's M8 text (each is a decision this milestone had to make).**
+
+1. **The deletion is wider than `ComPort/*.cpp`.** The headers, `internal.h`, the `.vcxproj`, its
+   `.Filters` and the empty solution folder went too: leaving an unbuildable C++ project in the tree
+   would be a second, dead edit point. The three files the Rust package *consumes* were **moved, not
+   deleted** — `ComPort/htsvsp.inx` → `rust/htsvsp/htsvsp.inx`, `ComPort/htsvsp.rc` →
+   `rust/htsvsp/htsvsp.rc`, `ComPort/serial.h` → `inc/serial.h` — because D5 (one INF edit point),
+   D11 (the shared `.rc`) and D4 (bindgen over `serial.h`) are contracts the port still depends on.
+   `git mv` keeps the history, `build.rs` no longer copies anything, and the contract test that used
+   to compare two files now asserts the single edit point directly
+   (`the_inf_has_one_edit_point_and_no_cpp_copy`).
+2. **The CodeQL job now analyzes the Rust driver.** BuildTools' `-codeql` path hands an MSBuild build
+   to the C/C++ extractor and needs a `.vcxproj` with a sibling `.inf`/`.inx` to name as the driver
+   project — that project was `ComPort/htsvsp.vcxproj`, so after the deletion the job could only
+   have produced a driver verification log for a user-mode application. `.github/workflows/
+   codeql-driver.yml` therefore uses the official action with `languages: rust`, `build-mode: none`
+   (the only build mode CodeQL supports for Rust), keeps the job name `Analysis`, and
+   `codeql.build.json` — the C++ driver's analysis configuration — is deleted. The BuildTools path
+   itself stays available for C/C++ driver projects (`BuildTools/docs/codeql.md`). **Record
+   correction, measured this cycle:** `codeql.build.json` carried `"projectPath": "./ComPort"`, so
+   the old job analysed the driver project and **never** the apps under `App/**` — the earlier claim
+   that it "keeps covering the C++ apps" was wrong and is corrected in R28 and §2.3.
+3. **The behavioural half of the matrix was not re-run this cycle.** B1/B2/B3/B5 (read timings,
+   cancel) are data-path cases measured in M5's transcript on a fresh install of the same package
+   lineage; this cycle re-measured the 44-record IOCTL matrix on a clean install. Re-running the
+   data-path cases is cheap and belongs in the same boot as the WinDbg session if (a) is chosen.
+4. **The DUT is left with no driver installed.** The M3–M7 payloads restored the C++ baseline
+   package; with the C++ package retired there is nothing to restore, so `M8-CLEANUP` asserts
+   "nothing left" instead. The two `SERIALCOMM` values (`\Device\000000ab`, `\Device\000000ac` both
+   `COM3`) survive uninstall, as they always have — UMDF cannot delete that key class and the C++
+   driver left the same residue; reported, not fixed here.
+5. **One build builds everything (review round 2).** The reviewer's ruling was that the driver must
+   not come out of a second build: "there should be one build that builds everything. I suggest an
+   msbuild rust project. As a bonus that might also bring back nuget based wdk's (and other external
+   toolset components) for the rust build." `rust/htsvsp.vcxproj` is that project — a
+   `ConfigurationType=Utility` MSBuild project added to `htsvsp.sln`, whose only compile step is one
+   `cargo wdk build --target-arch <amd64|arm64> --profile <release|dev>` per configuration and
+   platform, after the framework's `versionfiles.ps1` has written `inc/ntverp.h` and with the package
+   `cargo wdk` produced staged into `bin/<Configuration>/<Platform>/htsvsp` (C8's one layout). What
+   it replaces, in the order the reviewer named them:
+   * **The second build system.** `rust-driver.yml` no longer runs `build.ps1 -buildSystem cargo`;
+     it runs the same `build.ps1` the Debug Build job runs, in Release, and then asserts that
+     `bin\Release\x64\htsvsp\{htsvsp.dll,htsvsp.inf,htsvsp.cat}` exist and prints the staged DLL's
+     sha256 — "the solution built" and "the driver package came out of it" are separate claims and
+     the second one is now measured. The Debug Build job builds the driver too, so it installs
+     cargo-wdk (pinned 0.2.0). `build.ps1 -buildSystem cargo` still exists and still builds this
+     workspace standalone (§2.5, D12); the repository simply no longer needs it.
+   * **The hand-derived WDK content root.** The `Setup NuGet` step in `rust-driver.yml` used to parse
+     `packages.config` with PowerShell to export `WDKContentRoot`. It is a plain
+     `nuget restore` now: the package's own props (imported by the repository's
+     `directory.build.props`, the same import the C++ projects get) set `WDKContentRoot`, and the
+     project hands that value to cargo-wdk's process — the bonus the reviewer predicted, measured in
+     the build log as `cargo: WDKContentRoot=…\Microsoft.Windows.WDK.x64.10.0.28000.2526\c`.
+   * **The separate toolchain discovery.** `BuildTools/cargoEnv.ps1 -toolset VS2026` is no longer
+     called: an MSBuild build already runs inside the imported toolset environment, so libclang is
+     resolved from `LIBCLANG_PATH`, then `VCToolsInstallDir\Llvm\x64\bin`, then the LLVM
+     installer's default location, then a PATH search — each rule answering only when
+     `libclang.dll` is actually there, and the rule that answered printed as
+     `cargo: LIBCLANG_PATH=…`. **First failure of this project, recorded because it is the useful
+     part:** `Release|ARM64` died with `Error verifying inf file using infverif: … program not
+     found`, because `infverif.exe` is a *host* tool — always the x64 build — and the ARM64 WDK
+     package ships `tools\<sdkver>\ARM64` and nothing for the host. The project now resolves it from
+     the x64 WDK package **at the same version as the content root** (derived from the content root
+     path, not from a directory scan that would also match other milestones' restores) and prepends
+     that one directory to `PATH` for cargo's process via cmd's own `set` — `PATH` carries `;`,
+     which is the separator `Exec` uses for `EnvironmentVariables`, so it cannot be passed there.
+   * **Verified through the framework, not only through msbuild.** `build.ps1 -toolset VS2026
+     -configurations Release -platforms x64 -buildNumber 112` → `Release x64 Build Complete
+     Status 0 Time 0:00:25`, and the framework's own `logs/Build_Release_x64.log` carries the
+     project's `cargo:` lines and its `staged …` line; the staged INF reads
+     `DriverVer = 12/27/2026,1.0.0.112`, i.e. the build number still reaches `stampinf` through one
+     authority. `Debug|x64` (`dev` profile → `bin/Debug/x64/htsvsp`) and `Release|ARM64`
+     (`bin/Release/ARM64/htsvsp`, packaged DLL 312,320 bytes, the size the M7 record cites) were
+     built and staged the same way, and `-t:Clean` on the project removes the package folder and the
+     staged directory. Host gates on the same tree are unchanged: `cargo build --workspace` clean,
+     `cargo test --workspace` 72 passed (42+7+3+20, 1 ignored doctest), `cargo fmt --all --check`
+     and `cargo clippy --workspace --all-targets -- -D warnings` exit 0 — the project changes how
+     the package is produced, not what is compiled.
+   * **The gates run in the environment the build recorded.** `cargo test --workspace` and clippy
+     compile `wdk-sys`, whose build script needs `WDKContentRoot`; a runner has no WDK installed,
+     only the restored NuGet package, so the first one-build CI run (job `Rust driver build`, run
+     `52204390079` on `118d7df`) passed the build and the package assertion, then died in the test
+     step with `cannot find directory: …\Windows Kits\10\Include\10.0.26100.0\km/crt`. The project
+     now writes the two values it resolved into `rust/target/cargo-env.txt`
+     (`RecordCargoEnvironment`, after `StageCargoPackage`), and the test and clippy steps read that
+     file instead of deriving the path a second time — one authority for the value, and no path
+     hardcoded in the workflow. Measured locally on build 115: `cargo: environment recorded in
+     …\rust\target\cargo-env.txt`, and the file carries the NuGet content root and the libclang
+     directory the build itself used.
+   * **The pin goes back to `BuildTools` `main`.** The `cargoEnv.ps1` commit `acc37b5` was pinned in
+     M7 only so the CI could call it; with that call gone the pin carried a script nothing in this
+     repository runs, and it kept an unmerged `BuildTools` PR (`#22`) on the path to merging this
+     branch. The gitlink is back on the submodule's `main` — `a0f29d5` ("Merge pull request #23 …
+     feature-codeowners"), which is `acc37b5`'s base plus the CODEOWNERS change, i.e. the framework
+     this branch actually uses — and re-measured on it, not assumed: a local
+     `build.ps1 -toolset VS2026 -configurations Release -platforms x64 -buildNumber 114` on this tree
+     at `a0f29d5` printed `cargo: WDKContentRoot=…\Microsoft.Windows.WDK.x64.10.0.28000.2526\c`,
+     `cargo: LIBCLANG_PATH=…`, ran `cargo wdk build --target-arch amd64 --profile release`,
+     `staged htsvsp.dll sha256 BAC13E30…`, `Build succeeded. 0 Warning(s) 0 Error(s)`,
+     `Release x64 Build Complete Status 0 Time 0:00:15.8`, and the staged INF reads
+     `DriverVer = 12/27/2026,1.0.0.114` (316,416 bytes) — the same result `acc37b5` produced at build
+     112, so the framework at `main` is sufficient.
+6. **Every package carries full debug information, and the build refuses to stage one without its
+   PDB (review round 4).** Rust's release profile emits no debug information by default, so the
+   `htsvsp.pdb` cargo-wdk packaged held public symbols only: the driver's own functions appeared
+   mangled (`htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp6device21evt_driver_device_add`) and the file named no
+   driver source — a stack from the shipped package, a `WUDFHost` crash dump or a WinDbg attach
+   resolved to addresses and `+0x…` offsets. `rust/Cargo.toml` now sets
+   `[profile.release] debug = "full"` and `strip = "none"`; it is a workspace profile, so the probe
+   and every other Rust component inherit it. Measured on this tree, Release x64: the PDB went from
+   4,542,464 bytes containing **0** occurrences of the driver's sources to 5,378,048 bytes naming all
+   six (`device.rs`, `driver.rs`, `lib.rs`, `log.rs`, `queue.rs`, `serial.rs`), and a debugger session
+   on the staged package resolves symbol **and** line — `cdb -z bin\Release\x64\htsvsp\htsvsp.dll`
+   with `.sympath` on the staged directory: `lm l` reports `(private pdb symbols) …
+   \htsvsp\HtsVsp.pdb`, `x htsvsp!*device*` prints demangled signatures such as
+   `HtsVsp::device::evt_driver_device_add (struct wdk_sys::types::bindings::WDFDRIVER__ *, …)`, and
+   `u htsvsp!HtsVsp::device::evt_driver_device_add` opens at
+   `…\rust\htsvsp\src\device.rs @ 544`. `Debug|x64` (7,983,104-byte PDB) and `Release|ARM64`
+   (5,320,704) stage the same six sources, and `cargo build -p htsvsp-probe --release` names its
+   five (`cases.rs`, `datapath.rs`, `json.rs`, `main.rs`, `win32.rs` — counted out of the PDB, not
+   out of the directory; `docs/w11test-baseline/2026-12-30/m8-pdb/pdb-sources.txt`).
+   The debugger side of the same claim is measured twice over: `cdb-before-source-line.txt` runs
+   `u` on the pre-change build and gets the mangled name back with no `[file @ line]`, where
+   `cdb-after-source-line.txt` gets `device.rs @ 544`.
+   It is a contract, not a hope: `rust/htsvsp.vcxproj`'s `StageCargoPackage` errors when the package
+   has no `htsvsp.pdb` and logs the PDB's sha256 beside the DLL's; `rust-driver.yml` requires
+   `htsvsp.pdb` in the staged package and throws when the file names no `htsvsp\src\` path; and
+   `stage-m8.sh` carries the symbol file to the test machine. Nothing compiled changes — the release
+   optimization is untouched, the debug information lives in the PDB — and the DUT re-measured DoD 1
+   on the package built from this commit: `1.0.0.131-d12433a`, clean install, `M8-HOSTLOAD` staged ==
+   loaded `c62c7224…`, `VERDICT=PASS deltas=0 cases=44` (both runs hashing to the fixture blob's
+   `3eed196b…`), `M8-CLEANUP PASS` (`docs/w11test-baseline/2026-12-30/m8-pdb/`). The packaged file is
+   named `htsvsp.pdb` while the DLL's debug record names `HtsVsp.pdb`; every Windows lookup is
+   case-insensitive and the session above resolved it, recorded here so a symbol server that is
+   case-sensitive is not a surprise later.
+7. **Three record claims in this milestone were corrected against their own artifacts (review
+   round 5).** No code, project setting or workflow changed; the fixes are in this section and in
+   `docs/w11test-baseline/2026-12-30/m8-pdb/README.md`. (a) The probe PDB names **five** sources,
+   not four — counted out of `rust/target/release/htsvsp_probe.pdb` and recorded in `pdb-sources.txt`
+   with the method. (b) "There is no source line to open" was credited to
+   `cdb-before-release-x64.txt`, which only runs `.sympath` / `.reload /f` / `lm l`; that transcript
+   now says what it shows (the PDB *is* found and loaded, a symbol file was packaged), the mangled
+   names come from `cdb-before-symbols.txt`, and the missing source line is now measured where the
+   claim lives — a new `cdb-before-source-line.txt` runs `u` against the pre-change build still in
+   the cargo target directory and gets the mangled name back with no `[file @ line]`. (c) The two
+   DUT runs were dated by their log headers, which say 08:18:06 and 08:24:34 EST; the "08:16" and
+   "08:27" in the DoD 2 paragraph above were not in either log and are replaced by the header times
+   everywhere they appear.
+
 
 ---
 
@@ -1161,7 +1435,7 @@ What that changes here: D7 (front-end), D8 (crates.io + 2.33), R4 retired, R11 r
 | **R25** | **The build capability is a two-repository change.** `BuildTools` is a submodule with its own CI and its own consumers; `feature-rust` cannot point at an unmerged commit, and a capability added carelessly would change how every other project builds | **Mitigation:** D12/§2.5.4 — `-buildSystem` defaults to `msbuild` so no existing caller changes; no edits inside `doBuild`; BuildTools' own `tests/test1.ps1` must stay green unchanged; M0a merges before the gitlink bump, and the bump is one reviewable line. |
 | **R26** | **Log and diagnostic semantics diverge between the build systems.** MSBuild writes the three logs through `/flp*`; cargo-wdk renders diagnostics to stderr and leaves stdout empty (measured, §2.5.3). A naive "capture everything" would quietly stop `allowed-warnings.json` applying to Rust builds, so a Rust warning could never fail a build | **Mitigation:** C4/C5/C6 in the contract, the `^(warning\|error)`-block split, and a BuildTools fixture test that fails if an unlisted warning stops failing the build. The exit code stays authoritative; the warning policy is the same file and the same function. |
 | **R27** | **New machine prerequisites the C++ path never needed.** `htsvsp-abi` runs bindgen over `inc/htsvsp.h`, so `LIBCLANG_PATH` must resolve (measured failure: `Unable to find libclang … set the LIBCLANG_PATH environment variable`); and the two paths discover the WDK differently — MSBuild through `packages.config`/`directory.build.props` NuGet packages, cargo through `wdk-build`'s own resolution — so they can silently build against different WDK versions | **Mitigation:** C2 — the framework checks libclang up front and fails by name; M0b records the WDK path/version the cargo build resolved next to the MSBuild one, and M7's parity table carries both. Pinning the Rust side to the NuGet WDK is Q11. |
-| **R28** | **`-codeql` cannot analyse Rust.** The Microsoft driver query packs are C/C++ only, and `cargo wdk` offers no build hook for an extractor; a `-codeql` run that silently analysed nothing would report "0 findings" and read as clean | **Mitigation:** C9 — `-buildSystem cargo -codeql` fails with a named error; the existing CodeQL job keeps covering the C++ apps; Rust analysis is a separate proposal (§1.2). |
+| **R28** | **`-codeql` cannot analyse Rust.** The Microsoft driver query packs are C/C++ only, and `cargo wdk` offers no build hook for an extractor; a `-codeql` run that silently analysed nothing would report "0 findings" and read as clean | **Mitigation:** C9 — `-buildSystem cargo -codeql` fails with a named error; Rust analysis is a separate proposal (§1.2). The C++ CodeQL job covered the driver project only (`codeql.build.json` named `./ComPort` as `projectPath`, so the apps under `App/**` were never analysed), and at M8 it was replaced — not joined — by a Rust-only job (`.github/workflows/codeql-driver.yml`, `languages: rust`, `build-mode: none`, job name `Analysis`). There is therefore **no CodeQL coverage of the C++ apps today**; it ended with the C++ driver. |
 | **R29** | **Output layout and post-build hooks are MSBuild-shaped.** `bin/<cfg>/<plat>/` comes from `OutDir` (`htsCommon.props:4`), and CAB creation plus the symbol store are MSBuild `AfterTargets=Build` hooks (`htsCommon.targets:8-25`); cargo-wdk writes to `target/<triple>/<profile>/<package>_package/` and runs none of them | **Mitigation:** C8 — the framework stages the package into the same `bin/` layout, so CI and `updatesyms.ps1` keep working unchanged; CAB/symbol steps are declared out of the capability (§2.5.1) with their hook point named, so nothing silently half-runs. |
 
 ---
@@ -1179,7 +1453,7 @@ What that changes here: D7 (front-end), D8 (crates.io + 2.33), R4 retired, R11 r
 | **G5** | `htsvsp-probe` diff against the golden transcript: zero unexplained deltas | M4 |
 | **G6** | Throughput ≥ 95 % of baseline and no idle-CPU regression | M5 |
 
-G2–G6 all require a machine with the WDK and a DUT; G1/G3 do not (G3 needs the generated `inc/ntverp.h`, hence "after a framework build"). M0a needs neither a WDK nor a DUT — its fixture is a plain crate — which is exactly why it can be reviewed and merged on BuildTools' own CI before this project's build proves the packaging half. **The DUT is available**: `w11test` is proven for G4 (install, load, 13-check smoke test, five runs, zero interactive steps) and documented in [`docs/dut-runbook.md`](../dut-runbook.md), so M0 onward is not blocked on hardware. G5 additionally needs the M2 probe and is gated by the read-path defect F1 (`t_cc824765`); M8's WinDbg session still needs the hypervisor pty (R27).
+G2–G6 all require a machine with the WDK and a DUT; G1/G3 do not (G3 needs the generated `inc/ntverp.h`, hence "after a framework build"). M0a needs neither a WDK nor a DUT — its fixture is a plain crate — which is exactly why it can be reviewed and merged on BuildTools' own CI before this project's build proves the packaging half. **The DUT is available**: `w11test` is proven for G4 (install, load, 13-check smoke test, five runs, zero interactive steps) and documented in [`docs/dut-runbook.md`](../dut-runbook.md), so M0 onward is not blocked on hardware. G5 additionally needs the M2 probe and is gated by the read-path defect F1 (`t_cc824765`). M8's WinDbg session needs the hypervisor pty (R27): at M8 the pty, the driver's client connection to it and `kd.exe`'s attach to the COM port were all measured; what is still missing is a guest booted with serial kernel debugging, which needs a login inside it.
 
 ### 7.2 How parity is demonstrated
 

@@ -1,41 +1,38 @@
-# Runs the CodeQL driver analysis as a build option, the same way the Windows
-# Hardware Compatibility Program expects it, and archives the results.
-#
-# This complements the codeql.yml workflow: that one uploads CodeQL results to
-# GitHub code scanning using github/codeql-action, while this one runs the
-# analysis out of the BuildTools build script so that the resulting SARIF file
-# and driver verification log are build artifacts, produced by the same toolset
-# as the shipped binaries.
-#
-# See BuildTools/docs/codeql.md for the tooling, versions and suites.
-
 name: "CodeQL Driver Analysis"
+
+# Analyzes the Rust driver with CodeQL.
+#
+# The driver is Rust and the repository holds no C/C++ driver sources, so the
+# analysis runs the official action with `languages: rust` in `none` build mode:
+# the Rust extractor reads the crate directly, compiling build scripts and macros
+# but not invoking a full WDK build, so this job needs neither the NuGet packages
+# nor a solution build. The C/C++ driver suites are not used: they name a driver
+# project to produce a driver verification log, and there is no such project left
+# to name - pointing them at an application project would log a user-mode app as
+# if it were a driver.
+#
+# The job is named `Analysis` to keep the required check's name. It runs on a push
+# to `main` or `feature-*` and on a pull request to `main`, over `rust/**` and
+# `inc/**`.
 
 on:
   push:
     branches:
       - main
       - feature-*
-    paths-ignore:
-      - '**.md'
-      - 'LICENSE'
+    paths:
+      - 'rust/**'
+      - 'inc/**'
+      - '.github/workflows/codeql-driver.yml'
   pull_request:
     branches:
       - main
-    paths-ignore:
-      - '**.md'
-      - 'LICENSE'
+    paths:
+      - 'rust/**'
+      - 'inc/**'
 
   # Allow manual scheduling
   workflow_dispatch:
-
-env:
-
-  # The build is configured by codeql.build.json, and the CodeQL toolchain - the
-  # CLI version, the query packs, dvl.exe - by BuildTools\codeql.json. This
-  # workflow names neither, so there is one place per concern to change, and the
-  # installed versions are exactly the pinned ones.
-  ARCHIVE_PREFIX: codeql-analysis
 
 jobs:
   analyze:
@@ -49,46 +46,16 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
         with:
-          submodules: 'recursive'
-          fetch-depth: 0 # required for generating version number
+          languages: rust
+          # `none` is the only build mode CodeQL supports for Rust: it reads the source
+          # and runs build scripts, and does not invoke `cargo build`.
+          build-mode: none
 
-      - name: Setup NuGet
-        run: nuget restore .\packages.config -PackagesDirectory .\packages\
-
-      - name: Install CodeQL CLI and query packs
-        run: .\BuildTools\codeql.ps1 -install
-
-      # The build options - toolset, configuration, suite, dvl - live in
-      # codeql.build.json. Values from a build JSON file override parameters
-      # passed on the command line, so passing -toolset or -codeqlSuite here
-      # would be silently ignored; change codeql.build.json instead.
-      - name: Build with CodeQL analysis
-        run: >
-          .\BuildTools\build.ps1
-          -jsonFile .\codeql.build.json
-
-      - name: Archive CodeQL results
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
         with:
-          name: ${{env.ARCHIVE_PREFIX}}-results
-          path: |
-            logs/codeql/*.sarif
-            logs/codeql/*.DVL.XML
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: Archive logs
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{env.ARCHIVE_PREFIX}}-logs
-          path: logs/**/*.log
-
-      - name: Archive Bin
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{env.ARCHIVE_PREFIX}}-bin
-          path: bin/**/*.*
+          category: "/language:rust"

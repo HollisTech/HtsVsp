@@ -3,11 +3,10 @@
 //! Two jobs, both of them contract work rather than convenience (PLAN.md §2.4,
 //! §2.2):
 //!
-//! 1. **D5** - `ComPort/htsvsp.inx` is the single edit point for the INF. It is
-//!    copied here byte-identically on every build, and the copy is gitignored, so
-//!    the Rust build consumes the C++ tree's INF instead of keeping a second one
-//!    in step by hand.
-//! 2. **D11** - the same `ComPort/htsvsp.rc` and the same generated
+//! 1. **D5** - `htsvsp.inx`, in this crate, is the single edit point for the INF.
+//!    It is a tracked source file here, not a copy kept in step by hand: there is
+//!    exactly one `.inx` in the repository and the package's INF is generated from it.
+//! 2. **D11** - the same `htsvsp.rc` and the same generated
 //!    `inc/ntverp.h` are compiled into this DLL by `embed-resource`, so its
 //!    `VERSIONINFO` carries the same strings as the C++ build for the same build
 //!    number. A missing header aborts with one line naming the framework script,
@@ -22,12 +21,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .ok_or("htsvsp must live at <repo>/rust/htsvsp")?
         .to_path_buf();
 
-    // D5: the INF is a build product of the C++ tree's .inx.
-    let inx_source = repository_root.join("ComPort").join("htsvsp.inx");
+    // D5: one INF edit point, and it is this crate's own file.
+    let inx_source = manifest.join("htsvsp.inx");
     if !inx_source.exists() {
         return Err(format!("cannot find {} (D5)", inx_source.display()).into());
     }
-    std::fs::copy(&inx_source, manifest.join("htsvsp.inx"))?;
     println!("cargo:rerun-if-changed={}", inx_source.display());
 
     // D11: the resource. The header is gitignored, so its absence is the normal
@@ -42,7 +40,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .into(),
         );
     }
-    let resource = repository_root.join("ComPort").join("htsvsp.rc");
+    let resource = manifest.join("htsvsp.rc");
     for watched in [
         resource.clone(),
         ntverp.clone(),

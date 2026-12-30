@@ -1,0 +1,165 @@
+
+=== environment ===
+time=2026-12-27T13:22:05.3830879-05:00
+host=W11TEST identity=NT AUTHORITY\SYSTEM
+os=Microsoft Windows 11 Enterprise build=22631
+
+=== inputs under test ===
+htsvsp.cat                    8110 bytes  sha256=2095ad4be6fc8c933c35cd1d678579123e1e5a6daa861af25cb404ede3ba045c
+htsvsp.dll                  316416 bytes  sha256=ff8f3d961a3f9acf4c8d5e9c0794c372ebc1ba31c1f28744c91a2f2c73f4bf79
+htsvsp.inf                    6280 bytes  sha256=39596aff62dac11b4a55fb0b13c01298a82063fff7c7d582e9180551123eb9bd
+vspControl.exe              475136 bytes  sha256=f18e95ea8f1a004d62e1fcac830edb4c9eeb5f1081dfacf80f6689857dfd232e
+WDRLocalTestCert.cer           809 bytes  sha256=0778aed026878d4780f80a0dcca3efd7f8157334a7d7068562ad281a82131bfc
+devcon.exe                  120376 bytes  sha256=a2f47f0800e328b6503420c13a3852e38324b419012710f36463ed3e5bed4a35
+htsvsp-probe.exe            462848 bytes  sha256=0060dae2b51e75f21a9e258219c072e1119b751cc0afe342d6d23535294b90da
+staged rust dll sha256=ff8f3d961a3f9acf4c8d5e9c0794c372ebc1ba31c1f28744c91a2f2c73f4bf79
+staged inf DriverVer = 12/27/2026,1.0.0.110
+C++ package staged alongside: False
+
+=== pre-state (what the purge has to remove) ===
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem12.inf
+
+
+store packages before: oem15.inf (12/25/2026 1.0.0.92); oem12.inf (12/23/2026 1.0.0.84); oem14.inf (12/25/2026 1.0.0.91); oem20.inf (12/25/2026 1.0.0.97); oem19.inf (12/25/2026 1.0.0.96); oem18.inf (12/25/2026 1.0.0.95); oem17.inf (12/25/2026 1.0.0.94); oem21.inf (12/26/2026 1.0.0.98); oem16.inf (12/25/2026 1.0.0.93)
+SERIALCOMM values before: \Device\000000ab=COM3; \Device\000000ac=COM3; \Device\00000105=COM3
+
+=== purge: devnode, every htsvsp store package, stale WUDFHost ===
+Microsoft PnP Utility
+
+Removing device:          ROOT\PORTS\0000
+Device removed successfully.
+
+pnputil /remove-device exit=0
+deleting store package oem15.inf (12/25/2026 1.0.0.92)
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver exit=0
+deleting store package oem12.inf (12/23/2026 1.0.0.84)
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver exit=0
+deleting store package oem14.inf (12/25/2026 1.0.0.91)
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver exit=0
+deleting store package oem20.inf (12/25/2026 1.0.0.97)
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver exit=0
+deleting store package oem19.inf (12/25/2026 1.0.0.96)
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver exit=0
+deleting store package oem18.inf (12/25/2026 1.0.0.95)
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver exit=0
+deleting store package oem17.inf (12/25/2026 1.0.0.94)
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver exit=0
+deleting store package oem21.inf (12/26/2026 1.0.0.98)
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver exit=0
+deleting store package oem16.inf (12/25/2026 1.0.0.93)
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver exit=0
+
+=== clean-state gate (M8 DoD 1: a clean install, not an upgrade) ===
+remaining store packages: 0
+devnode gone: True
+M8-CLEAN PASS packages=0 devnode_gone=True
+
+=== trust WDRLocalTestCert ===
+imported into LocalMachine\Root
+imported into LocalMachine\TrustedPublisher
+
+=== install the rust package (the only driver package on this guest) ===
+Device node created. Install is complete when drivers are installed...
+Updating drivers for UMDF\HtsVsp from C:\ProgramData\hermes-lc\m8\rust\htsvsp.inf.
+Drivers installed successfully.
+
+devcon install exit=0
+published name: oem12.inf
+M8-INSTALL PASS devcon exit=0
+
+=== verify: Started, and the module that answers is the staged DLL ===
+Microsoft PnP Utility
+
+Instance ID:                ROOT\PORTS\0000
+Device Description:         HTS Virtual Serial Port (COM3)
+Class Name:                 Ports
+Class GUID:                 {4d36e978-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hollis Technology Solutions
+Status:                     Started
+Driver Name:                oem12.inf
+
+
+M8-STARTED PASS status Started=True
+M8-HOSTLOAD PASS loaded is the staged rust dll=ff8f3d961a3f9acf4c8d5e9c0794c372ebc1ba31c1f28744c91a2f2c73f4bf79 (staged ff8f3d961a3f loaded WUDFHost pid   version=1. ff8f3d961a3f)
+
+=== parity matrix, run 1 (44 records against the committed fixture) ===
+probe port=COM3 (value name \Device\000000ab)
+probe exit=0
+probe transcript sha256=3eed196b83626f38e9fff78b2a7b50484df24530f6af4a4783c9180a4176ff57
+M8-PROBE1 PASS exit=0
+
+=== parity matrix, run 2 (determinism) ===
+probe exit=0
+run1=3EED196B83626F38E9FFF78B2A7B50484DF24530F6AF4A4783C9180A4176FF57
+run2=3EED196B83626F38E9FFF78B2A7B50484DF24530F6AF4A4783C9180A4176FF57
+M8-PROBE2 PASS exit=0
+M8-DETERMINISM PASS byte-identical=True
+
+=== transcript head (the host diffs the whole file against the fixture) ===
+{
+  "schema": "htsvsp.parity.ioctl/1",
+  "probe_version": "0.1.0",
+  "port": "COM3",
+  "matrix": "PLAN.md 7.3",
+  "codes_covered": 30,
+
+=== uninstall, and prove nothing is left (the C++ package is retired) ===
+ROOT\PORTS\0000                                             : Removed
+1 device(s) were removed.
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+pnputil /delete-driver exit=0
+M8-CLEANUP PASS packages=0 devnode_gone=True
+SERIALCOMM values after: \Device\000000ab=COM3; \Device\000000ac=COM3
+WUDFHost after: 
+
+=== verdict ===
+VERDICT=PASS
+
+=== done ===

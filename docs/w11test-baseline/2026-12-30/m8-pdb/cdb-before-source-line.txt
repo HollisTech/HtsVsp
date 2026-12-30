@@ -1,0 +1,93 @@
+Opened log file 'C:/Users/markr/localdocs/git/gitHub/VirtualSerial/docs/w11test-baseline/2026-12-30/m8-pdb/cdb-before-source-line.txt'
+
+************* Preparing the environment for Debugger Extensions Gallery repositories **************
+   ExtensionRepository : Implicit
+   UseExperimentalFeatureForNugetShare : true
+   AllowNugetExeUpdate : true
+   NonInteractiveNuget : true
+   AllowNugetMSCredentialProviderInstall : true
+   AllowParallelInitializationOfLocalRepositories : true
+
+   EnableRedirectToV8JsProvider : false
+
+   -- Configuring repositories
+      ----> Repository : LocalInstalled, Enabled: true
+      ----> Repository : UserExtensions, Enabled: true
+
+>>>>>>>>>>>>> Preparing the environment for Debugger Extensions Gallery repositories completed, duration 0.000 seconds
+
+************* Waiting for Debugger Extensions Gallery to Initialize **************
+
+>>>>>>>>>>>>> Waiting for Debugger Extensions Gallery to Initialize completed, duration 0.016 seconds
+   ----> Repository : UserExtensions, Enabled: true, Packages count: 0
+   ----> Repository : LocalInstalled, Enabled: true, Packages count: 29
+
+Microsoft (R) Windows Debugger Version 10.0.26100.1742 AMD64
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+
+Loading Dump File [C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\x86_64-pc-windows-msvc\release\build\htsvsp\a162033aef24f50a\out\HtsVsp.dll]
+
+************* Path validation summary **************
+Response                         Time (ms)     Location
+OK                                             C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\x86_64-pc-windows-msvc\release\build\htsvsp\a162033aef24f50a\out
+Symbol search path is: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\x86_64-pc-windows-msvc\release\build\htsvsp\a162033aef24f50a\out
+Executable search path is: 
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\atlmfc.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\ObjectiveC.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\concurrency.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\cpp_rest.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\stl.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Data.Json.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Geolocation.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Sensors.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Media.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\windows.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\winrt.natvis'
+ModLoad: 00000001`80000000 00000001`80050000   C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\x86_64-pc-windows-msvc\release\build\htsvsp\a162033aef24f50a\out\HtsVsp.dll
+*** WARNING: Unable to verify checksum for HtsVsp.dll
+HtsVsp!_DllMainCRTStartup:
+00000001`80022350 48895c2408      mov     qword ptr [rsp+8],rbx ss:00000000`00000008=????????????????
+0:000> .sympath C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\x86_64-pc-windows-msvc\release\build\htsvsp\a162033aef24f50a\out
+Symbol search path is: C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\x86_64-pc-windows-msvc\release\build\htsvsp\a162033aef24f50a\out
+Expanded Symbol search path is: c:\users\markr\localdocs\git\github\virtualserial\rust\target\x86_64-pc-windows-msvc\release\build\htsvsp\a162033aef24f50a\out
+
+************* Path validation summary **************
+Response                         Time (ms)     Location
+OK                                             C:\Users\markr\localdocs\git\gitHub\VirtualSerial\rust\target\x86_64-pc-windows-msvc\release\build\htsvsp\a162033aef24f50a\out
+0:000> .reload /f
+.*** WARNING: Unable to verify checksum for HtsVsp.dll
+
+0:000> lm l
+start             end                 module name
+00000001`80000000 00000001`80050000   HtsVsp   C (private pdb symbols)  c:\users\markr\localdocs\git\github\virtualserial\rust\target\x86_64-pc-windows-msvc\release\build\htsvsp\a162033aef24f50a\out\HtsVsp.pdb
+0:000> x htsvsp!*device*
+00000001`80048028 HtsVsp!RNvNtCsdfJGulZoK4j_6HtsVsp6device14DEVICE_CONTEXT = <no type information>
+00000001`80005370 HtsVsp!RINvNtCs3iyGXmeYabM_10htsvsp_wdf8property27physical_device_object_nameKj80_ECsdfJGulZoK4j_6HtsVsp (_RINvNtCs3iyGXmeYabM_10htsvsp_wdf8property27physical_device_object_nameKj80_ECsdfJGulZoK4j_6HtsVsp)
+00000001`80003900 HtsVsp!RNvNtCsdfJGulZoK4j_6HtsVsp6device21evt_driver_device_add (_RNvNtCsdfJGulZoK4j_6HtsVsp6device21evt_driver_device_add)
+00000001`8000adf0 HtsVsp!RNvMNtCs3iyGXmeYabM_10htsvsp_wdf8registryNtB2_11RegistryKey18open_devicemap_key (_RNvMNtCs3iyGXmeYabM_10htsvsp_wdf8registryNtB2_11RegistryKey18open_devicemap_key)
+00000001`80002200 HtsVsp!RNvNtCsdfJGulZoK4j_6HtsVsp5queue21evt_io_device_control.llvm.17581363416712287783 (_RNvNtCsdfJGulZoK4j_6HtsVsp5queue21evt_io_device_control.llvm.17581363416712287783)
+00000001`8000ad60 HtsVsp!RNvMNtCs3iyGXmeYabM_10htsvsp_wdf8registryNtB2_11RegistryKey15open_device_key (_RNvMNtCs3iyGXmeYabM_10htsvsp_wdf8registryNtB2_11RegistryKey15open_device_key)
+0:000> u htsvsp!RNvNtCsdfJGulZoK4j_6HtsVsp6device21evt_driver_device_add
+HtsVsp!RNvNtCsdfJGulZoK4j_6HtsVsp6device21evt_driver_device_add:
+00000001`80003900 55              push    rbp
+00000001`80003901 4157            push    r15
+00000001`80003903 4156            push    r14
+00000001`80003905 4155            push    r13
+00000001`80003907 4154            push    r12
+00000001`80003909 56              push    rsi
+00000001`8000390a 57              push    rdi
+00000001`8000390b 53              push    rbx
+0:000> q
+quit:
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\atlmfc.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\ObjectiveC.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\concurrency.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\cpp_rest.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\stl.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Data.Json.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Geolocation.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Sensors.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Media.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\windows.natvis'
+NatVis script unloaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\winrt.natvis'

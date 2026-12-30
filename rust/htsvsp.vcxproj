@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Rust driver, as an MSBuild project.
+
+  This project puts the driver package in htsvsp.sln, so one `build.ps1` builds the
+  applications AND the Rust driver: one entry point, one configuration/platform
+  vocabulary, one output layout (bin/<Configuration>/<Platform>/htsvsp). There is
+  no second build system beside MSBuild.
+
+  Two inputs arrive from the build instead of from a second resolver, and that
+  is the point of running cargo under MSBuild rather than beside it:
+
+    * WDKContentRoot. The repository's directory.build.props imports the
+      Microsoft.Windows.WDK NuGet package's props, which sets WDKContentRoot to
+      the restored package's `c` tree. That value is handed to cargo-wdk's
+      process below, so the Rust package is stamped against the same
+      NuGet-serviced WDK the C++ build imports - no hand-derived content root,
+      no second restore, no packages.config parsing in CI.
+
+    * The toolset environment. build.ps1 imports the toolset's own environment
+      for an MSBuild build, so VCToolsInstallDir, the SDK tools and the
+      toolchain's LLVM (when the C++ Clang component is installed) are already
+      in this project's environment. libclang is resolved from that
+      environment, then from PATH, and the rule that answered is printed -
+      no install path is assumed.
+
+  This project compiles nothing: one `cargo wdk build` per configuration and
+  platform produces the package, and the package is staged where the C++ build
+  stages its own output. The version is not re-derived here either - the
+  VersionFiles target runs the framework's versionfiles.ps1 exactly as
+  htsCommon.targets does for a C++ build, and STAMPINF_VERSION reaches
+  stampinf through cargo-wdk's process environment.
+
+  `build.ps1 -buildSystem cargo` is unchanged and still builds this workspace
+  on its own (PLAN.md §2.5, D12). It is no longer how this repository is built.
+-->
+<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|ARM64">
+      <Configuration>Debug</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|ARM64">
+      <Configuration>Release</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{50417C73-9C1E-42B1-B451-1D42C644DC9B}</ProjectGuid>
+    <RootNamespace>htsvsp</RootNamespace>
+    <Keyword>CargoProj</Keyword>
+    <!-- The package name: bin/<Configuration>/<Platform>/htsvsp, and the
+         crate's own package folder (htsvsp_package) is named after it. -->
+    <ProjectName>htsvsp</ProjectName>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <WindowsTargetPlatformVersion>$(LatestTargetPlatformVersion)</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <!-- A build driver, not a compile step: the same shape a Makefile project
+         has, so MSBuild gives it Build/Clean/Rebuild without inventing a
+         second set of targets for the solution to call. -->
+    <ConfigurationType>Utility</ConfigurationType>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+
+  <!-- The framework's property sheet: OutDir, version.props, BuildOptions.
+       ProjectRootPath/HtsToolsDir are passed in by build.ps1; the fallbacks
+       keep a bare `msbuild htsvsp.sln` from the repository root working. -->
+  <PropertyGroup Condition="'$(ProjectRootPath)' == ''">
+    <ProjectRootPath>$([MSBuild]::GetDirectoryNameOfFileAbove('$(MSBuildThisFileDirectory)', 'BuildTools\build.ps1'))</ProjectRootPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(HtsToolsDir)' == ''">
+    <HtsToolsDir>$(ProjectRootPath)\BuildTools</HtsToolsDir>
+  </PropertyGroup>
+  <Import Project="$(HtsToolsDir)\htsCommon.props" />
+
+  <!-- The framework vocabulary → cargo, in one place (build.ps1's C1 table in
+       BuildTools/docs/internal/cargo-contract.md: Release→release, Debug→dev,
+       x64→amd64, ARM64→arm64). Anything outside the table is refused below
+       rather than silently building something else. -->
+  <PropertyGroup>
+    <CargoProfile Condition="'$(Configuration)' == 'Release'">release</CargoProfile>
+    <CargoProfile Condition="'$(Configuration)' == 'Debug'">dev</CargoProfile>
+    <CargoProfileDir Condition="'$(Configuration)' == 'Release'">release</CargoProfileDir>
+    <CargoProfileDir Condition="'$(Configuration)' == 'Debug'">debug</CargoProfileDir>
+    <CargoArch Condition="'$(Platform)' == 'x64'">amd64</CargoArch>
+    <CargoArch Condition="'$(Platform)' == 'ARM64'">arm64</CargoArch>
+    <CargoTriple Condition="'$(Platform)' == 'x64'">x86_64-pc-windows-msvc</CargoTriple>
+    <CargoTriple Condition="'$(Platform)' == 'ARM64'">aarch64-pc-windows-msvc</CargoTriple>
+    <CargoWorkspace>$(MSBuildThisFileDirectory)</CargoWorkspace>
+    <CargoPackageDir>$(CargoWorkspace)target\$(CargoTriple)\$(CargoProfileDir)\$(ProjectName)_package</CargoPackageDir>
+    <CargoStagedDir>$(OutDir)$(ProjectName)</CargoStagedDir>
+    <CargoDllPath>$(CargoStagedDir)\$(ProjectName).dll</CargoDllPath>
+  </PropertyGroup>
+
+  <!-- §2.4: stampinf only stamps DriverVer when it is given a version, and
+       cargo-wdk passes no -v, so it reads this variable itself. n = 0 keeps
+       the variable absent and lets stampinf clock-stamp the INF, which is what
+       the cargo path does. -->
+  <PropertyGroup Condition="'$(BuildNumber)' != '' and '$(BuildNumber)' != '0'">
+    <StampinfVersion>$(verMajor).$(verMinor).$(verRev).$(BuildNumber)</StampinfVersion>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+
+  <!-- The same script htsCommon.targets runs for a C++ build (its VersionFiles
+       target hooks PreBuildEvent;StampInf, neither of which exists here).
+       inc/ntverp.h is what `cargo test` and the resource compile read, so this
+       must run before cargo, not after it. -->
+  <Target Name="VersionFiles" BeforeTargets="CargoDriverBuild">
+    <Exec Command="$(PowerShell) -command &quot;&amp; { $(HtsToolsDir)\versionfiles.ps1 -incPath '$(ProjectRootPath)\inc' $(BuildOptions) } &quot;" />
+  </Target>
+
+  <!-- Three inputs cargo-wdk needs and this project does not guess: libclang,
+       the WDK content root, and the WDK's host tools. The rules are tried in
+       order and the one that answered is printed, so a failure names what was
+       looked for. -->
+  <Target Name="ResolveCargoToolchain" BeforeTargets="CargoDriverBuild">
+    <PropertyGroup>
+      <!-- Host tools (infverif) come from the x64 WDK package at the version
+           this build's content root came from: the ARM64 package has no host
+           copy, and a directory scan over packages\ would also match WDK
+           versions restored for other milestones. -->
+      <WdkHostContentRoot>$(WDKContentRoot.Replace('Microsoft.Windows.WDK.arm64.', 'Microsoft.Windows.WDK.x64.').Replace('Microsoft.Windows.WDK.ARM64.', 'Microsoft.Windows.WDK.x64.'))</WdkHostContentRoot>
+      <LibclangPath Condition="'$(LibclangPath)' == '' and '$(LIBCLANG_PATH)' != ''">$(LIBCLANG_PATH)</LibclangPath>
+      <LibclangPath Condition="'$(LibclangPath)' == '' and Exists('$(VCToolsInstallDir)Llvm\x64\bin\libclang.dll')">$(VCToolsInstallDir)Llvm\x64\bin</LibclangPath>
+      <!-- The LLVM installer's own default location. It is a rule, not an
+           assumption: it answers only when libclang.dll is actually there. -->
+      <LibclangPath Condition="'$(LibclangPath)' == '' and Exists('$(ProgramFiles)\LLVM\bin\libclang.dll')">$(ProgramFiles)\LLVM\bin</LibclangPath>
+    </PropertyGroup>
+    <ItemGroup>
+      <PathEntry Include="$(PATH.Split(';'))" />
+      <LibclangOnPath Include="@(PathEntry)" Condition="'$(LibclangPath)' == '' and Exists('%(Identity)\libclang.dll')" />
+    </ItemGroup>
+    <PropertyGroup Condition="'$(LibclangPath)' == ''">
+      <LibclangPath>@(LibclangOnPath)</LibclangPath>
+    </PropertyGroup>
+    <Error Condition="'$(LibclangPath)' == ''"
+           Text="libclang.dll was not found: LIBCLANG_PATH is not set, $(VCToolsInstallDir)Llvm\x64\bin does not carry it, and no PATH entry does. Install the 'C++ Clang tools for Windows' component of the toolset, or pass /p:LibclangPath=&lt;dir&gt;." />
+    <Error Condition="'$(WDKContentRoot)' == ''"
+           Text="WDKContentRoot is not set, so the WDK NuGet package's props were not imported. Restore the packages first: nuget restore .\packages.config -PackagesDirectory .\packages\ (the same restore the C++ build needs)." />
+
+    <!-- infverif is a HOST tool: it is always the x64 build, even when the
+         package under construction is ARM64 - the ARM64 WDK package ships
+         tools\<sdkver>\ARM64 and nothing for the host, which is exactly how an
+         ARM64 build failed before this rule existed ("Error verifying inf
+         file using infverif: program not found"). cargo-wdk invokes it by
+         name, so one directory is prepended to PATH for cargo's process; it is
+         the x64 WDK package at the SAME version as the content root, derived
+         from the content root path rather than guessed from a directory scan
+         that would also match versions restored for other milestones. -->
+    <ItemGroup Condition="'$(CargoHostToolsDir)' == ''">
+      <InfVerifOnPath Include="@(PathEntry)" Condition="Exists('%(Identity)\infverif.exe')" />
+      <InfVerifInWdk Include="$(WdkHostContentRoot)\tools\*\x64\infverif.exe" />
+      <InfVerifDir Include="@(InfVerifInWdk->'%(RootDir)%(Directory)')" />
+    </ItemGroup>
+    <PropertyGroup Condition="'$(CargoHostToolsDir)' == '' and '@(InfVerifDir)' != ''">
+      <CargoHostToolsDir>@(InfVerifDir)</CargoHostToolsDir>
+    </PropertyGroup>
+    <Error Condition="'@(InfVerifOnPath)' == '' and '@(InfVerifDir)' == ''"
+           Text="infverif.exe was not found: no PATH entry carries it, and $(WdkHostContentRoot)\tools\&lt;sdkver&gt;\x64 does not either. Restore the packages first (nuget restore .\packages.config -PackagesDirectory .\packages\) - the x64 and ARM64 WDK packages must be the same version - or pass /p:CargoHostToolsDir=&lt;dir&gt;." />
+
+    <Message Importance="high" Text="cargo: $(CargoProfile) $(CargoArch) in $(CargoWorkspace)" />
+    <Message Importance="high" Text="cargo: LIBCLANG_PATH=$(LibclangPath)" />
+    <Message Importance="high" Text="cargo: WDKContentRoot=$(WDKContentRoot)" />
+    <Message Condition="'@(InfVerifOnPath)' != ''" Importance="high" Text="cargo: host tools (infverif) already on PATH: @(InfVerifOnPath)" />
+    <Message Condition="'@(InfVerifOnPath)' == ''" Importance="high" Text="cargo: host tools (infverif) $(CargoHostToolsDir)" />
+    <Message Condition="'$(StampinfVersion)' != ''" Importance="high" Text="cargo: STAMPINF_VERSION=$(StampinfVersion)" />
+  </Target>
+
+  <!-- The environment this project resolved, written down for the steps that run
+       cargo OUTSIDE MSBuild - the test and clippy gates in CI. The build records
+       it once so those steps do not resolve the WDK content root a second time
+       and no path is written into the workflow. `rust/target` is gitignored, and
+       the file is a NAME=VALUE list msbuild itself writes, so there is still one
+       authority for the value. Measured need, not a precaution: with only the
+       build fixing it, `cargo test` on a runner with no WDK installed died in
+       wdk-sys's build script with "cannot find directory:
+       C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\km/crt". -->
+  <Target Name="RecordCargoEnvironment" AfterTargets="StageCargoPackage" DependsOnTargets="ResolveCargoToolchain">
+    <MakeDir Directories="$(CargoWorkspace)target" />
+    <WriteLinesToFile File="$(CargoWorkspace)target\cargo-env.txt"
+                      Lines="WDKContentRoot=$(WDKContentRoot);LIBCLANG_PATH=$(LibclangPath)"
+                      Overwrite="true" />
+    <Message Importance="high" Text="cargo: environment recorded in $(CargoWorkspace)target\cargo-env.txt" />
+  </Target>
+
+  <!-- After PrepareForBuild so it sits inside Build for this project type, and
+       after VersionFiles/ResolveCargoToolchain for its inputs. cargo is
+       incremental by itself, so this runs on every build and is a no-op when
+       nothing changed. -->
+  <Target Name="CargoDriverBuild" AfterTargets="PrepareForBuild" DependsOnTargets="VersionFiles;ResolveCargoToolchain">
+    <Error Condition="'$(CargoProfile)' == '' or '$(CargoArch)' == ''"
+           Text="no cargo mapping for $(Configuration)|$(Platform): the vocabulary is Debug|Release and x64|ARM64 (BuildTools/docs/internal/cargo-contract.md, C1)." />
+    <PropertyGroup>
+      <CargoEnvironmentVariables>LIBCLANG_PATH=$(LibclangPath);WDKContentRoot=$(WDKContentRoot)</CargoEnvironmentVariables>
+      <CargoEnvironmentVariables Condition="'$(StampinfVersion)' != ''">$(CargoEnvironmentVariables);STAMPINF_VERSION=$(StampinfVersion)</CargoEnvironmentVariables>
+      <!-- PATH carries the separator Exec uses for EnvironmentVariables, so the
+           host-tools prepend is done by cmd's own `set` in front of the command
+           instead (%25 is a literal '%' to MSBuild). -->
+      <CargoCommand>cargo wdk build --target-arch $(CargoArch) --profile $(CargoProfile)</CargoCommand>
+      <CargoCommand Condition="'$(CargoHostToolsDir)' != ''">set "PATH=$(CargoHostToolsDir);%25PATH%25" &amp;&amp; $(CargoCommand)</CargoCommand>
+    </PropertyGroup>
+    <Exec Command="$(CargoCommand)"
+          WorkingDirectory="$(CargoWorkspace)"
+          EnvironmentVariables="$(CargoEnvironmentVariables)"
+          StandardOutputImportance="high"
+          StandardErrorImportance="high" />
+  </Target>
+
+  <!-- C8, one output layout: the package folder cargo-wdk wrote is staged into
+       bin/<Configuration>/<Platform>/htsvsp, where the C++ build stages its
+       driver and where CI archives from. The symbol file is part of that
+       package: cargo-wdk writes it because rust/Cargo.toml's release profile
+       carries full debug information, and a package staged without it cannot be
+       debugged on the DUT or from a crash dump. Both the DLL and the PDB are
+       therefore asserted and hashed here rather than left to a copy wildcard. -->
+  <Target Name="StageCargoPackage" AfterTargets="CargoDriverBuild">
+    <ItemGroup>
+      <CargoPackageFile Include="$(CargoPackageDir)\**\*.*" />
+    </ItemGroup>
+    <Error Condition="'@(CargoPackageFile)' == ''"
+           Text="cargo wdk reported success but wrote no package at $(CargoPackageDir)." />
+    <Error Condition="!Exists('$(CargoPackageDir)\$(ProjectName).pdb')"
+           Text="cargo wdk wrote no $(ProjectName).pdb at $(CargoPackageDir), so this package carries no debug information and could not be debugged. The PDB comes from the build's debug-information setting (rust/Cargo.toml, [profile.release] debug)." />
+    <Copy SourceFiles="@(CargoPackageFile)" DestinationFolder="$(CargoStagedDir)\%(RecursiveDir)" />
+    <GetFileHash Files="$(CargoDllPath)">
+      <Output TaskParameter="Items" ItemName="StagedDllHash" />
+    </GetFileHash>
+    <GetFileHash Files="$(CargoStagedDir)\$(ProjectName).pdb">
+      <Output TaskParameter="Items" ItemName="StagedPdbHash" />
+    </GetFileHash>
+    <Message Importance="high" Text="staged $(CargoStagedDir)" />
+    <Message Importance="high" Text="staged $(ProjectName).dll sha256 %(StagedDllHash.FileHash)" />
+    <Message Importance="high" Text="staged $(ProjectName).pdb sha256 %(StagedPdbHash.FileHash)" />
+  </Target>
+
+  <Target Name="CargoDriverClean" AfterTargets="Clean">
+    <RemoveDir Directories="$(CargoPackageDir);$(CargoStagedDir)" Condition="Exists('$(CargoPackageDir)') or Exists('$(CargoStagedDir)')" />
+  </Target>
+</Project>

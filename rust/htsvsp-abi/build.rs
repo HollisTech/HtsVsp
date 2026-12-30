@@ -1,13 +1,13 @@
 //! Generates the HtsVsp ABI from the C headers the C++ build compiles against
 //! (PLAN.md D4 / M2). Nothing about the ABI is hand-written: the umbrella header
-//! includes `inc/htsvsp.h` and `ComPort/serial.h`, and bindgen emits the structs,
+//! includes `inc/htsvsp.h` and `inc/serial.h`, and bindgen emits the structs,
 //! their field offsets and the IOCTL codes.
 //!
 //! Requirements, and why they are not optional:
 //!   * libclang — bindgen's parser. `LIBCLANG_PATH` must point at the directory
 //!     holding `libclang.dll` (the lab uses the one shipped by the `clang` wheel).
 //!   * an MSVC toolchain and the Windows 10 SDK headers — `inc/htsvsp.h` includes
-//!     `<windows.h>` and `ComPort/serial.h` ends with `<ntddmodm.h>`. Both are
+//!     `<windows.h>` and `inc/serial.h` ends with `<ntddmodm.h>`. Both are
 //!     discovered below, with `HTSPVSP_MSVC_INCLUDE` / `HTSPVSP_SDK_INCLUDE`
 //!     available as explicit overrides.
 //!
@@ -28,7 +28,7 @@ fn main() {
 
     let header = manifest.join("include").join("htsvsp_abi.h");
     let htsvsp_h = root.join("inc").join("htsvsp.h");
-    let serial_h = root.join("ComPort").join("serial.h");
+    let serial_h = root.join("inc").join("serial.h");
 
     for watched in [&header, &htsvsp_h, &serial_h] {
         println!("cargo:rerun-if-changed={}", watched.display());
