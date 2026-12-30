@@ -1,9 +1,13 @@
 # PLAN — converting the HtsVsp UMDF driver to Rust
 
-**Status:** in progress — plan M0 (workspace + BuildTools) and M1 (risk spike) are implemented, committed and
-DUT-verified; plan M2 onward is not started and awaits review. Everything below was reviewed and approved as a plan.
-**Branch:** `feature-rust` (base `1ae1077`; pushed to `origin` — the repo's CI builds on every push, and merging a
-milestone pull request is the approval trigger).
+**Status: COMPLETE — implemented, approved and merged on `main` at `f00824b` (2026-12-30).** Every milestone in
+§3 — M0a, M0b and M1–M8 — is implemented, approved by its pull request and merged; M8 is the last one, so no
+milestone follows it. What is left is not work but recorded gaps: M8's DoD 2 (WinDbg over a Xen/XCP-ng pty) is the
+deviation its merge accepted, and §7.4's throughput shortfall is recorded against M5. Every dated line below stands
+as written — a status line says when the milestone was accepted, a measurement says when it was taken.
+**Branch:** the milestone branches (`feature-rust`, `feature-rust-m2` … `feature-rust-m8`) are merged into `main`;
+`1ae1077` is the pre-conversion base. Merging a milestone pull request was the approval trigger each time, so `main`
+is the approval surface and no milestone commit was pushed to it directly.
 **Inputs (read these, not this document, for the evidence):**
 
 | Doc | What it establishes |
@@ -448,7 +452,7 @@ so the workspace still has exactly one WDK configuration.
 * Device Manager shows the device under `Ports (COM & LPT)` with the same friendly name.
 * Unit tests: name/`UNICODE_STRING` round-trip incl. the 32-wchar limit and the `STATUS_BUFFER_OVERFLOW` path (`01` hot spot 7).
 
-**Status 2026-12-24: IMPLEMENTED, gate resolved — awaiting review.** `rust/htsvsp-wdf` (the R2 raw layer:
+**Status 2026-12-24: IMPLEMENTED, gate resolved; APPROVED BY MERGE 2026-12-24 — `HtsVsp#30` merged to `main` as `10b2fc5` at 11:30 EST (`merged_by` HollisTech), the mechanism the M2 card set: the merge is the approval.** `rust/htsvsp-wdf` (the R2 raw layer:
 `context!`, `unicode`, `registry`, `property`, `win32`) and `rust/htsvsp/src/device.rs`
 now carry `DeviceCreate`/`DeviceConfigure`, the `PortName` read, the
 `\DosDevices\Global\COMx` link, the `SERIALCOMM` write, the register accessors,
@@ -507,7 +511,7 @@ killed or the identity check sees the previous build's DLL. Also `Get-PnpDevice
 * `SET_LINE_CONTROL` accept/reject matrix unit-tested table-driven across all 3×2×5 stop-bit/parity/word-length combinations.
 * Total-timer / interval-timer arithmetic unit-tested against the C++ `calculateReadTimers` outputs (fixture table captured in P0).
 
-**Status 2026-12-24: IMPLEMENTED — awaiting review (G5 green, zero deltas).**
+**Status 2026-12-24: IMPLEMENTED (G5 green, zero deltas); APPROVED BY MERGE 2026-12-25 — `HtsVsp#31` merged to `main` as `d9a1e0e` at 08:23 EST (`merged_by` HollisTech), and `317be8f` (the `CLR_DTR` trace name fixed in both trees) is the review round it carried.**
 `rust/htsvsp/src/ioctl/{mod,vendor,serial}.rs` carry the whole switch: 7 vendor
 codes, 23 serial codes (12 live + the 11 success-only no-ops), the
 `CLR_DTR` name-table defect fixed in both trees on review (see deviation 7), and the
@@ -894,7 +898,9 @@ The Rust phase also reaches `M6-RUST-INSTALL PASS` (`Status: Started`) and `M6-R
 * CI: the new job is one more line in the same shape as the C++ job — `.\BuildTools\build.ps1 -buildSystem cargo -configurations Release -platforms x64` (it regenerates the gitignored `inc/ntverp.h` that `ComPort/htsvsp.rc` includes, then builds, packages and stages into `bin/`), followed by `cargo test --workspace` and `cargo clippy --workspace -- -D warnings`. HTTP egress is available (R17) or timestamping is disabled with a note. The existing C++ job is untouched.
 * `README.md` gains a Rust build/install section; `docs/rust-conversion/05-parity-report.md` is written.
 
-**Status 2026-12-26: IMPLEMENTED — awaiting review. Every DoD bullet is measured; one is met as an
+**Status 2026-12-26: IMPLEMENTED; APPROVED BY MERGE 2026-12-27 — `HtsVsp#37` squash-merged to `main` as
+`e7d4569` at 09:54 EST (`merged_by` HollisTech), so the milestone commit and the merge are the same commit.
+Every DoD bullet is measured; one is met as an
 accepted fail with a follow-up (ARM64 through the framework).** The CI job this milestone adds was
 broken when it landed and is now green on the runner (`51962524524`) — four defects, listed under
 DoD 5 below, none of which any read-through had caught. Package `1.0.0.98` built through
@@ -1078,9 +1084,12 @@ tree, `54673e31…` with `INF UmdfLibraryVersion=2.33.0`.
 * A WinDbg session against a Xen/XCP-ng pty works end-to-end — the one use case the product exists for (`03` §6.2 step 4).
 * Reviewer sign-off recorded on the card; §9 checklist complete.
 
-**Status 2026-12-27: IMPLEMENTED — awaiting review. DoD 1 is measured and green; DoD 2 is measured
-and NOT met — the product path is proven as far as a targetless guest allows, and the one remaining
-step needs a login inside the Xen guest; DoD 3 is yours.** The C++ driver is
+**Status 2026-12-27: IMPLEMENTED; APPROVED BY MERGE 2026-12-30 — `HtsVsp#40` approved as review `6562870617`
+on head `f1d50f6` (10:57 EST, which cleared the CODEOWNERS gate) and merged to `main` as `f00824b` at 10:58 EST
+(`merged_by` HollisTech), so DoD 3's sign-off is the approval and the merge. DoD 1 is measured and green; DoD 2 is
+measured and NOT met — the product path is proven as far as a targetless guest allows, and the one remaining
+step needs a login inside the Xen guest; the merge accepted that deviation rather than meeting it (the a/b/c
+answer is with the three options below).** The C++ driver is
 retired on `feature-rust-m8` (branch cut from `origin/main` `e7d4569`, the merge of `HtsVsp#37`):
 `ComPort/` is gone from the tree, the INF, resource script and `serial.h` moved into the Rust tree
 where the package compiles them, `htsVsp` is out of `htsvsp.sln`, and the CI and CodeQL paths follow.
@@ -1088,8 +1097,9 @@ Package `1.0.0.110` built through the framework from this tree, `Release x64 Bui
 Status 0`, staged DLL sha256 `ff8f3d96…`. **Re-verified 2026-12-28 08:05 EST: nothing moved** —
 branch head still `8263536`, `HtsVsp#38` open with `merged: false`, host gates re-run green
 (`cargo build`, 72 tests, fmt and clippy exit 0), M8 remains the last milestone in this plan, and
-no later work exists to start. **Status 2026-12-30: still IMPLEMENTED — awaiting review, with review
-round 4 answered (deviation 6).** `HtsVsp#40` (the resubmitted PR) is open, `merged: false`,
+no later work exists to start. **Status 2026-12-30: MERGED — the paragraph below is this milestone's
+pre-merge snapshot, taken with review round 4 answered (deviation 6); the merge is recorded at the end
+of it.** `HtsVsp#40` (the resubmitted PR) was open, `merged: false`,
 `mergeable_state: blocked` (CODEOWNERS wants one approving review); its head carries the build change
 that makes every package ship a usable symbol file, and the DUT re-measured DoD 1 on that package:
 `1.0.0.131-d12433a`, clean install, staged == loaded `c62c7224…`, `VERDICT=PASS deltas=0 cases=44`.
@@ -1097,6 +1107,10 @@ DoD 2 is still the one open item, and its blocker is now measured precisely rath
 the guest needs two `bcdedit` commands it cannot be given without a login, **and** the pty serves one
 client at a time — on 2026-12-30 `ss -tnp` on `xentest2` showed its single accepted connection held
 by `192.168.1.59` (`CavWin11`), so a DUT `kd` cannot attach while another machine is debugging.
+**— Superseded the same morning:** Mark approved the head `f1d50f6` as review `6562870617` at 10:57
+EST and merged it as `f00824b` at 10:58 EST, so `merged: false` and `mergeable_state: blocked` above
+describe the hours before that. DoD 2 is unchanged by the merge: it remains measured and not met, and
+the merge accepts it as the deviation rather than as a pass.
 
 **Review round 2 (2026-12-27, `pullrequestreview-6524879212`) is answered on this branch
 (deviation 5): "there should be one build that builds everything … I suggest an msbuild rust
@@ -1187,7 +1201,16 @@ console screendumps).
     (`CavWin11.home.coneroddy.com`). A second debugger cannot attach until that session closes, so
     "the pty is free" is a precondition of the DoD 2 re-run, not an assumption
     (`docs/w11test-baseline/2026-12-30/m8-pdb/`).
-* **DoD 3 — sign-off and the §9 checklist** are the reviewer's, not this card's.
+    **Answered by the merge, 2026-12-30 (the record):** none of (a), (b) or (c) was taken
+    explicitly. Mark approved `HtsVsp#40` at `f1d50f6` (review `6562870617`, 10:57 EST) and merged it
+    as `f00824b` at 10:58 EST with no guest login supplied and without holding M8 open, so **the
+    merge accepts the deviation: DoD 2 stays recorded as measured and not met, and the plan closes
+    with it unmet.** (a) remains the way to close it — one RDP login to `192.168.1.51`, the two
+    `bcdedit` commands, then the payload re-runs unchanged — as a follow-up if it is ever wanted,
+    not as a gate on this plan.
+* **DoD 3 — sign-off and the checklist** are the reviewer's, not this card's: the sign-off is Mark's
+  `APPROVED` review of `f1d50f6` (`6562870617`) with the merge `f00824b` behind it, and the
+  checklist is §8's — how it was closed is recorded there.
 
 **Deviations from the plan's M8 text (each is a decision this milestone had to make).**
 
@@ -1508,7 +1531,17 @@ Each has my proposed answer; a silent approval accepts the proposal.
 
 ### Explicit review checklist
 
-Tick each; anything unticked is a reason to amend rather than approve.
+Tick each; anything unticked is a reason to amend rather than approve. **How this list was actually
+closed (record, written 2026-12-30):** the plan was approved as a plan before M0, and each milestone
+was then approved the way the twelve decisions were — by its merged pull request: M0b/M1 `HtsVsp#28`
+(`65faff7`), M2 `#29` (`46a9ec3`), M3 `#30` (`10b2fc5`), M4 `#31` (`d9a1e0e`), M5 `#32` (`76be3a6`)
+with round 4 on `#35` (`22156a6`), M6 `#36` (`6b93e64`), M7 `#37` (`e7d4569`), M8 `#40` (`f00824b`,
+approved as review `6562870617` on head `f1d50f6`). The boxes are deliberately left as written at plan
+time instead of ticked in hindsight: three of them name file locations M8 moved (`htsvsp.inx` and
+`htsvsp.rc` now live in `rust/htsvsp/`, `serial.h` in `inc/`, all by `git mv` — deviation 1 under §3
+M8), and the one question still live at the end — M8 DoD 2's a/b/c choice — was answered by the merge
+accepting the deviation, not by a tick. A tick here would assert a reading of these lines that no
+review round made.
 
 - [ ] **Scope**: §1.1's seven-part definition of "converted" is what you want (item 7 is the framework capability, so the definition and D12/§2.5's C1–C9 are the same acceptance bar); §1.2's non-goals are acceptable (especially: apps stay C++, no data-path redesign, no ETW).
 - [ ] **D1/D9**: parity-first and the faithful threading model are right, and the async redesign is correctly deferred.
