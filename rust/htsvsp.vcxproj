@@ -221,19 +221,29 @@
 
   <!-- C8, one output layout: the package folder cargo-wdk wrote is staged into
        bin/<Configuration>/<Platform>/htsvsp, where the C++ build stages its
-       driver and where CI archives from. -->
+       driver and where CI archives from. The symbol file is part of that
+       package: cargo-wdk writes it because rust/Cargo.toml's release profile
+       carries full debug information, and a package staged without it cannot be
+       debugged on the DUT or from a crash dump. Both the DLL and the PDB are
+       therefore asserted and hashed here rather than left to a copy wildcard. -->
   <Target Name="StageCargoPackage" AfterTargets="CargoDriverBuild">
     <ItemGroup>
       <CargoPackageFile Include="$(CargoPackageDir)\**\*.*" />
     </ItemGroup>
     <Error Condition="'@(CargoPackageFile)' == ''"
            Text="cargo wdk reported success but wrote no package at $(CargoPackageDir)." />
+    <Error Condition="!Exists('$(CargoPackageDir)\$(ProjectName).pdb')"
+           Text="cargo wdk wrote no $(ProjectName).pdb at $(CargoPackageDir), so this package carries no debug information and could not be debugged. The PDB comes from the build's debug-information setting (rust/Cargo.toml, [profile.release] debug)." />
     <Copy SourceFiles="@(CargoPackageFile)" DestinationFolder="$(CargoStagedDir)\%(RecursiveDir)" />
     <GetFileHash Files="$(CargoDllPath)">
       <Output TaskParameter="Items" ItemName="StagedDllHash" />
     </GetFileHash>
+    <GetFileHash Files="$(CargoStagedDir)\$(ProjectName).pdb">
+      <Output TaskParameter="Items" ItemName="StagedPdbHash" />
+    </GetFileHash>
     <Message Importance="high" Text="staged $(CargoStagedDir)" />
     <Message Importance="high" Text="staged $(ProjectName).dll sha256 %(StagedDllHash.FileHash)" />
+    <Message Importance="high" Text="staged $(ProjectName).pdb sha256 %(StagedPdbHash.FileHash)" />
   </Target>
 
   <Target Name="CargoDriverClean" AfterTargets="Clean">

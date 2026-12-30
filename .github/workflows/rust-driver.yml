@@ -100,14 +100,25 @@ jobs:
       shell: pwsh
       # Asserted, not assumed: the archive below would happily upload an empty
       # directory, and "the solution built" is not the same claim as "the driver
-      # package came out of it".
+      # package came out of it". The symbol file is part of the package - a
+      # package whose PDB carries no line information cannot be debugged on a
+      # test machine or from a dump, so its presence is checked and its content
+      # is checked for the driver's own source paths.
       run: |
         $pkg = ".\bin\${{env.BUILD_CONFIGURATION}}\${{env.BUILD_PLATFORM}}\htsvsp"
-        foreach ($f in @('htsvsp.dll','htsvsp.inf','htsvsp.cat')) {
+        foreach ($f in @('htsvsp.dll','htsvsp.inf','htsvsp.cat','htsvsp.pdb')) {
           if (-not (Test-Path (Join-Path $pkg $f))) { throw "the build did not stage $pkg\$f" }
         }
         $sha = (Get-FileHash (Join-Path $pkg 'htsvsp.dll') -Algorithm SHA256).Hash
         Write-Host "staged $pkg\htsvsp.dll sha256 $sha"
+        $pdb = Join-Path $pkg 'htsvsp.pdb'
+        $bytes = [System.IO.File]::ReadAllBytes($pdb)
+        $text = [System.Text.Encoding]::ASCII.GetString($bytes)
+        if (-not $text.Contains('htsvsp\src\')) {
+          throw "$pdb names no driver source file: it holds no line information, so this package is not debuggable (rust/Cargo.toml [profile.release] must carry debug = full)"
+        }
+        $pdbSha = (Get-FileHash $pdb -Algorithm SHA256).Hash
+        Write-Host "staged $pdb sha256 $pdbSha bytes $($bytes.Length) line-information yes"
 
     - name: Test
       working-directory: ${{github.workspace}}\rust

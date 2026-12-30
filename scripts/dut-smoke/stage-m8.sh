@@ -21,6 +21,7 @@ KIT='/c/Program Files (x86)/Windows Kits/10/Debuggers/x64'
 
 mkdir -p "$BASE/rust" "$BASE/kd"
 cp "$ROOT/bin/Release/x64/htsvsp/htsvsp.dll" \
+   "$ROOT/bin/Release/x64/htsvsp/htsvsp.pdb" \
    "$ROOT/bin/Release/x64/htsvsp/htsvsp.inf" \
    "$ROOT/bin/Release/x64/htsvsp/htsvsp.cat" \
    "$ROOT/bin/Release/x64/htsvsp/WDRLocalTestCert.cer" \

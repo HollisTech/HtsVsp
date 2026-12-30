@@ -18,3 +18,21 @@ license = "MIT OR Apache-2.0"
 # Version data is NOT here: M.m.p.n comes from inc/version.props, inc/ntverp.h and
 # the framework's build number (§2.4). A version in this file would be a second
 # authority.
+
+# Every package this workspace produces carries full debug information, in Release
+# as well as Debug, and nothing strips it afterwards:
+#
+#   debug = "full"   types, function names, locals and line tables go into the PDB
+#                    that link.exe writes beside the DLL (the MSVC equivalent of
+#                    /Zi and /DEBUG). Without it rustc's release profile emits no
+#                    debug information, so the PDB holds public symbols only: a
+#                    stack from a WUDFHost crash, a WinDbg attach or a dump shows
+#                    mangled addresses and no source lines.
+#   strip = "none"   no debug information is removed from the binary after linking.
+#
+# It is data in the PDB, not code in the DLL: optimization stays at the release
+# setting and only symbol size changes. This matches the program database the
+# MSBuild projects here emit in every configuration.
+[profile.release]
+debug = "full"
+strip = "none"
