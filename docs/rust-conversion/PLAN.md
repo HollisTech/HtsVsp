@@ -1178,8 +1178,9 @@ console screendumps).
     missing input and the re-run after it is unattended;
     (b) accept the Hyper-V named-pipe equivalent as the substitute proof (same driver path, different
     hypervisor) and record it as a deviation; (c) keep M8 open as the last item. **Measured
-    2026-12-30: the pty serves one client at a time.** At 08:16 EST the DUT reached it
-    (`M8-KD-REACH PASS tcp=192.168.1.4:7002`) and at 08:27 EST it did not
+    2026-12-30: the pty serves one client at a time.** In the run whose log opens at 08:18:06 EST
+    the DUT reached it (`M8-KD-REACH PASS tcp=192.168.1.4:7002`); in the run whose log opens at
+    08:24:34 EST it did not
     (`M8-KD-REACH FAIL reachable=False`, `transport state: 0`), while qemu still listened on
     `0.0.0.0:7002` and the host's firewall rule was in place — `ss -tnp` on `xentest2` showed the
     listener's single accepted connection held by `192.168.1.59`
@@ -1306,7 +1307,12 @@ console screendumps).
    `HtsVsp::device::evt_driver_device_add (struct wdk_sys::types::bindings::WDFDRIVER__ *, …)`, and
    `u htsvsp!HtsVsp::device::evt_driver_device_add` opens at
    `…\rust\htsvsp\src\device.rs @ 544`. `Debug|x64` (7,983,104-byte PDB) and `Release|ARM64`
-   (5,320,704) stage the same six sources, and `cargo build -p htsvsp-probe --release` names its four.
+   (5,320,704) stage the same six sources, and `cargo build -p htsvsp-probe --release` names its
+   five (`cases.rs`, `datapath.rs`, `json.rs`, `main.rs`, `win32.rs` — counted out of the PDB, not
+   out of the directory; `docs/w11test-baseline/2026-12-30/m8-pdb/pdb-sources.txt`).
+   The debugger side of the same claim is measured twice over: `cdb-before-source-line.txt` runs
+   `u` on the pre-change build and gets the mangled name back with no `[file @ line]`, where
+   `cdb-after-source-line.txt` gets `device.rs @ 544`.
    It is a contract, not a hope: `rust/htsvsp.vcxproj`'s `StageCargoPackage` errors when the package
    has no `htsvsp.pdb` and logs the PDB's sha256 beside the DLL's; `rust-driver.yml` requires
    `htsvsp.pdb` in the staged package and throws when the file names no `htsvsp\src\` path; and
@@ -1318,6 +1324,19 @@ console screendumps).
    named `htsvsp.pdb` while the DLL's debug record names `HtsVsp.pdb`; every Windows lookup is
    case-insensitive and the session above resolved it, recorded here so a symbol server that is
    case-sensitive is not a surprise later.
+7. **Three record claims in this milestone were corrected against their own artifacts (review
+   round 5).** No code, project setting or workflow changed; the fixes are in this section and in
+   `docs/w11test-baseline/2026-12-30/m8-pdb/README.md`. (a) The probe PDB names **five** sources,
+   not four — counted out of `rust/target/release/htsvsp_probe.pdb` and recorded in `pdb-sources.txt`
+   with the method. (b) "There is no source line to open" was credited to
+   `cdb-before-release-x64.txt`, which only runs `.sympath` / `.reload /f` / `lm l`; that transcript
+   now says what it shows (the PDB *is* found and loaded, a symbol file was packaged), the mangled
+   names come from `cdb-before-symbols.txt`, and the missing source line is now measured where the
+   claim lives — a new `cdb-before-source-line.txt` runs `u` against the pre-change build still in
+   the cargo target directory and gets the mangled name back with no `[file @ line]`. (c) The two
+   DUT runs were dated by their log headers, which say 08:18:06 and 08:24:34 EST; the "08:16" and
+   "08:27" in the DoD 2 paragraph above were not in either log and are replaced by the header times
+   everywhere they appear.
 
 
 ---

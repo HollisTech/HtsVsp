@@ -21,11 +21,21 @@ addresses and `+0x…` offsets instead of `device.rs:544`.
 Debugger sessions: `cdb -z bin\Release\x64\htsvsp\htsvsp.dll` with `.sympath` on the staged
 directory, `.reload /f`, then `lm l` / `x` / `u`.
 
-* `cdb-before-release-x64.txt` — the session on the package built before this change: `lm l` finds
-  the PDB, and there is no source line to open
-* `cdb-before-symbols.txt` — `x htsvsp!*`: 1,282 symbols, all mangled publics
+* `cdb-before-release-x64.txt` — the session on the package built before this change: `.sympath`,
+  `.reload /f`, `lm l` — the PDB is found and loaded by name (`(private pdb symbols) …
+  \HtsVsp.pdb`), so a symbol file *was* packaged; this transcript runs no `u`
+* `cdb-before-symbols.txt` — `x htsvsp!*` on the same package: 1,282 symbols, every driver function
+  mangled (`RNvNtCsdfJGulZoK4j_6HtsVsp6device21evt_driver_device_add`), so there is no demangled
+  driver name to look up
+* `cdb-before-source-line.txt` — the `u` attempt on that package, run against the pre-change build
+  still in the cargo target directory (`…\release\build\htsvsp\a162033aef24f50a\out\HtsVsp.dll`,
+  310,272 bytes, with its 4,542,464-byte `HtsVsp.pdb` — the "before" row above): the symbol is
+  echoed back mangled with **no** `[file @ line]` annotation, and only instructions follow
 * `cdb-after-symbols.txt` — `lm l` reports `(private pdb symbols) …\htsvsp\HtsVsp.pdb`; `x htsvsp!*device*` demangled
 * `cdb-after-source-line.txt` — `u` opens at `device.rs @ 544`
+
+Which source files each PDB names, counted out of the files themselves (five for the probe crate,
+six for the driver, zero before the profile change): `pdb-sources.txt`.
 
 The packaged file is `htsvsp.pdb` while the DLL's debug record names `HtsVsp.pdb`; the local lookup
 is case-insensitive and resolved it in the sessions above (recorded for a future case-sensitive
@@ -62,11 +72,12 @@ own sha256.
 DoD 2 (WinDbg over a Xen/XCP-ng pty) is still not met, and this cycle measured a second, precise
 reason beside the missing guest login:
 
-* 08:16 EST — `M8-KD-REACH PASS tcp=192.168.1.4:7002`, driver `transport state: 2`, kd writes 544
-  bytes, nothing comes back (the guest is not configured for serial kernel debugging).
-* 08:27 EST — `M8-KD-REACH FAIL reachable=False`, `transport state: 0`, `bytes_written=0`, while
-  `ss -ltn` on `xentest2` still shows qemu listening on `0.0.0.0:7002` and
-  `iptables -S | grep 7001:7010` still shows the accept rule.
+* The run whose log opens at 08:18:06 EST — `M8-KD-REACH PASS tcp=192.168.1.4:7002`, driver
+  `transport state: 2`, kd writes 544 bytes, nothing comes back (the guest is not configured for
+  serial kernel debugging).
+* The run whose log opens at 08:24:34 EST — `M8-KD-REACH FAIL reachable=False`, `transport
+  state: 0`, `bytes_written=0`, while `ss -ltn` on `xentest2` still shows qemu listening on
+  `0.0.0.0:7002` and `iptables -S | grep 7001:7010` still shows the accept rule.
 
 `ss -tnp` on `xentest2` explains it: the listener has exactly one accepted connection and it belongs
 to `192.168.1.59` (`CavWin11.home.coneroddy.com`), not to the DUT (`192.168.1.33`). A second
