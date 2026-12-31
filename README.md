@@ -4,7 +4,18 @@ The intended use case is connecting WinDbg to xenserver and xcp-ng windows vms.
 The driver code is based on the Microsoft windows driver sample [VirtualSerial2](https://github.com/microsoft/Windows-driver-samples/tree/main/serial/VirtualSerial2)
 
 ## Building the code
-The software was developed using Visual Studio 2022 and WDK 10.0.26100.1  
+The software was developed using Visual Studio 2026 and the nuget WDK 10.0.26100.1. The UMDF driver is built using rust version 1.91. 
+
+## rust prerequisites
+The official rust installer can be installed using 
+```
+winget install Rustlang.Rustup
+```
+Once rust is installed, cargo-wdk also has to be installed.
+```
+cargo install cargo-wdk --version 0.2.0 --locked
+```
+
 Other tested tool chains:
 
 ### CodeQL static analysis
@@ -14,38 +25,10 @@ The driver source is analyzed by `.github/workflows/codeql-driver.yml` using
 extractor reads the crate directly instead of building it, so the job needs
 neither the WDK nor the framework.
 
-Until M8 the analysis ran as a *build option* of the framework — the same toolset
-that builds the binaries, `build.ps1 -codeql`, handed the MSBuild build to the
-C/C++ extractor and then ran `dvl.exe` over the results. That path is still
-available in `BuildTools` (see `BuildTools/docs/codeql.md`) for C/C++ driver
-projects, but this repository no longer has one: the driver is Rust and the
-`codeql.build.json` that configured the C++ driver's analysis was removed with
-`ComPort/` at M8.
-
 ### Building the Rust driver
 `rust/` is the Rust port of the driver (`docs/rust-conversion/PLAN.md`); it builds
-through the same framework script, so there is one build entry point, one version
-input and one `bin/` layout for both packages:
+using an msbuild vcxproj file rust/htsvsp.vcxproj that is referenced in the htsvsp.sln file in the repository root directory.
 
-```PowerShell
-.\BuildTools\build.ps1 -buildSystem cargo -configurations Release -platforms x64
-.\BuildTools\build.ps1 -buildSystem cargo -configurations Release -platforms all   # x64 + ARM64
-```
-
-Prerequisites, and why each one is there:
-
-* **The pinned toolchain.** `rust/rust-toolchain.toml` pins the compiler and the
-  `aarch64-pc-windows-msvc` target; a fresh host needs `rustup` and nothing else.
-* **libclang.** `wdk-sys` and `htsvsp-abi` run bindgen, which aborts without it.
-  Pass `-libclangPath 'C:\Program Files\LLVM\bin'` if it is not on `PATH`
-  (the CI job sets `LIBCLANG_PATH` the same way).
-* **cargo-wdk 0.2.0.** `cargo install cargo-wdk --version 0.2.0 --locked`. The
-  framework's cargo path is a vocabulary mapping onto `cargo wdk build` (`-configurations`
-  → `--profile`, `-platforms` → `--target-arch`), so that version's packaging behaviour is
-  part of the contract — see `BuildTools/docs/build.md`, "Rust (cargo) builds".
-* **The WDK NuGet packages.** `nuget restore .\packages.config -PackagesDirectory .\packages\`.
-  The Rust package is pinned to the same WDK the C++ build imports (Q11), so two artefacts
-  claiming parity are not built by two different WDKs.
 
 The package is staged to `bin/Release/x64/htsvsp/` (`htsvsp.dll`, `htsvsp.inf`,
 `htsvsp.cat`), in the same `bin/` layout the applications are staged in. Its INF is
@@ -84,7 +67,7 @@ Above 3 the request is accepted (`STATUS_SUCCESS`) and ignored. The table lives 
 
 
 ## Components
-### UDF Driver
+### UMDF Driver
 * HtsVsp.dll - the user mode serial driver.
 * htsvsp.inf - the inf file for installing the driver.
 * htsvsp.cat - the catalog file covering the preceding two files.
@@ -129,6 +112,7 @@ _service iptables restart_
 1. from the host command line configure the target vm to have a pseudo network serial port:  
 _xe vm-param-set other-config:hvm_serial=tcp::7001,server,nodelay,nowait uuid=\<uuid>_
 1. restart the target vm if it is currently running.
+1. for xcp-ng 8.3 and later it may be neccesary to set the VM to autostart.
 
 To remove a pty from a vm:  
 _xe vm-param-remove param-name=other-config param-key=hvm_serial uuid=\<uuid>_  
